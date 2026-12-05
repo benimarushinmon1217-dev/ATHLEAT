@@ -1,6 +1,8 @@
-# Reconcile the detached ATHLEAT workspace
+# ATHLEAT workspace history and recovery
 
-Use the current application folder as the source snapshot. Use a separately confirmed existing checkout as the comparison base. The current workspace has no branch or commit history available.
+Phase 08A established the first verified commit for this workspace, `9d4d2ac6e72730eba29cd9cb19eb1209bab34432`, on `main` in the [private ATHLEAT repository](https://github.com/benimarushinmon1217-dev/ATHLEAT). Release verification proceeds on `dev/release-verification`.
+
+Before initialization, the directory was backed up to `D:\Ramoel\BACKUPS\ATHLEAT_20261205_122510_441` with a restricted ACL. Hashes were verified for 308 files, including one private environment file. The environment file was excluded from Git. The first commit represents the reviewed source snapshot. If an older checkout is found, use the comparison procedure below to evaluate its lineage and changes before any reconciliation.
 
 ## Preserve an independent backup
 

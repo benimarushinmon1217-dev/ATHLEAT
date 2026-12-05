@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-05 Phase 08A
+
+| Check | Result |
+| --- | --- |
+| Release runner | Passed lint, TypeScript, 366 Vitest tests across 77 files, three disposable guard tests, the production build and 14 unauthenticated production HTTP checks. |
+| Public browser | Playwright 1.65.2 with headless Chromium passed 63 route, viewport and theme combinations for sign-in, registration and password recovery. The browser and production server ran on the same Windows host with external browser requests blocked. Signed-in browser journeys remain pending. |
+| Open Food Facts | The live v3.6 response exposed aggregate nutrition and an empty legacy nutrient object. The corrected adapter returned usable nutrition for `3017620422003`, a missing-product 404 for `0000000000000` and a validation 400 for invalid input. The authenticated API path still requires a disposable account. |
+| Production dependencies | `npm audit --omit=dev` reported zero advisories on the Windows host at the time of the check. |
+| Supabase | CLI 3.5.0 initialized the loopback configuration. Windows requires a restart and WSL2 cannot start in this session. The Docker engine, full fresh migration chain, separate data-preserving upgrade, live Auth, RLS, RPC, concurrency and quota checks remain pending. |
+| OpenAI | No live credential or provider call was used. The live quota and the configured provider response remain unverified. |
+
 ## 2026-12-05 Phase 08
 
 | Check | Result |

@@ -4,10 +4,11 @@ ATHLEAT remains a release candidate. The local checks exercise compilation, sele
 
 | Priority | Gate | Evidence or next action |
 | --- | --- | --- |
-| Release blocker | Confirm the intended Git history and prepare a reviewed changeset | This folder lacks Git metadata. Compare the two directories before staging or merging. [Workspace reconciliation](WORKSPACE_RECONCILIATION.md) |
+| Passed | Establish private source control and backup | Phase 08A verified the private repository, remote `main`, and a separate hash-verified backup. Development continues on `dev/release-verification`. [Workspace reconciliation](WORKSPACE_RECONCILIATION.md) |
+| Passed | Check public responsive pages | Chromium passed sign-in, registration and password recovery pages at seven widths in all three themes. Form submission requires the signed-in and local Auth gate below. |
 | Release blocker | Verify the migration chain on fresh and representative upgraded disposable databases | Eleven pending migrations through scheduled workout linkage protection remain unapplied. Run the loopback suite, inspect schema/version parity, and check historical records. [Migration guide](LOCAL_MIGRATION_VERIFICATION.md) |
 | Release blocker | Verify signed-in production journeys and isolation | Exercise onboarding, food logging, weekly plan copying, workout scheduling and completion, reporting, target history and export with two synthetic users. Confirm browser journeys and database tests independently. |
-| High priority | Resolve operational configuration and check dependencies | Test the deployment callback origins, cookie and session handling, provider connectivity, and AI quota exhaustion and reset. Run `npm audit --omit=dev` on an authorized network and review the findings before release. No current registry audit was established here. |
+| High priority | Verify operational configuration and AI | Open Food Facts lookup was verified live. The December 5, 2026 production dependency audit reported zero advisories. Callback origins, session cookies, OpenAI and live quota exhaustion and reset are open. |
 | Release blocker | Verify the schedule linkage correction | The new migration revokes direct authenticated writes to the workout link and moves the transaction into a private owner-checking function with consistent lock order. Confirm reject, valid start, concurrent start, and rollback on disposable SQL before release. |
 | Non-blocking | Measure large-account queries | Confirm plans for owner-filtered export cursors and routine/custom-exercise FK lookups with representative cardinality before adding indexes. Exports stop with a 413 when the row or byte limit would be exceeded. |
 | Future | Extended measurements and device testing | Additional circumference types, physical camera/install verification across platforms, and offline writes remain open. |
@@ -23,7 +24,7 @@ Follow the [production runbook](PRODUCTION_DEPLOYMENT.md) after the release gate
 
 ## Signed-in and responsive verification
 
-On the disposable host, configure the app build with the loopback Supabase URL and publishable key. Run the release checks before starting the server for a browser pass.
+Windows reports a pending restart after enabling WSL. Confirm the Docker engine after restart. On the disposable host, configure the app build with the loopback Supabase URL and publishable key according to the [migration guide](LOCAL_MIGRATION_VERIFICATION.md). Run the release checks before starting the server for a browser pass.
 
 ```powershell
 $env:ATHLEAT_TEST_DISPOSABLE = '1'
@@ -35,8 +36,9 @@ For optional Chromium verification, prepare Playwright in a separate approved to
 
 ```powershell
 $browserTools = Join-Path $env:TEMP 'athleat-browser-tools'
-npm install --prefix $browserTools playwright
-& (Join-Path $browserTools 'node_modules/.bin/playwright.cmd') install chromium
+npm install --prefix $browserTools playwright@1.65.2
+$env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $browserTools 'browsers'
+& (Join-Path $browserTools 'node_modules/.bin/playwright.cmd') install chromium --only-shell
 $env:ATHLEAT_PLAYWRIGHT_ROOT = $browserTools
 $env:ATHLEAT_VISUAL_URL = 'http://127.0.0.1:3528'
 node tests/e2e/responsive-local.mjs

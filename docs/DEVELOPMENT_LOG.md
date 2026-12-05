@@ -1,5 +1,12 @@
 # Development log
 
+## Phase 08A infrastructure and release verification
+
+- Backed up 308 files with verified hashes and a restricted ACL. Initialized Git, verified the private GitHub repository and its `main` ref, and created `dev/release-verification`.
+- Prepared a pinned local-only Supabase configuration on PostgreSQL 17. Installed WSL 3.0.5.0 using Windows elevation. Windows servicing requires a restart before WSL2 and Docker can run. No local or hosted migrations were applied.
+- Corrected the Open Food Facts v3.6 barcode adapter to use as-sold aggregate nutrition when the legacy nutrient object is empty. Added fixture coverage and confirmed found, missing and invalid barcodes on the Windows host. The production dependency audit reported zero advisories.
+- Passed lint, TypeScript, 366 Vitest tests, three disposable-runner guard tests, the production build, 14 HTTP smoke checks and 63 public Chromium combinations. The migration, signed-in and AI release gates remain open.
+
 ## Phase 08 release verification
 
 - Prepared a corrective migration to revoke direct schedule linkage and serialize the authenticated start under a consistent lock order. Extended the disposable suite for competing starts and finishes, target version confirmation, and owner-policy checks.

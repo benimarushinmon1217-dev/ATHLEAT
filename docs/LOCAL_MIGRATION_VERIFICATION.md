@@ -29,20 +29,38 @@ The chain starts with nine baseline migrations, followed by eleven pending migra
 
 ## Run on the disposable host
 
-From the ATHLEAT checkout, initialize the local configuration if it is absent and disable email confirmation in **local Auth only** so the synthetic signup can sign in immediately.
+From the ATHLEAT checkout, confirm WSL and the Docker server first. Phase 08A stopped here because Windows reports a pending restart. The checked-in project config uses PostgreSQL 17 and disables email confirmation in local Auth so a synthetic signup can sign in immediately.
 
 ```powershell
-supabase init
-supabase start
-supabase migration up --local
-supabase migration list --local
-$env:ATHLEAT_TEST_SUPABASE_URL = 'http://127.0.0.1:54321'
-$env:ATHLEAT_TEST_SUPABASE_KEY = '<local publishable key>'
+wsl --status
+$docker = Join-Path $env:ProgramFiles 'Docker/Docker/resources/bin/docker.exe'
+& $docker desktop start --timeout 45
+& $docker version --format '{{.Server.Version}}'
+if ($LASTEXITCODE -ne 0) { throw 'Docker server is unavailable.' }
+
+$athleatRoot = (Get-Location).Path
+$cli = @('--yes', '--package=supabase@3.5.0', '--', 'supabase')
+$startOutput = npm exec @cli start --workdir $athleatRoot --agent no 2>&1
+if ($LASTEXITCODE -ne 0) { throw 'The local Supabase stack failed to start. Inspect the captured output privately.' }
+npm exec @cli migration list --local --workdir $athleatRoot
+if ($LASTEXITCODE -ne 0) { throw 'The local migration list is unavailable.' }
+
+$statusJson = npm exec @cli status --output json --workdir $athleatRoot 2>$null
+if ($LASTEXITCODE -ne 0) { throw 'The local Supabase status is unavailable.' }
+$status = $statusJson | ConvertFrom-Json
+$localKey = $status.PUBLISHABLE_KEY ?? $status.ANON_KEY
+if ($status.API_URL -ne 'http://127.0.0.1:54321' -or -not $localKey) {
+    throw 'Expected a loopback API URL and a local public key.'
+}
+$env:NEXT_PUBLIC_SUPABASE_URL = $status.API_URL
+$env:NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = $localKey
+$env:ATHLEAT_TEST_SUPABASE_URL = $status.API_URL
+$env:ATHLEAT_TEST_SUPABASE_KEY = $localKey
 $env:ATHLEAT_TEST_DISPOSABLE = '1'
 node scripts/verify-release.mjs --live
 ```
 
-Skip `supabase init` if a local configuration already exists. The migration list should show versions through `20261205021000`. The integration script checks simultaneous day and week copies, target confirmation and version history, snapshot immutability, competing workout starts and finishes, and denied direct schedule linkage. For an upgrade rehearsal, use a separate sanitized disposable stack, apply its pending migrations, and compare historical record IDs and values before and after. Run each stack through the same loopback port in turn. The live runner exits as blocked before starting local stages when its prerequisites are missing. Run `node scripts/verify-release.mjs` for local gates alone.
+Run the snippet in PowerShell 7 and close the shell once local browser and integration checks finish. Local startup applies migrations to a fresh database. The migration list should show versions through `20261205021000`. The integration script checks simultaneous day and week copies, target confirmation and version history, snapshot immutability, competing workout starts and finishes, and denied direct schedule linkage. For an upgrade rehearsal, use a separate sanitized disposable stack, apply its pending migrations with `npm exec @cli migration up --local --workdir $athleatRoot`, and compare historical record IDs and values before and after. Run each stack through the same loopback port in turn. The live runner exits as blocked before starting local stages when its prerequisites are missing. Run `node scripts/verify-release.mjs` for local gates alone.
 
 To check quota reset, use `psql` with credentials for the disposable local database. The following uses the usual local database port. Verify the port with the local stack configuration first.
 
