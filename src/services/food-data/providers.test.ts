@@ -108,6 +108,41 @@ describe("USDA FoodData Central adapter", () => {
 });
 
 describe("Open Food Facts adapter", () => {
+  it("reads v3.6 aggregate nutrients on their stated basis without treating estimates as label values", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({
+      status: "success",
+      product: {
+        code: "12345678",
+        product_name: "Example drink",
+        nutriments: {},
+        nutrition: {
+          aggregated_set: {
+            preparation: "as_sold",
+            per: "100ml",
+            nutrients: {
+              "energy-kj": { unit: "kJ", value: 418.4, source: "packaging" },
+              proteins: { unit: "g", value: 0, source: "packaging" },
+              carbohydrates: { unit: "g", value: 3, source: "estimate" },
+              fat: { unit: "g", value: 0.5, modifier: "<", source: "packaging" },
+            },
+          },
+        },
+      },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getOpenFoodFactsProduct("12345678")).resolves.toMatchObject({
+      nutrientBasis: "per_100ml",
+      basisQuantity: 100,
+      basisUnit: "ml",
+      servingDescription: "Per 100 ml",
+      nutrients: { calories: 100, proteinG: 0, carbohydratesG: null, fatG: null },
+    });
+    const [url] = fetchMock.mock.calls[0];
+    expect(url.pathname).toContain("/api/v3.6/product/");
+    expect(url.searchParams.get("fields").split(",")).toContain("nutrition");
+  });
+
   it("normalizes per-100-g product values and retains missing nutrients as null", async () => {
     vi.stubGlobal(
       "fetch",

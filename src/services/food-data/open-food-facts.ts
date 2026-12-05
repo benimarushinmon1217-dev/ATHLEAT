@@ -103,12 +103,45 @@ function readNutrients(value: unknown) {
   };
 }
 
+function readAggregatedNutrition(value: unknown) {
+  const aggregate = asRecord(asRecord(value)?.aggregated_set);
+  const entries = asRecord(aggregate?.nutrients);
+  if (!entries || aggregate?.preparation !== "as_sold") return null;
+  const per = aggregate.per;
+  if (per !== "100g" && per !== "100ml" && per !== "serving") return null;
+
+  const amount = (key: string, unit: string) => {
+    const entry = asRecord(entries[key]);
+    if (
+      asString(entry?.unit)?.toLowerCase() !== unit ||
+      entry?.source === "estimate" ||
+      asString(entry?.modifier)
+    ) return null;
+    return optionalNumber(entry?.value);
+  };
+  const kilojoules = amount("energy-kj", "kj");
+  const nutrients: Nutrients = {
+    calories: amount("energy-kcal", "kcal") ??
+      (kilojoules === null ? null : normalizeKilojoulesToKilocalories(kilojoules)),
+    proteinG: amount("proteins", "g"),
+    carbohydratesG: amount("carbohydrates", "g"),
+    fatG: amount("fat", "g"),
+  };
+  if (Object.values(nutrients).every((entry) => entry === null)) return null;
+  return {
+    basis: per === "100g" ? "per_100g" as const : per === "100ml" ? "per_100ml" as const : "per_serving" as const,
+    basisQuantity: per === "serving" ? 1 : 100,
+    basisUnit: per === "100g" ? "g" as const : per === "100ml" ? "ml" as const : "serving" as const,
+    nutrients,
+  };
+}
+
 function normalizeProduct(value: unknown): FoodReference | null {
   const product = asRecord(value);
   if (!product) return null;
   const code = asString(product.code);
   const name = asString(product.product_name);
-  const nutrition = readNutrients(product.nutriments);
+  const nutrition = readAggregatedNutrition(product.nutrition) ?? readNutrients(product.nutriments);
   if (!code || !name || !nutrition) return null;
 
   const rawServingDescription = asString(product.serving_size);
@@ -149,7 +182,7 @@ function normalizeProduct(value: unknown): FoodReference | null {
     servingDescription:
       rawServingDescription ??
       asString(product.quantity) ??
-      (nutrition.basisUnit === "g" ? "Per 100 g" : "Per serving"),
+      (nutrition.basisUnit === "serving" ? "Per serving" : `Per 100 ${nutrition.basisUnit}`),
     servingSize,
     servingUnit,
     nutrientBasis: nutrition.basis,
@@ -228,7 +261,7 @@ export async function getOpenFoodFactsProduct(barcode: string) {
   const url = new URL(
     `${OPEN_FOOD_FACTS_BASE}/api/v3.6/product/${encodeURIComponent(barcode)}.json`,
   );
-  url.searchParams.set("fields", FIELDS);
+  url.searchParams.set("fields", `${FIELDS},nutrition`);
   const result = asRecord(await fetchOpenFoodFacts(url, missingBarcode));
   if (
     result?.status === 0 || result?.status === "0" ||
