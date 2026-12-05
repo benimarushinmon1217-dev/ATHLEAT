@@ -1,0 +1,47 @@
+import type { Metadata, Viewport } from "next";
+import { ThemeProvider } from "@/components/theme/theme-provider";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: {
+    default: "ATHLEAT — Blue Edition",
+    template: "%s | ATHLEAT",
+  },
+  description:
+    "Train. Fuel. Evolve. Personal fitness intelligence for your fitness journey.",
+  applicationName: "ATHLEAT",
+  icons: {
+    icon: "/athleat-mark.svg",
+    apple: "/athleat-icon-192.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#F2F7FF",
+  viewportFit: "cover",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html
+      lang="en"
+      data-theme="blue"
+      data-theme-preference="blue"
+      className="h-full antialiased"
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var p=localStorage.getItem("athleat-theme");if(p==="light")p="blue";if(p==="system")p=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"blue";if(p!=="blue"&&p!=="wellness"&&p!=="dark")p="blue";document.documentElement.dataset.theme=p;document.documentElement.dataset.themePreference=p;document.documentElement.classList.toggle("dark",p==="dark")}catch(e){}`,
+          }}
+        />
+      </head>
+      <body className="min-h-full font-sans">
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
+    </html>
+  );
+}

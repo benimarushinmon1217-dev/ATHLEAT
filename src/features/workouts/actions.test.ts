@@ -1,0 +1,333 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  getAuthenticatedUser: vi.fn(),
+  createSupabaseServerClient: vi.fn(),
+  revalidatePath: vi.fn(),
+  insertedWorkout: vi.fn(),
+  insertedExercise: vi.fn(),
+  updatedSet: vi.fn(),
+  insertedSet: vi.fn(),
+  setFilter: vi.fn(),
+  setUpdateResult: vi.fn(),
+  setReadResult: vi.fn(),
+  updatedWorkout: vi.fn(),
+  deletedWorkout: vi.fn(),
+  workoutFilter: vi.fn(),
+  rpc: vi.fn(),
+}));
+
+vi.mock("@/lib/auth/server", () => ({
+  getAuthenticatedUser: mocks.getAuthenticatedUser,
+}));
+
+vi.mock("@/lib/supabase/server", () => ({
+  createSupabaseServerClient: mocks.createSupabaseServerClient,
+}));
+
+vi.mock("next/cache", () => ({
+  revalidatePath: mocks.revalidatePath,
+}));
+
+import {
+  addWorkoutExercise,
+  addWorkoutSet,
+  deleteWorkout,
+  moveWorkoutExercise,
+  renameWorkout,
+  saveWorkoutSet,
+  startWorkout,
+} from "@/features/workouts/actions";
+
+const userId = "00000000-0000-4000-8000-000000000001";
+const workoutId = "00000000-0000-4000-8000-000000000002";
+const exerciseId = "00000000-0000-4000-8000-000000000003";
+const setId = "00000000-0000-4000-8000-000000000004";
+const setUpdatedAt = "2026-12-05T06:00:00.012345+00:00";
+
+function createSupabaseMock() {
+  const profileQuery = {
+    select: vi.fn(() => profileQuery),
+    eq: vi.fn(() => profileQuery),
+    maybeSingle: vi.fn(async () => ({
+      data: { timezone: "Asia/Manila", onboarding_completed_at: "done" },
+      error: null,
+    })),
+  };
+  const libraryQuery = {
+    select: vi.fn(() => libraryQuery),
+    eq: vi.fn(() => libraryQuery),
+    maybeSingle: vi.fn(async () => ({
+      data: {
+        id: "00000000-0000-4000-8000-000000000005",
+        name: "Barbell bench press",
+        primary_muscle: "chest",
+        default_measurement_type: "reps_load",
+      },
+      error: null,
+    })),
+  };
+  const workoutExerciseQuery = {
+    select: vi.fn(() => workoutExerciseQuery),
+    eq: vi.fn(() => workoutExerciseQuery),
+    order: vi.fn(() => workoutExerciseQuery),
+    limit: vi.fn(async () => ({ data: [], error: null })),
+    maybeSingle: vi.fn(async () => ({
+      data: { workout_id: workoutId },
+      error: null,
+    })),
+    insert: vi.fn((row) => {
+      mocks.insertedExercise(row);
+      return Promise.resolve({ error: null });
+    }),
+  };
+  const workoutsLookup = {
+    select: vi.fn(() => workoutsLookup),
+    eq: vi.fn(() => workoutsLookup),
+    maybeSingle: vi.fn(async () => ({ data: { id: workoutId }, error: null })),
+    update: vi.fn((row) => {
+      mocks.updatedWorkout(row);
+      return workoutMutation;
+    }),
+    delete: vi.fn(() => {
+      mocks.deletedWorkout();
+      return workoutMutation;
+    }),
+    insert: vi.fn((row) => {
+      mocks.insertedWorkout(row);
+      return {
+        select: vi.fn(() => ({
+          single: vi.fn(async () => ({
+            data: { id: workoutId },
+            error: null,
+          })),
+        })),
+      };
+    }),
+  };
+  const workoutMutation = {
+    eq: vi.fn((column, value) => {
+      mocks.workoutFilter(column, value);
+      return workoutMutation;
+    }),
+    select: vi.fn(() => workoutMutation),
+    maybeSingle: vi.fn(async () => ({
+      data: { id: workoutId },
+      error: null,
+    })),
+  };
+  const setLookup = {
+    select: vi.fn(() => setLookup),
+    eq: vi.fn(() => setLookup),
+    maybeSingle: vi.fn(async () => ({
+      data: { workout_exercise_id: exerciseId, completed: false, updated_at: setUpdatedAt },
+      error: null,
+    })),
+    then: (resolve: (result: unknown) => unknown) => Promise.resolve(mocks.setReadResult()).then(resolve),
+  };
+  const setUpdate = {
+    update: vi.fn((row) => {
+      mocks.updatedSet(row);
+      return setUpdate;
+    }),
+    eq: vi.fn((column, value) => {
+      mocks.setFilter(column, value);
+      return setUpdate;
+    }),
+    select: vi.fn(() => setUpdate),
+    maybeSingle: vi.fn(async () => mocks.setUpdateResult()),
+    insert: vi.fn(async (row) => {
+      mocks.insertedSet(row);
+      return { error: null };
+    }),
+  };
+  const supabase = {
+    rpc: mocks.rpc,
+    from: vi.fn((table: string) => {
+      if (table === "profiles") return profileQuery;
+      if (table === "exercise_library") return libraryQuery;
+      if (table === "workout_exercises") return workoutExerciseQuery;
+      if (table === "workouts") return workoutsLookup;
+      if (table === "workout_sets") {
+        return setLookup.select.mock.calls.length ? setUpdate : setLookup;
+      }
+      return workoutsLookup;
+    }),
+  };
+  return { supabase };
+}
+
+describe("workout server actions", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.getAuthenticatedUser.mockResolvedValue({ id: userId });
+    mocks.rpc.mockResolvedValue({ data: true, error: null });
+    mocks.setUpdateResult.mockReturnValue({ data: { id: setId }, error: null });
+    mocks.setReadResult.mockReturnValue({ data: [], error: null });
+    const { supabase } = createSupabaseMock();
+    mocks.createSupabaseServerClient.mockResolvedValue(supabase);
+  });
+
+  it("adds a selected library exercise with historical name data and server ownership", async () => {
+    const result = await addWorkoutExercise({
+      workoutId,
+      exerciseId: "00000000-0000-4000-8000-000000000005",
+      source: "library",
+    });
+    expect(result).toEqual({ ok: true });
+    expect(mocks.insertedExercise).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user_id: userId,
+        workout_id: workoutId,
+        exercise_library_id: "00000000-0000-4000-8000-000000000005",
+        exercise_name_snapshot: "Barbell bench press",
+        primary_muscle_snapshot: "chest",
+        position: 0,
+      }),
+    );
+  });
+
+  it("starts a session using the authenticated user and saved profile timezone", async () => {
+    const result = await startWorkout({
+      name: "Upper body",
+      user_id: "00000000-0000-4000-8000-000000000099",
+    });
+    expect(result).toEqual({ ok: true, data: { id: workoutId } });
+    expect(mocks.insertedWorkout).toHaveBeenCalledWith({
+      user_id: userId,
+      name: "Upper body",
+      timezone: "Asia/Manila",
+    });
+  });
+
+  it("stores a newly entered 100 lbs as 100 lbs", async () => {
+    const result = await saveWorkoutSet({
+      id: setId,
+      repetitions: "10",
+      load: "100",
+      unit: "lb",
+      setType: "working",
+      notes: "",
+      completed: true,
+    });
+    expect(result).toEqual({ ok: true, data: { newlyCompleted: true } });
+    expect(mocks.updatedSet).toHaveBeenCalledWith({
+      repetitions: 10,
+      load_lb: 100,
+      set_type: "working",
+      notes: "",
+      completed: true,
+    });
+  });
+
+  it("converts metric input to canonical pounds before saving a set", async () => {
+    const result = await saveWorkoutSet({
+      id: setId,
+      repetitions: "10",
+      load: "100",
+      unit: "kg",
+      setType: "working",
+      notes: "",
+      completed: true,
+    });
+    expect(result).toEqual({ ok: true, data: { newlyCompleted: true } });
+    expect(mocks.updatedSet).toHaveBeenCalledWith({
+      repetitions: 10,
+      load_lb: 220.462,
+      set_type: "working",
+      notes: "",
+      completed: true,
+    });
+  });
+
+  it("keeps canonical pounds unchanged when a completion payload omits load", async () => {
+    const result = await saveWorkoutSet({
+      id: setId,
+      updatedAt: setUpdatedAt,
+      repetitions: "8",
+      unit: "kg",
+      setType: "working",
+      completed: true,
+    });
+    expect(result).toEqual({ ok: true, data: { newlyCompleted: true } });
+    expect(mocks.updatedSet.mock.calls[0][0]).not.toHaveProperty("load_lb");
+    expect(mocks.setFilter).toHaveBeenCalledWith("updated_at", setUpdatedAt);
+  });
+
+  it("returns a conflict if a stale version did not update a row", async () => {
+    mocks.setUpdateResult.mockReturnValue({ data: null, error: null });
+    const result = await saveWorkoutSet({
+      id: setId, updatedAt: "2026-12-05T05:00:00+00:00", repetitions: "8",
+      load: "", unit: "lb", setType: "working", completed: true,
+    });
+    expect(result).toMatchObject({ ok: false, error: expect.stringContaining("changed in another session") });
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("duplicates the saved values as a new set on the requested exercise", async () => {
+    mocks.setReadResult.mockReturnValue({
+      data: [{ id: setId, set_number: 4, repetitions: 12, load_lb: 123.456, set_type: "warm_up", completed: true, notes: "old" }],
+      error: null,
+    });
+    expect(await addWorkoutSet({ workoutExerciseId: exerciseId, copySetId: setId })).toEqual({ ok: true });
+    expect(mocks.insertedSet).toHaveBeenCalledWith({
+      workout_exercise_id: exerciseId, user_id: userId, set_number: 5,
+      repetitions: 12, load_lb: 123.456, set_type: "warm_up",
+    });
+  });
+
+  it("refuses to copy a set outside the owned exercise", async () => {
+    expect(await addWorkoutSet({ workoutExerciseId: exerciseId, copySetId: setId })).toMatchObject({ ok: false });
+    expect(mocks.insertedSet).not.toHaveBeenCalled();
+  });
+
+  it("supports renaming and deleting only records belonging to the signed-in user", async () => {
+    const renamed = await renameWorkout({
+      workoutId,
+      name: "Lower body",
+    });
+    const deleted = await deleteWorkout({ workoutId });
+
+    expect(renamed).toEqual({ ok: true });
+    expect(deleted).toEqual({ ok: true });
+    expect(mocks.updatedWorkout).toHaveBeenCalledWith({ name: "Lower body" });
+    expect(mocks.deletedWorkout).toHaveBeenCalledOnce();
+    expect(mocks.workoutFilter).toHaveBeenCalledWith("id", workoutId);
+    expect(mocks.workoutFilter).toHaveBeenCalledWith("user_id", userId);
+  });
+
+  it("persists an owned exercise move through the RPC and revalidates history", async () => {
+    const result = await moveWorkoutExercise({
+      workoutId,
+      workoutExerciseId: exerciseId,
+      direction: -1,
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(mocks.rpc).toHaveBeenCalledWith("move_workout_exercise", {
+      p_workout_id: workoutId,
+      p_exercise_id: exerciseId,
+      p_direction: -1,
+    });
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/workouts");
+  });
+
+  it("surfaces reorder RPC failures without claiming persistence", async () => {
+    mocks.rpc.mockResolvedValue({
+      data: null,
+      error: { message: "RPC failed" },
+    });
+
+    const result = await moveWorkoutExercise({
+      workoutId,
+      workoutExerciseId: exerciseId,
+      direction: 1,
+    });
+
+    expect(result).toMatchObject({
+      ok: false,
+      error: "The exercise could not be reordered.",
+    });
+    expect(mocks.revalidatePath).not.toHaveBeenCalledWith("/workouts");
+  });
+});

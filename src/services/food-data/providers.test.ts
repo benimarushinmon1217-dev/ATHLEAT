@@ -1,0 +1,297 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import {
+  getOpenFoodFactsProduct,
+  searchOpenFoodFacts,
+} from "@/services/food-data/open-food-facts";
+import {
+  getUSDAFood,
+  searchUSDAFoods,
+} from "@/services/food-data/usda";
+import { searchFoodProviders } from "@/services/food-data";
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status });
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe("USDA FoodData Central adapter", () => {
+  it("normalizes food search data while preserving id, data type, and attribution", async () => {
+    vi.stubEnv("USDA_FDC_API_KEY", "test-only-key");
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          foods: [
+            {
+              fdcId: 12345,
+              description: "Oats, rolled",
+              dataType: "Foundation",
+              foodNutrients: [
+                { nutrientId: 1008, value: 150, unitName: "KCAL" },
+                { nutrientId: 1003, value: 10, unitName: "G" },
+                { nutrientId: 1005, value: 20, unitName: "G" },
+                { nutrientId: 1004, value: 5, unitName: "G" },
+              ],
+            },
+          ],
+        }),
+        { status: 200 },
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const [food] = await searchUSDAFoods("rolled oats");
+
+    expect(food).toMatchObject({
+      provider: "usda",
+      providerId: "12345",
+      dataType: "Foundation",
+      name: "Oats, rolled",
+      nutrientBasis: "per_100g",
+      basisQuantity: 100,
+      basisUnit: "g",
+      nutrients: {
+        calories: 150,
+        proteinG: 10,
+        carbohydratesG: 20,
+        fatG: 5,
+      },
+      attribution: expect.stringContaining("FoodData Central"),
+    });
+    const requestUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
+    expect(requestUrl.searchParams.get("api_key")).toBe("test-only-key");
+  });
+
+  it("reports missing API configuration instead of returning fake search results", async () => {
+    vi.stubEnv("USDA_FDC_API_KEY", "");
+
+    await expect(searchUSDAFoods("rice")).rejects.toThrow(
+      "USDA_FDC_API_KEY",
+    );
+  });
+
+  it("converts kilojoules and preserves unavailable nutrients on detail lookup", async () => {
+    vi.stubEnv("USDA_FDC_API_KEY", "test-only-key");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            fdcId: 88,
+            description: "Plain food",
+            dataType: "SR Legacy",
+            foodNutrients: [
+              {
+                nutrient: { id: 1062, unitName: "kJ" },
+                amount: 418.4,
+              },
+              { nutrient: { id: 1003, unitName: "g" }, amount: 4 },
+            ],
+          }),
+          { status: 200 },
+        ),
+      ),
+    );
+
+    const food = await getUSDAFood("88");
+    expect(food.nutrients).toEqual({
+      calories: 100,
+      proteinG: 4,
+      carbohydratesG: null,
+      fatG: null,
+    });
+  });
+});
+
+describe("Open Food Facts adapter", () => {
+  it("normalizes per-100-g product values and retains missing nutrients as null", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            products: [
+              {
+                code: "12345678",
+                product_name: "Packaged cereal",
+                brands: "Example brand",
+                serving_size: "30 g",
+                serving_quantity: "30",
+                nutriments: {
+                  "energy-kcal_100g": 250,
+                  proteins_100g: 8,
+                  carbohydrates_100g: 40,
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        ),
+      ),
+    );
+
+    const [food] = await searchOpenFoodFacts("cereal");
+
+    expect(food).toMatchObject({
+      provider: "open_food_facts",
+      providerId: "12345678",
+      barcode: "12345678",
+      brand: "Example brand",
+      nutrientBasis: "per_100g",
+      servingSize: 30,
+      servingUnit: "g",
+      nutrients: {
+        calories: 250,
+        proteinG: 8,
+        carbohydratesG: 40,
+        fatG: null,
+      },
+      attribution: expect.stringContaining("Open Food Facts"),
+    });
+  });
+
+  it("looks up entered barcodes and rejects products without nutrition facts", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            status: "success",
+            product: {
+              code: "12345678",
+              product_name: "Snack",
+              nutriments: { "energy-kcal_serving": 80 },
+            },
+          }),
+          { status: 200 },
+        ),
+      ),
+    );
+
+    const food = await getOpenFoodFactsProduct("12345678");
+    expect(food.nutrientBasis).toBe("per_serving");
+    expect(food.nutrients.calories).toBe(80);
+    await expect(getOpenFoodFactsProduct("bad-code")).rejects.toThrow(
+      "valid product barcode",
+    );
+  });
+
+  it("does not interpret empty nutrient strings as zero", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            products: [
+              {
+                code: "87654321",
+                product_name: "Partially labeled",
+                nutriments: {
+                  "energy-kcal_100g": "",
+                  proteins_100g: "0",
+                  carbohydrates_100g: "",
+                  fat_100g: null,
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        ),
+      ),
+    );
+
+    const [food] = await searchOpenFoodFacts("partially labeled");
+    expect(food.nutrients).toEqual({
+      calories: null,
+      proteinG: 0,
+      carbohydratesG: null,
+      fatG: null,
+    });
+  });
+
+  it("preserves packaged-product nutrition reported per 100 ml", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            products: [
+              {
+                code: "99887766",
+                product_name: "Oat drink",
+                serving_size: "250 ml",
+                serving_quantity: "250",
+                nutriments: {
+                  "energy-kcal_100ml": 42,
+                  proteins_100ml: 1.1,
+                  carbohydrates_100ml: 6.7,
+                  fat_100ml: 1.2,
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        ),
+      ),
+    );
+
+    const [food] = await searchOpenFoodFacts("oat drink");
+    expect(food).toMatchObject({
+      nutrientBasis: "per_100ml",
+      basisQuantity: 100,
+      basisUnit: "ml",
+      servingSize: 250,
+      servingUnit: "ml",
+      nutrients: {
+        calories: 42,
+        proteinG: 1.1,
+        carbohydratesG: 6.7,
+        fatG: 1.2,
+      },
+    });
+  });
+
+  it("distinguishes a missing barcode from a malformed product response", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(json({ status: "failure" }, 404))
+      .mockResolvedValueOnce(json({ message: "Temporary gateway response" })));
+
+    await expect(getOpenFoodFactsProduct("12345678")).rejects.toMatchObject({
+      status: 404, message: expect.stringContaining("matched that barcode"),
+    });
+    await expect(getOpenFoodFactsProduct("12345678")).rejects.toMatchObject({
+      status: 502, message: expect.stringContaining("unexpected response"),
+    });
+  });
+});
+
+describe("combined provider search recovery", () => {
+  it("keeps successful results and reports a malformed provider envelope", async () => {
+    vi.stubEnv("USDA_FDC_API_KEY", "test-only-key");
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(json({ error: "Temporary gateway response" }))
+      .mockResolvedValueOnce(json({
+        products: [{
+          code: "12345678", product_name: "Oats",
+          nutriments: { "energy-kcal_100g": 370 },
+        }],
+      })));
+
+    const { results, errors } = await searchFoodProviders("oats", "all");
+    expect(results).toMatchObject([{ name: "Oats", provider: "open_food_facts" }]);
+    expect(errors.usda).toContain("unexpected response");
+  });
+
+  it("treats an empty products list as a successful search and a missing list as an upstream error", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(json({ products: [] }))
+      .mockResolvedValueOnce(json({ count: 0 })));
+
+    await expect(searchOpenFoodFacts("oats")).resolves.toEqual([]);
+    await expect(searchOpenFoodFacts("oats")).rejects.toMatchObject({ status: 502 });
+  });
+});

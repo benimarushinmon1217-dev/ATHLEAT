@@ -1,0 +1,80 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  auth: vi.fn(),
+  client: vi.fn(),
+  revalidate: vi.fn(),
+}));
+
+vi.mock("@/lib/auth/server", () => ({ getAuthenticatedUser: mocks.auth }));
+vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: mocks.client }));
+vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
+
+import { removeFavoriteFood, saveFavoriteFood } from "./favorite-food-actions";
+
+const userId = "00000000-0000-4000-8000-000000000001";
+const foodId = "00000000-0000-4000-8000-00000000000a";
+const favorite = { provider: "usda", id: "123", name: "Oats", quantity: 150.5555, unit: "g" };
+
+function mockDatabase() {
+  const custom = {
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    maybeSingle: vi.fn().mockResolvedValue({ data: { name: "My oats" }, error: null }),
+  };
+  const favorites = {
+    upsert: vi.fn().mockResolvedValue({ error: null }),
+    delete: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+  };
+  mocks.client.mockResolvedValue({
+    from: vi.fn((table: string) => table === "food_items" ? custom : favorites),
+  });
+  return { custom, favorites };
+}
+
+describe("favorite food actions", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mocks.auth.mockResolvedValue({ id: userId });
+  });
+
+  it("persists one owner/provider identity with the preferred portion for repeat saves", async () => {
+    const { favorites } = mockDatabase();
+    expect(await saveFavoriteFood({ ...favorite, user_id: "another-user" })).toEqual({ ok: true });
+    expect(favorites.upsert).toHaveBeenCalledWith({
+      user_id: userId, provider: "usda", provider_id: "123", food_item_id: null,
+      name: "Oats", quantity: 150.556, quantity_unit: "g",
+    }, { onConflict: "user_id,provider,provider_id" });
+    expect(mocks.revalidate).toHaveBeenCalledWith("/");
+  });
+
+  it("resolves custom food only in the signed-in account and uses the stored name", async () => {
+    const { custom, favorites } = mockDatabase();
+    const input = { ...favorite, provider: "custom", id: foodId.toUpperCase(), unit: "serving", quantity: 2 };
+    expect(await saveFavoriteFood(input)).toEqual({ ok: true });
+    expect(custom.eq.mock.calls).toEqual([["id", foodId], ["user_id", userId]]);
+    expect(favorites.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      food_item_id: foodId, name: "My oats", quantity: 2,
+    }), expect.anything());
+
+    custom.maybeSingle.mockResolvedValueOnce({ data: null, error: null });
+    expect(await saveFavoriteFood(input)).toMatchObject({ ok: false });
+    expect(favorites.upsert).toHaveBeenCalledOnce();
+  });
+
+  it("scopes unfavorite to the signed-in account, provider, and item", async () => {
+    const { favorites } = mockDatabase();
+    expect(await removeFavoriteFood(favorite)).toEqual({ ok: true });
+    expect(favorites.eq.mock.calls).toEqual([
+      ["user_id", userId], ["provider", "usda"], ["provider_id", "123"],
+    ]);
+  });
+
+  it("rejects anonymous users and invalid custom portions before touching the database", async () => {
+    mocks.auth.mockResolvedValueOnce(null);
+    expect(await saveFavoriteFood(favorite)).toMatchObject({ ok: false });
+    expect(await saveFavoriteFood({ ...favorite, provider: "custom", id: foodId })).toMatchObject({ ok: false });
+    expect(mocks.client).not.toHaveBeenCalled();
+  });
+});

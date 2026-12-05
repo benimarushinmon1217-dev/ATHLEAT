@@ -1,0 +1,161 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const migration = readFileSync(
+  join(
+    process.cwd(),
+    "supabase",
+    "migrations",
+    "20261106194000_workout_tracking.sql",
+  ),
+  "utf8",
+);
+const reorderCorrection = readFileSync(
+  join(
+    process.cwd(),
+    "supabase",
+    "migrations",
+    "20261106210000_workout_reorder_rpc_correction.sql",
+  ),
+  "utf8",
+);
+const loadUnitMigration = readFileSync(
+  join(
+    process.cwd(),
+    "supabase",
+    "migrations",
+    "20261106220000_workout_loads_in_pounds.sql",
+  ),
+  "utf8",
+);
+const profileUnitsMigration = readFileSync(
+  join(
+    process.cwd(),
+    "supabase",
+    "migrations",
+    "20261106221000_default_imperial_profile_units.sql",
+  ),
+  "utf8",
+);
+const workoutData = readFileSync(
+  join(process.cwd(), "src", "features", "workouts", "data.ts"),
+  "utf8",
+);
+
+describe("workout migration security contract", () => {
+  it("enables row-level security for every user-owned workout table", () => {
+    for (const table of [
+      "custom_exercises",
+      "workouts",
+      "workout_exercises",
+      "workout_sets",
+    ]) {
+      expect(migration).toMatch(
+        new RegExp(`alter table public\\.${table} enable row level security;`),
+      );
+      for (const operation of ["select", "insert", "update", "delete"]) {
+        expect(migration).toMatch(
+          new RegExp(`on public\\.${table} for ${operation}`, "i"),
+        );
+      }
+    }
+  });
+
+  it("uses authenticated owner policies and same-user foreign keys", () => {
+    expect(migration).toContain("(select auth.uid()) = user_id");
+    expect(migration).toContain("references public.workouts (id, user_id)");
+    expect(migration).toContain(
+      "references public.workout_exercises (id, user_id)",
+    );
+    expect(migration).toContain(
+      "references public.custom_exercises (id, user_id)",
+    );
+    expect(migration).toContain(
+      'create policy "Authenticated users can read the exercise library"',
+    );
+  });
+
+  it("preserves completed workouts based on sets across all exercises", () => {
+    expect(migration).toContain("v_workout_id uuid;");
+    expect(migration).toContain("and we.workout_id = v_workout_id");
+  });
+
+  it("replaces the RPC without the redundant unqualified constraint statement", () => {
+    expect(migration).toContain(
+      "unique (workout_id, position) deferrable initially deferred",
+    );
+    expect(migration).toContain(
+      "set constraints workout_exercises_workout_position_key deferred",
+    );
+    expect(reorderCorrection).toContain(
+      "create or replace function public.move_workout_exercise(",
+    );
+    expect(reorderCorrection).toContain("security invoker");
+    expect(reorderCorrection).toContain("set search_path = ''");
+    expect(reorderCorrection).not.toMatch(/set constraints/i);
+    expect(reorderCorrection).toContain("(select auth.uid())");
+    expect(reorderCorrection).toContain("status = 'in_progress'");
+  });
+
+  it("swaps positions in place without touching workout exercises or sets as records", () => {
+    const functionBody =
+      reorderCorrection.split("as $$")[1]?.split("$$;")[0] ?? "";
+    expect(functionBody.match(/update public\.workout_exercises/gi)).toHaveLength(2);
+    expect(functionBody).not.toMatch(/delete\s+from\s+public\.workout_(exercises|sets)/i);
+    expect(functionBody).not.toMatch(/insert\s+into\s+public\.workout_(exercises|sets)/i);
+    expect(functionBody).toContain("set position = v_neighbor_position");
+    expect(functionBody).toContain("set position = v_current_position");
+  });
+
+  it("migrates kilogram loads once by renaming the canonical column and converting its values", () => {
+    expect(loadUnitMigration).toContain(
+      "lock table public.workout_sets in access exclusive mode",
+    );
+    expect(loadUnitMigration).toContain(
+      "rename column load_kg to load_lb",
+    );
+    expect(loadUnitMigration).toContain(
+      "set load_lb = round(load_lb * 2.2046226218, 3)",
+    );
+    expect(loadUnitMigration).toContain(
+      "disable trigger set_workout_sets_updated_at",
+    );
+    expect(loadUnitMigration).toContain(
+      "enable trigger set_workout_sets_updated_at",
+    );
+    expect(loadUnitMigration).toContain(
+      "if v_has_kg_column and not v_has_lb_column then",
+    );
+    expect(loadUnitMigration).toContain(
+      "v_lb_column_comment is distinct from",
+    );
+    expect(loadUnitMigration).toContain("refusing to guess whether values need conversion");
+    expect(loadUnitMigration).not.toMatch(
+      /update\s+public\.workout_sets\s+set\s+(?!load_lb\b)[a-z_]+/i,
+    );
+    expect(loadUnitMigration).not.toMatch(
+      /(?:insert\s+into|delete\s+from)\s+public\.workout_(?:sets|exercises)/i,
+    );
+    expect(loadUnitMigration).not.toMatch(
+      /set\s+[^;]*(?:id|repetitions|notes|completed|created_at|updated_at)\s*=/i,
+    );
+    expect(loadUnitMigration).toContain(
+      "workout_sets_load_lb_check",
+    );
+  });
+
+  it("changes the default unit without rewriting saved user preferences", () => {
+    expect(profileUnitsMigration).toContain(
+      "alter column preferred_units set default 'imperial'",
+    );
+    expect(profileUnitsMigration).not.toMatch(/\bupdate\s+public\.profiles\b/i);
+  });
+
+  it("queries the canonical load_lb column explicitly to fail clearly on an unapplied migration", () => {
+    expect(workoutData).toContain(
+      '"id,user_id,workout_exercise_id,set_number,repetitions,load_lb,set_type,completed,notes,created_at,updated_at"',
+    );
+    expect(workoutData).toContain("isMissingWorkoutLoadPoundsColumn");
+  });
+});

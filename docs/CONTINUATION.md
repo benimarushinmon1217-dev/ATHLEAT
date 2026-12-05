@@ -1,0 +1,8 @@
+# Continuation
+
+- **Latest checkpoint** Phase 08 passed the local release runner with lint, TypeScript, 365 Vitest tests, three disposable guard tests, production build, and 14 HTTP checks. Production sign-off remains open.
+- **Implemented** Additive protection for scheduled workout linkage, disposable test opt-in and credential/origin validation, timed smoke diagnostics, export validation and CSV hardening, provider failure recovery, and a workspace backup helper.
+- **Git** The source directory still has no Git metadata. Before copying or staging changes, identify the actual checkout and follow [Workspace reconciliation](WORKSPACE_RECONCILIATION.md). No replacement repository was created.
+- **Migrations** Eleven pending through `20261205021000_protect_schedule_linkage.sql`. The initial and corrective migrations were reviewed from source. No fresh or upgrade database run was possible here.
+- **Blocked live checks** The explicit disposable environment is missing. The live command stopped at preflight. Two-user isolation, competing writes, signed-in browser flows and external providers remain unverified. See [Testing report](TESTING_REPORT.md).
+- **Next actions** Make a private backup of the finished workspace and reconcile the confirmed checkout. Prepare fresh and sanitized upgraded disposable stacks and use the environment in [Migration verification](LOCAL_MIGRATION_VERIFICATION.md) to run `node scripts/verify-release.mjs --live` against each. Run the signed-in browser suite, review current provider and dependency results, and obtain release approval before using the [Production runbook](PRODUCTION_DEPLOYMENT.md).

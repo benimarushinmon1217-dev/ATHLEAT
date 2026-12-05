@@ -1,0 +1,51 @@
+# Reconcile the detached ATHLEAT workspace
+
+Use the current application folder as the source snapshot. Use a separately confirmed existing checkout as the comparison base. The current workspace has no branch or commit history available.
+
+## Preserve an independent backup
+
+From the detached workspace, choose a new sibling or private backup destination whose parent already exists.
+
+```powershell
+node scripts/snapshot-workspace.mjs 'D:\Ramoel\PORTFOLIO\ATHLEAT-release-backup'
+```
+
+The script refuses an existing destination or a directory inside the workspace. It copies application code and assets, migrations, documentation, development scripts and known root configuration files with a path manifest. It excludes environment files, private-key extensions, dependency and generated directories, browser state, and symbolic links. Review the manifest and inventory additional untracked files outside those paths. Preserve actual environment settings separately in an approved private location and keep them out of any reconciliation artifact.
+
+## Compare without writing to either checkout
+
+Substitute the confirmed checkout path. Inspect the intended remote and recent commits before trusting the checkout. Keep output local if the remote URL is sensitive.
+
+```powershell
+$source = (Resolve-Path -LiteralPath 'D:\Ramoel\PORTFOLIO\ATHLEAT').Path
+$checkout = (Resolve-Path -LiteralPath '<confirmed ATHLEAT checkout>').Path
+if ($source -eq $checkout) { throw 'Use a separate confirmed checkout.' }
+git -C $checkout rev-parse --show-toplevel
+if ($LASTEXITCODE -ne 0) { throw 'The comparison target has no Git history.' }
+git -C $checkout branch --show-current
+git -C $checkout log -5 --oneline
+git -C $checkout remote -v
+git -C $checkout status --short --untracked-files=all
+
+foreach ($path in @('src','public','supabase/migrations','tests','scripts','docs','package.json','package-lock.json','next.config.ts','tsconfig.json','vitest.config.mts','eslint.config.mjs','components.json','PROJECT_BLUEPRINT.md','AGENTS.md','.gitignore','README.md')) {
+  $left = Join-Path $checkout $path
+  $right = Join-Path $source $path
+  if ((Test-Path -LiteralPath $left) -and (Test-Path -LiteralPath $right)) {
+    git diff --no-index --no-ext-diff --name-status -- $left $right
+    if ($LASTEXITCODE -gt 1) { throw "Comparison failed for $path." }
+  } elseif (Test-Path -LiteralPath $right) {
+    Write-Output "Source only: $path"
+  } elseif (Test-Path -LiteralPath $left) {
+    Write-Output "Checkout only: $path"
+  }
+}
+```
+
+A comparison exit code of 1 means files differ. Classify each changed path as matching, source only, checkout only, or overlapping. Inventory any other top-level files separately so unusual untracked work is preserved. The comparison reports names only and leaves both directories untouched.
+
+## Reconcile after identifying the base
+
+1. Preserve the detached workspace and the untouched checkout. Review the checkout’s tracked and untracked changes before creating a dedicated integration branch or isolated worktree from the intended base.
+2. Bring over only reviewed changes. Merge overlapping source files manually. Treat checkout-only files as retained unless a deliberate removal is approved.
+3. Keep `.env.local`, private keys, provider tokens, Supabase local state, dependency trees, build and browser artifacts, and browser session files outside the changeset. Use the environment example for configuration names. Check existing Git tracking as well as ignore rules.
+4. Compare the resulting source to the detached snapshot and record any intentional differences. Run the local release command and the disposable database and browser gates. Review staged paths before committing.

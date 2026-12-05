@@ -1,0 +1,92 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+
+export type ThemePreference = "blue" | "wellness" | "dark";
+
+type ThemeContextValue = {
+  preference: ThemePreference;
+  setPreference: (preference: ThemePreference) => void;
+};
+
+const ThemeContext = createContext<ThemeContextValue | null>(null);
+const STORAGE_KEY = "athleat-theme";
+const CHANGE_EVENT = "athleat-theme-change";
+
+function isThemePreference(value: string | null): value is ThemePreference {
+  return value === "blue" || value === "wellness" || value === "dark";
+}
+
+function applyTheme(preference: ThemePreference) {
+  document.documentElement.dataset.theme = preference;
+  document.documentElement.dataset.themePreference = preference;
+  document.documentElement.classList.toggle("dark", preference === "dark");
+}
+
+function getSnapshot(): ThemePreference {
+  const value = document.documentElement.dataset.themePreference ?? "blue";
+  return isThemePreference(value) ? value : "blue";
+}
+
+function getServerSnapshot(): ThemePreference {
+  return "blue";
+}
+
+function subscribe(onChange: () => void) {
+  window.addEventListener(CHANGE_EVENT, onChange);
+  return () => window.removeEventListener(CHANGE_EVENT, onChange);
+}
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const preference = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
+
+  const value = useMemo(
+    () => ({
+      preference,
+      setPreference(nextPreference: ThemePreference) {
+        applyTheme(nextPreference);
+        try {
+          window.localStorage.setItem(STORAGE_KEY, nextPreference);
+        } catch {
+          // The active theme still applies for this session if storage is unavailable.
+        }
+        window.dispatchEvent(new Event(CHANGE_EVENT));
+      },
+    }),
+    [preference],
+  );
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
+export function useTheme() {
+  const context = useContext(ThemeContext);
+  if (!context) {
+    throw new Error("useTheme must be used within a ThemeProvider.");
+  }
+  return context;
+}
+
+export const themeStorageKey = STORAGE_KEY;
+
+export function resolveTheme(
+  preference: ThemePreference | "light" | "system" | null,
+  systemPrefersDark: boolean,
+): ThemePreference {
+  if (preference === null) return "blue";
+  if (preference === "light") return "blue";
+  if (preference === "system") {
+    return systemPrefersDark ? "dark" : "blue";
+  }
+  return preference;
+}

@@ -1,0 +1,110 @@
+# Testing report
+
+## 2026-12-05 Phase 08
+
+| Check | Result |
+| --- | --- |
+| `node scripts/verify-release.mjs` | Passed lint, TypeScript, 365 Vitest tests in 77 files, production build, three runner guard tests, and 14 production HTTP checks. |
+| Smoke timing | Next reported ready in 880 ms. The first route responded in 1,323 ms. Each assertion had a named deadline. The previous timeout did not recur, and its cause is undetermined. |
+| `node scripts/verify-release.mjs --live` | Blocked at preflight because no disposable stack was configured and explicitly opted in. No database, isolation or concurrency test executed. |
+| Backup | A temporary allowlisted copy contained 304 files, including the corrective migration and Vitest config. The check confirmed that the local environment file and dependency tree were excluded. |
+| Signed-in and providers | The browser runner syntax passed. No authenticated browser, physical camera, provider or registry audit result was recorded. |
+| Git | The source directory has no Git metadata. No verified comparison base or changeset is available. |
+
+Use the current [migration verification guide](LOCAL_MIGRATION_VERIFICATION.md) for commands. Commands recorded in earlier checkpoints describe those earlier runs.
+
+## 2026-12-05 Phase 07
+
+| Check | Result |
+| --- | --- |
+| Lint | Passed. The new release and browser scripts also passed focused lint. |
+| TypeScript | Passed without incremental compilation. |
+| Vitest | 352 tests passed in 77 files. |
+| Production build | Passed on Next.js 16.4.5. |
+| Production HTTP smoke | 14 of 14 passed on a sequential retry. The first run timed out before reporting a route. |
+| Local migration and browser runners | Syntax checked. The live two-user suite and optional signed-in Chromium suite remain unexecuted. |
+| Provider and dependency checks | No new hosted provider or registry audit result. Prior environment blockers remain documented. |
+| Git | The current folder lacks Git metadata. The branch, recent commits, and comparison against a confirmed checkout are unavailable. |
+
+See [Release readiness](RELEASE_READINESS.md) for the remaining gates.
+
+## 2026-12-05 Phase 05 continuation
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Passed. |
+| `npm run typecheck -- --incremental false` | Passed. |
+| `npm test` | 328 tests passed in 73 files. |
+| `npm run build` | Passed. |
+| Production HTTP smoke | 14 of 14 passed, including the protected nutrition-targets deep link. |
+| Supabase verification | Script syntax checked. Live concurrent meal copies and historical snapshot immutability still require a disposable stack. |
+| Browser and providers | No new signed-in browser or live provider verification. Existing connectivity blockers remain open. |
+
+## 2026-12-05 Phase 05
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Passed. |
+| `npm run typecheck -- --incremental false` | Passed. |
+| `npm test` | 310 tests passed in 68 files. |
+| `npm run build` | Passed. Both `/calendar` and `/api/account/export` are in the production output. |
+| `node tests/integration/production-http-smoke.mjs` | 13 of 13 passed, including the protected calendar redirect and JSON 401 for anonymous export. |
+| Two-user Supabase verification | Script syntax checked. Live cases for favorite isolation, planned conversion, scheduling, historical snapshots and quota contention remain pending on a disposable stack. |
+| Browser and providers | Existing localhost isolation and provider DNS blockers remain open. No new signed-in browser or live provider result was recorded. |
+
+See [Disposable Supabase verification](LOCAL_MIGRATION_VERIFICATION.md) for the consolidated migration order and expected outcomes.
+
+## 2026-12-05 Phase 04
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Passed. |
+| `npm run typecheck -- --incremental false` | Passed. |
+| `npm test` | 269 tests passed in 58 files. Scanner tests use simulated browser APIs. |
+| `npm run build` | Passed with Next.js 16.4.5. |
+| `node tests/integration/production-http-smoke.mjs` | 11 checks passed using a loopback production child process and synthetic public configuration. |
+| Browser network | Next reported ready at `127.0.0.1:3528`; the in-app browser timed out and a separate shell also could not connect. The same-process smoke reached its own listener. No authenticated viewport, camera hardware or installation checks ran. |
+| Disposable Supabase | Port 54321 refused the connection. Docker, Podman, Supabase CLI and psql were absent. WSL reported itself uninstalled. Syntax validation passed for the expanded integration script; SQL and auth execution remain pending. |
+| External providers | The direct Open Food Facts request failed before HTTP because its host did not resolve. No live provider or paid AI workflow was verified. |
+| Git | `git rev-parse`, worktree listing and remotes found no Git repository at ATHLEAT. Adjacent and Codex workspace checks did not identify a matching checkout. GitHub CLI could not reach its API. |
+
+### Reproduction and environment recovery
+
+- From a host terminal that shares the browser's network, run `npm run build` and `npm run start -- --hostname 127.0.0.1 --port 3528`. Visit `http://127.0.0.1:3528/login` from that host. Use disposable Supabase credentials for authenticated viewport testing.
+- With Docker and the Supabase CLI available on an authorized host, run `supabase init` if the local configuration is absent, then `supabase start` and `supabase migration up --local`. Verify the target is disposable and local before running migrations. Allow confirmation-free synthetic email signups in the local Auth configuration. [Supabase local CLI setup](https://supabase.com/docs/guides/local-development/cli/getting-started)
+- Set `ATHLEAT_TEST_SUPABASE_URL` to `http://127.0.0.1:54321` and set `ATHLEAT_TEST_SUPABASE_KEY` to the local publishable key in that terminal. Run `node tests/integration/supabase-phase03.mjs`. The script rejects other origins. It verifies recipe copies, routine edit and duplication, empty-plan rollback, only one active workout after concurrent starts, owner isolation, and quota contention.
+- To test the reset boundary, set `window_seconds` to 15 in the singleton `athleat_private.ai_quota_settings` row using a database owner on that disposable stack only. Keep the limit at 10. Run the same script with `ATHLEAT_TEST_QUOTA_WINDOW_SECONDS=15`. The fresh synthetic user's quota is exhausted concurrently and checked after the reported reset.
+- Check runtime DNS from the same host with `Resolve-DnsName world.openfoodfacts.org`. Retry the documented lookup once that resolves. Confirm the intended checkout with `git rev-parse --show-toplevel` and `git remote -v` before reconciling any workspace edits.
+
+## 2026-12-05 Phase 03
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Passed. |
+| `npm run typecheck -- --incremental false` | Passed. |
+| `npm test` | 233 passed in 50 files. |
+| `npm run build` | Passed, including the generated manifest. |
+| Local production HTTP smoke | Nine checks passed. Login, manifest and both PNG icons returned 200. Anonymous workout and progress pages redirected to login. The barcode, Intelligence and meal interpretation routes returned JSON 401. |
+| Browser | The in-app browser timed out at localhost. Responsive layout, authenticated interactions and installation were not verified. |
+| External providers | Direct Open Food Facts verification stopped at DNS resolution. No authenticated or paid provider calls were made. |
+| Local Supabase | Loopback port 54321 was unreachable. The CLI, Docker and psql were unavailable in this environment. npm could not resolve the registry for a CLI install. The integration script passed syntax validation only. |
+
+### Reproduce the live checks
+
+Use a disposable local Supabase stack at `http://127.0.0.1:54321`. Apply the full migration set and use local Auth with test email confirmation disabled. Keep the initial quota settings at 10 requests per 600 seconds for this script. Provide the local publishable key through `ATHLEAT_TEST_SUPABASE_KEY` and the loopback URL through `ATHLEAT_TEST_SUPABASE_URL`. Run `node tests/integration/supabase-phase03.mjs`. It creates two synthetic users and fixtures, checks session restoration and sign-out, attempts cross-user and anonymous reads and writes, and issues 16 concurrent quota requests. It rejects non-loopback projects and leaves its synthetic rows in the disposable database for inspection.
+
+Separately verify the quota reset boundary on a disposable database by using a short controlled window, filling the quota, confirming a positive retry delay, waiting past the reported boundary, and confirming the next call succeeds. Exercise the signed-in saved-meal and routine UI, including double-submit behavior and transaction rollback when starting a second active workout.
+
+## 2026-12-05 development checkpoint
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Passed. |
+| `npm run typecheck -- --incremental false` | Passed. |
+| `npm test` | 210 passed in 44 files. |
+| `npm run build` | Passed using Next.js 16.4.5 and Turbopack. |
+| Local production HTTP smoke | Passed. Login returned 200. Anonymous workout page returned 307 with the login return path. Anonymous nutrition barcode API returned 401 with JSON. |
+| Browser | The browser integration timed out reaching the local server. Rendered layouts and device tests remain open. |
+| Live integrations | Authenticated Supabase, RLS isolation, persistence, external food providers, and optional AI calls were unverified. |
+
+The initial audit recorded 195 passing and 3 failing tests. The build initially failed on the external Geist font fetch. The final rerun covered the Git-metadata-free workspace after the code changes. No migrations were written or applied.

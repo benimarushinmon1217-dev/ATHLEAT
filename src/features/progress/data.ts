@@ -1,0 +1,307 @@
+import type { FoodLog } from "@/domain/nutrition/types";
+import { estimateNutritionTargets } from "@/domain/goals/nutrition-targets";
+import { assessGoalTrend } from "@/domain/progress/adaptive-goals";
+import { getCompletedReportBounds, summarizePeriodReport } from "@/domain/progress/period-report";
+import {
+  buildProgressAnalytics,
+  getProgressDates,
+  getProgressRangeStart,
+  getProgressUtcBounds,
+  type ProgressGoal,
+  type ProgressMeasurement,
+  type ProgressRange,
+  type ProgressTarget,
+} from "@/domain/progress/analytics";
+import type { WorkoutExerciseRecord, WorkoutRecord, WorkoutSetRecord, WorkoutWithExercises } from "@/domain/workouts/types";
+import {
+  addCalendarDays,
+  getLocalDateForTimeZone,
+} from "@/lib/dates/local-date";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database";
+
+export async function loadProgressData(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+  range: ProgressRange,
+) {
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("timezone, preferred_units, onboarding_completed_at, age_years, height_cm")
+    .eq("id", userId)
+    .maybeSingle();
+  if (profileError || !profile) {
+    return {
+      error: profileError ?? new Error("The authenticated profile was not found."),
+      profile: null,
+      analytics: null,
+      comparisonAnalytics: null,
+      rangeDates: [],
+    };
+  }
+  if (!profile.onboarding_completed_at) {
+    return {
+      error: null,
+      profile,
+      analytics: null,
+      comparisonAnalytics: null,
+      rangeDates: [],
+    };
+  }
+
+  const today = getLocalDateForTimeZone(new Date(), profile.timezone);
+  const requestedStartDate = getProgressRangeStart(today, range);
+  const endDate = addCalendarDays(today, 1);
+  const rangeLength =
+    requestedStartDate === null
+      ? null
+      : (Date.parse(`${endDate}T00:00:00Z`) -
+          Date.parse(`${requestedStartDate}T00:00:00Z`)) /
+        86_400_000;
+  const comparisonStartDate =
+    requestedStartDate && rangeLength
+      ? addCalendarDays(requestedStartDate, -rangeLength)
+      : null;
+  const reportBounds = getCompletedReportBounds(today);
+  const projectedStartDate = comparisonStartDate ?? requestedStartDate;
+  const queryStartDate = projectedStartDate === null
+    ? null
+    : [projectedStartDate, ...reportBounds.map((period) => period.start)].sort()[0]!;
+  const bounds = {
+    start: getProgressUtcBounds(
+      queryStartDate,
+      endDate,
+      profile.timezone,
+    ).start,
+    end: getProgressUtcBounds(null, endDate, profile.timezone).end,
+  };
+  const measurementQuery = supabase
+    .from("body_measurements")
+    .select(
+      "id,check_in_id,check_in_date,notes,measurement_type,value,unit,measured_at",
+    )
+    .eq("user_id", userId)
+    .order("measured_at", { ascending: true });
+  const foodQuery = supabase
+    .from("food_logs")
+    .select("*")
+    .eq("user_id", userId)
+    .order("local_date", { ascending: true });
+  const goalsQuery = supabase
+    .from("goals")
+    .select("goal_type,current_weight_kg,target_weight_kg,effective_from,activity_level")
+    .eq("user_id", userId)
+    .is("effective_to", null)
+    .order("effective_from", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const targetQuery = supabase
+    .from("daily_targets")
+    .select(
+      "calories,protein_g,carbohydrates_g,fat_g,effective_from,effective_to",
+    )
+    .eq("user_id", userId)
+    .lt("effective_from", bounds.end)
+    .order("effective_from", { ascending: true });
+  const workoutQuery = supabase
+    .from("workouts")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("status", "completed")
+    .order("completed_at", { ascending: true });
+
+  const measurementRequest = queryStartDate
+    ? measurementQuery
+        .gte("measured_at", bounds.start!)
+        .lt("measured_at", bounds.end)
+    : measurementQuery.lt("measured_at", bounds.end);
+  const foodLogRequest = queryStartDate
+    ? foodQuery
+        .gte("local_date", queryStartDate)
+        .lt("local_date", endDate)
+    : foodQuery.lt("local_date", endDate);
+  const targetsRequest = queryStartDate
+    ? targetQuery.or(
+        `effective_to.is.null,effective_to.gt.${bounds.start}`,
+      )
+    : targetQuery;
+  const workoutRequest = queryStartDate
+    ? workoutQuery
+        .gte("completed_at", bounds.start!)
+        .lt("completed_at", bounds.end)
+    : workoutQuery.lt("completed_at", bounds.end);
+
+  const [
+    measurementResult,
+    goalsResult,
+    targetsResult,
+    foodLogResult,
+    workoutResult,
+  ] = await Promise.all([
+    measurementRequest,
+    goalsQuery,
+    targetsRequest,
+    foodLogRequest,
+    workoutRequest,
+  ]);
+  const error =
+    measurementResult.error ??
+    goalsResult.error ??
+    targetsResult.error ??
+    foodLogResult.error ??
+    workoutResult.error;
+  if (error) {
+    return {
+      error,
+      profile,
+      analytics: null,
+      comparisonAnalytics: null,
+      rangeDates: [],
+    };
+  }
+
+  const workoutRecords = (workoutResult.data ?? []) as WorkoutRecord[];
+  const workoutIds = workoutRecords.map((workout) => workout.id);
+  let workoutDetails: WorkoutWithExercises[] = [];
+  if (workoutIds.length) {
+    const exerciseResult = await supabase
+      .from("workout_exercises")
+      .select("*")
+      .eq("user_id", userId)
+      .in("workout_id", workoutIds)
+      .order("position", { ascending: true });
+    if (exerciseResult.error) {
+      return {
+        error: exerciseResult.error,
+        profile,
+        analytics: null,
+        comparisonAnalytics: null,
+        rangeDates: [],
+      };
+    }
+    const exercises = (exerciseResult.data ?? []) as WorkoutExerciseRecord[];
+    const exerciseIds = exercises.map((exercise) => exercise.id);
+    const setResult = exerciseIds.length
+      ? await supabase
+          .from("workout_sets")
+          .select(
+            "id,user_id,workout_exercise_id,set_number,repetitions,load_lb,set_type,completed,notes,created_at,updated_at",
+          )
+          .eq("user_id", userId)
+          .in("workout_exercise_id", exerciseIds)
+          .order("set_number", { ascending: true })
+      : { data: [], error: null };
+    if (setResult.error) {
+      return {
+        error: setResult.error,
+        profile,
+        analytics: null,
+        comparisonAnalytics: null,
+        rangeDates: [],
+      };
+    }
+    const sets = (setResult.data ?? []) as WorkoutSetRecord[];
+    workoutDetails = workoutRecords.map((workout) => ({
+      ...workout,
+      exercises: exercises
+        .filter((exercise) => exercise.workout_id === workout.id)
+        .map((exercise) => ({
+          ...exercise,
+          sets: sets.filter(
+            (set) => set.workout_exercise_id === exercise.id,
+          ),
+        })),
+    }));
+  }
+
+  const measurements: ProgressMeasurement[] = (
+    measurementResult.data ?? []
+  ).map((measurement) => ({
+    ...measurement,
+    localDate:
+      measurement.check_in_date ??
+      getLocalDateForTimeZone(
+        new Date(measurement.measured_at),
+        profile.timezone,
+      ),
+  }));
+  const foodLogs = (foodLogResult.data ?? []) as FoodLog[];
+  const earliest = [
+    ...measurements.map((measurement) => measurement.localDate),
+    ...foodLogs.map((log) => log.local_date),
+    ...workoutDetails.map((workout) =>
+      getLocalDateForTimeZone(
+        new Date(workout.completed_at!),
+        profile.timezone,
+      ),
+    ),
+  ].sort()[0];
+  const startDate = requestedStartDate ?? earliest ?? today;
+  const dates = getProgressDates(startDate, endDate);
+  const activeGoal: ProgressGoal | null = goalsResult.data;
+  const targets = (targetsResult.data ?? []) as ProgressTarget[];
+  const analyticsInput = {
+    timeZone: profile.timezone,
+    measurements,
+    goal: activeGoal,
+    targets,
+    foodLogs,
+    workouts: workoutDetails,
+  };
+  const comparisonDates =
+    comparisonStartDate && requestedStartDate
+      ? getProgressDates(comparisonStartDate, requestedStartDate)
+      : null;
+
+  const analytics = buildProgressAnalytics({ dates, ...analyticsInput });
+  const goalEffectiveFrom = goalsResult.data?.effective_from;
+  const goalStart = goalEffectiveFrom
+    ? getLocalDateForTimeZone(new Date(goalEffectiveFrom), profile.timezone)
+    : null;
+  const profileMaintenanceCalories =
+    profile.age_years && profile.age_years >= 18 && profile.height_cm && goalsResult.data
+      ? estimateNutritionTargets({
+          ageYears: profile.age_years,
+          heightCm: profile.height_cm,
+          currentWeightKg: goalsResult.data.current_weight_kg,
+          activityLevel: goalsResult.data.activity_level,
+          goalType: "maintain",
+          goalPaceKgPerWeek: 0,
+        }).estimatedMaintenanceCalories
+      : null;
+  const goalTrend = assessGoalTrend({
+    today,
+    weightHistory: analytics.body.weightHistory,
+    nutritionDays: analytics.nutrition.days,
+    goal: activeGoal,
+    goalStartDate: goalStart,
+    profileMaintenanceCalories,
+  });
+  const reports = reportBounds.map((period) =>
+    summarizePeriodReport(
+      period,
+      buildProgressAnalytics({
+        ...analyticsInput,
+        dates: getProgressDates(period.start, period.endExclusive),
+        goal: goalStart !== null && goalStart < period.start ? activeGoal : null,
+      }),
+    ),
+  );
+
+  return {
+    error: null,
+    profile,
+    today,
+    rangeDates: dates,
+    analytics,
+    goalTrend,
+    profileMaintenanceCalories,
+    reports,
+    comparisonAnalytics: comparisonDates
+      ? buildProgressAnalytics({
+          dates: comparisonDates,
+          ...analyticsInput,
+        })
+      : null,
+  };
+}

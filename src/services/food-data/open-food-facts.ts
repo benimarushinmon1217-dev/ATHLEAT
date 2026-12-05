@@ -1,0 +1,259 @@
+import type { FoodReference, Nutrients } from "@/domain/nutrition/types";
+
+import {
+  asNonNegativeNumber,
+  asRecord,
+  asString,
+  firstNumber,
+  normalizeKilojoulesToKilocalories,
+} from "./provider-utils";
+import { FoodProviderError } from "./types";
+
+const OPEN_FOOD_FACTS_BASE = "https://world.openfoodfacts.org";
+const OPEN_FOOD_FACTS_ATTRIBUTION =
+  "Open Food Facts (ODbL), product data may be user-contributed.";
+const OPEN_FOOD_FACTS_CONTACT = process.env.OPEN_FOOD_FACTS_CONTACT_EMAIL?.trim();
+const FIELDS = [
+  "code",
+  "product_name",
+  "brands",
+  "image_front_url",
+  "quantity",
+  "serving_size",
+  "serving_quantity",
+  "nutriments",
+].join(",");
+
+function optionalNumber(...values: unknown[]) {
+  return firstNumber(...values.map(asNonNegativeNumber));
+}
+
+function readNutrients(value: unknown) {
+  const data = asRecord(value);
+  if (!data) return null;
+
+  const calories100ml = optionalNumber(data["energy-kcal_100ml"]);
+  const kilojoules100ml = optionalNumber(data["energy_100ml"]);
+  const per100ml: Nutrients = {
+    calories:
+      calories100ml ??
+      (kilojoules100ml === null
+        ? null
+        : normalizeKilojoulesToKilocalories(kilojoules100ml)),
+    proteinG: optionalNumber(data.proteins_100ml),
+    carbohydratesG: optionalNumber(data.carbohydrates_100ml),
+    fatG: optionalNumber(data.fat_100ml),
+  };
+  if (Object.values(per100ml).some((item) => item !== null)) {
+    return {
+      basis: "per_100ml" as const,
+      basisQuantity: 100,
+      basisUnit: "ml" as const,
+      nutrients: per100ml,
+    };
+  }
+
+  const energyCalories = optionalNumber(
+    data["energy-kcal_100g"],
+    data["energy-kcal_value"],
+  );
+  const energyKilojoules = optionalNumber(
+    data["energy_100g"],
+    data["energy_value"],
+  );
+  const servingCalories = optionalNumber(data["energy-kcal_serving"]);
+  const servingKilojoules = optionalNumber(data["energy_serving"]);
+  const per100g: Nutrients = {
+    calories:
+      energyCalories ??
+      (energyKilojoules === null
+        ? null
+        : normalizeKilojoulesToKilocalories(energyKilojoules)),
+    proteinG: optionalNumber(data.proteins_100g),
+    carbohydratesG: optionalNumber(data.carbohydrates_100g),
+    fatG: optionalNumber(data.fat_100g),
+  };
+
+  if (Object.values(per100g).some((item) => item !== null)) {
+    return {
+      basis: "per_100g" as const,
+      basisQuantity: 100,
+      basisUnit: "g" as const,
+      nutrients: per100g,
+    };
+  }
+
+  const perServing: Nutrients = {
+    calories:
+      servingCalories ??
+      (servingKilojoules === null
+        ? null
+        : normalizeKilojoulesToKilocalories(servingKilojoules)),
+    proteinG: optionalNumber(data.proteins_serving),
+    carbohydratesG: optionalNumber(data.carbohydrates_serving),
+    fatG: optionalNumber(data.fat_serving),
+  };
+
+  if (!Object.values(perServing).some((item) => item !== null)) return null;
+  return {
+    basis: "per_serving" as const,
+    basisQuantity: 1,
+    basisUnit: "serving" as const,
+    nutrients: perServing,
+  };
+}
+
+function normalizeProduct(value: unknown): FoodReference | null {
+  const product = asRecord(value);
+  if (!product) return null;
+  const code = asString(product.code);
+  const name = asString(product.product_name);
+  const nutrition = readNutrients(product.nutriments);
+  if (!code || !name || !nutrition) return null;
+
+  const rawServingDescription = asString(product.serving_size);
+  const servingUnit = rawServingDescription
+    ? /\bml\b/i.test(rawServingDescription)
+      ? "ml"
+      : /\bg\b/i.test(rawServingDescription)
+        ? "g"
+        : null
+    : null;
+  const servingSize = servingUnit
+    ? optionalNumber(product.serving_quantity)
+    : null;
+  const rawImageUrl = asString(product.image_front_url);
+  let imageUrl: string | null = null;
+  if (rawImageUrl) {
+    try {
+      const parsedUrl = new URL(rawImageUrl);
+      if (
+        parsedUrl.protocol === "https:" &&
+        parsedUrl.hostname === "images.openfoodfacts.org"
+      ) {
+        imageUrl = parsedUrl.toString();
+      }
+    } catch {
+      imageUrl = null;
+    }
+  }
+
+  return {
+    provider: "open_food_facts",
+    providerId: code,
+    name,
+    brand: asString(product.brands),
+    dataType: null,
+    barcode: code,
+    imageUrl,
+    servingDescription:
+      rawServingDescription ??
+      asString(product.quantity) ??
+      (nutrition.basisUnit === "g" ? "Per 100 g" : "Per serving"),
+    servingSize,
+    servingUnit,
+    nutrientBasis: nutrition.basis,
+    basisQuantity: nutrition.basisQuantity,
+    basisUnit: nutrition.basisUnit,
+    nutrients: nutrition.nutrients,
+    attribution: OPEN_FOOD_FACTS_ATTRIBUTION,
+  };
+}
+
+const missingBarcode = "No Open Food Facts product matched that barcode.";
+const unexpectedResponse = "Open Food Facts returned an unexpected response. Try again later.";
+
+async function fetchOpenFoodFacts(url: URL, notFoundMessage?: string) {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+      headers: {
+        Accept: "application/json",
+        "User-Agent": OPEN_FOOD_FACTS_CONTACT
+          ? `ATHLEAT/0.1.0 (${OPEN_FOOD_FACTS_CONTACT})`
+          : "ATHLEAT/0.1.0",
+      },
+    });
+  } catch {
+    throw new FoodProviderError(
+      "Open Food Facts could not be reached. Try again shortly.",
+    );
+  }
+
+  if (!response.ok) {
+    if (response.status === 404 && notFoundMessage) {
+      throw new FoodProviderError(notFoundMessage, 404);
+    }
+    throw new FoodProviderError(
+      response.status === 429 || response.status === 503
+        ? "Open Food Facts is temporarily rate-limiting requests. Try again later."
+        : "Open Food Facts returned an error. Try again later.",
+      response.status === 429 ? 429 : 502,
+    );
+  }
+  try {
+    return await response.json();
+  } catch {
+    throw new FoodProviderError(
+      "Open Food Facts returned an unreadable response. Try again later.",
+    );
+  }
+}
+
+export async function searchOpenFoodFacts(query: string) {
+  const url = new URL(`${OPEN_FOOD_FACTS_BASE}/cgi/search.pl`);
+  url.searchParams.set("search_terms", query);
+  url.searchParams.set("search_simple", "1");
+  url.searchParams.set("action", "process");
+  url.searchParams.set("json", "1");
+  url.searchParams.set("page_size", "10");
+  url.searchParams.set("fields", FIELDS);
+
+  const result = asRecord(await fetchOpenFoodFacts(url));
+  if (!Array.isArray(result?.products)) {
+    throw new FoodProviderError(unexpectedResponse);
+  }
+  return result.products
+    .map(normalizeProduct)
+    .filter((food): food is FoodReference => !!food);
+}
+
+export async function getOpenFoodFactsProduct(barcode: string) {
+  if (!/^\d{8,14}$/.test(barcode)) {
+    throw new FoodProviderError("Enter a valid product barcode.", 400);
+  }
+
+  const url = new URL(
+    `${OPEN_FOOD_FACTS_BASE}/api/v3.6/product/${encodeURIComponent(barcode)}.json`,
+  );
+  url.searchParams.set("fields", FIELDS);
+  const result = asRecord(await fetchOpenFoodFacts(url, missingBarcode));
+  if (
+    result?.status === 0 || result?.status === "0" ||
+    result?.status === "failure" || result?.status === "product_not_found"
+  ) {
+    throw new FoodProviderError(missingBarcode, 404);
+  }
+  if (
+    result?.status !== 1 &&
+    result?.status !== "1" &&
+    result?.status !== "success"
+  ) {
+    throw new FoodProviderError(unexpectedResponse);
+  }
+  if (!asRecord(result.product)) throw new FoodProviderError(unexpectedResponse);
+  const food = normalizeProduct(result.product);
+  if (!food) {
+    throw new FoodProviderError(
+      "This product has no usable nutrition values in Open Food Facts.",
+      404,
+    );
+  }
+  return food;
+}
+
+export async function getOpenFoodFactsFood(productCode: string) {
+  return getOpenFoodFactsProduct(productCode);
+}

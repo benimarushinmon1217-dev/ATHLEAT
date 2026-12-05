@@ -1,0 +1,60 @@
+# Development log
+
+## Phase 08 release verification
+
+- Prepared a corrective migration to revoke direct schedule linkage and serialize the authenticated start under a consistent lock order. Extended the disposable suite for competing starts and finishes, target version confirmation, and owner-policy checks.
+- Added disposable opt-in and loopback-only transport, a public-key guard, and explicit release stage results. Production smoke now identifies the failing route and reports its duration.
+- Hardened account downloads against ambiguous filters, stalled pagination, and spreadsheet formula prefixes. Saved check-in dates govern dated weight CSVs.
+- Corrected food-provider error classification and kept successful provider matches visible during partial failures.
+- Added a non-overwriting workspace snapshot script and deployment and recovery instructions.
+
+## Phase 07 release-readiness checkpoint
+
+- Consolidated desktop and mobile navigation around the six core areas and moved Intelligence to Settings.
+- Reordered the dashboard around the current local day’s logging and training actions. Plans and consumed records retain separate sections and unavailable states.
+- Refined weekly meal planning and set-completion flows and split Progress into deep-linkable views.
+- Added guided CSV date filters, bounded export responses, and visible retry feedback.
+- Prepared the release readiness, workspace reconciliation, disposable database and optional browser workflows.
+
+## Phase 05 continuation
+
+- Added whole-day meal plan copying with conflict handling for repeat copies, preserving portions, categories and snapshots separately from consumed records.
+- Added percentage-to-gram draft allocation and the latest 20 saved target versions in profile settings. Existing confirmation and target versioning remain the write path.
+- Added exercise-level working-set detail and deterministic reports for the preceding complete local week or month.
+- Prepared capture of secondary-muscle mappings on newly logged exercises. Progress keeps secondary exposure counts separate from primary load volume. Older unknown mappings stay unknown.
+
+## Phase 05
+
+- Added account favorites and dated saved-recipe meal plans with editable portions, planned nutrient totals, and atomic explicit conversion.
+- Added weekly workout scheduling with rest days, dated repeats, transactional start and linked workout status. Added workout history search.
+- Added a recorded-data maintenance estimate behind logging, weight stability, and user confirmation gates.
+- Added a weekly/monthly calendar and dashboard links for planned and actual records. Mutation paths refresh relevant views.
+- Added account JSON and history CSV downloads with server-side owner scope, no-store delivery, and spreadsheet formula protection.
+- Reviewed the migration chain and expanded the disposable two-user verification workflow for favorites, scheduling, meal conversion, and existing quota checks.
+
+## Phase 04
+
+- Added bounded recent and frequent food discovery, ranked provider results, saved-meal filtering, and a deterministic description-to-search flow with explicit item confirmation.
+- Added native barcode scanning with permission handling, teardown, duplicate suppression, and a manual path when detection is unavailable.
+- Added timestamp-based same-tab rest restoration and four opt-in progression strategies that use comparable completed working sets and withhold advice on pain.
+- Added data-gated weight trajectories and calorie-target review prompts. Goal review opens the existing settings workflow.
+- Added 14 shared exercise seeds, dashboard shortcuts and routine names, and a shell network-status notice and keyboard skip link.
+- Reviewed the Phase 03 SQL and expanded isolated integration scripts to cover recipe scaling, transaction rollback, concurrent routine starts and quota reset.
+
+## Phase 03
+
+- Added saved meal and routine persistence migrations and integrated their user flows into Nutrition and Workouts.
+- Added completed-workout muscle exposure maps to Progress, plus meal counts and a recorded weight trend to the dashboard.
+- Prepared a durable per-user AI quota migration. Added integration checks for synthetic auth users and concurrent quota consumption.
+- Added a web app manifest and raster icons. The app continues to fetch private data while online.
+
+## 2026-12-05
+
+- Audited the provided workspace. Git metadata was absent. No branch or commit could be created.
+- Corrected Intelligence weight context and weekly summary behavior. Expanded the workout pain guard and added regression coverage.
+- Switched the root typography to system fonts to remove the compilation-time font fetch. Updated the mobile header and bottom spacing for themes and safe areas.
+- Applied the existing process-local AI quota to meal interpretation and tested early rejection.
+- Enabled historical provider and custom-food logging using the profile timezone.
+- Added a seven-day weight trend distinct from raw recorded weight.
+- Added previous-set references to active workout exercises using eligible completed workout history.
+- Fixed the auth proxy sending anonymous API clients to the login page. The handlers retain their own authentication checks.

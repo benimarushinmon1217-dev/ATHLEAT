@@ -1,0 +1,87 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+
+const startedAt = performance.now();
+const startupTimeoutMs = 20_000;
+const routeTimeoutMs = 15_000;
+const server = spawn(process.execPath, [
+  "node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "0",
+], {
+  env: {
+    ...process.env,
+    NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_athleat_smoke_fixture",
+  },
+  stdio: ["ignore", "pipe", "inherit"],
+});
+
+try {
+  const origin = await new Promise((resolve, reject) => {
+    let output = "";
+    const deadline = setTimeout(() => reject(new Error(`Next.js did not report ready within ${startupTimeoutMs} ms`)), startupTimeoutMs);
+    server.once("error", (error) => {
+      clearTimeout(deadline);
+      reject(error);
+    });
+    server.once("exit", (code) => {
+      clearTimeout(deadline);
+      reject(new Error(`Next.js exited during startup (${code})`));
+    });
+    server.stdout.on("data", (chunk) => {
+      output += chunk.toString();
+      const address = output.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
+      if (address && output.includes("Ready")) {
+        clearTimeout(deadline);
+        resolve(address);
+      }
+    });
+  });
+  console.log(`Next.js reported ready in ${Math.round(performance.now() - startedAt)} ms`);
+
+  const jsonPost = { method: "POST", body: "{}", headers: { "Content-Type": "application/json" } };
+  const checks = [
+    ["/login", 200, /manifest\.webmanifest/],
+    ["/nutrition", 307],
+    ["/workouts", 307],
+    ["/progress", 307],
+    ["/calendar", 307],
+    ["/settings/profile?section=targets", 307],
+    ["/api/account/export?kind=account", 401, /"error"/],
+    ["/api/nutrition/barcode?code=3017620422003", 401, /"error"/],
+    ["/api/nutrition/search?q=rice", 401, /"error"/],
+    ["/api/nutrition/interpret", 401, /"error"/, jsonPost],
+    ["/api/intelligence", 401, /"error"/, jsonPost],
+    ["/manifest.webmanifest", 200, /"display":"standalone"/],
+    ["/athleat-icon-192.png", 200],
+    ["/athleat-icon-512.png", 200],
+  ];
+
+  for (const [route, status, pattern, options] of checks) {
+    const path = route.split("?")[0];
+    const requestStartedAt = performance.now();
+    try {
+      const response = await fetch(new URL(route, origin), {
+        ...options,
+        redirect: "manual",
+        signal: AbortSignal.timeout(routeTimeoutMs),
+      });
+      assert.equal(response.status, status);
+      if (status === 307) assert.match(response.headers.get("location") ?? "", /\/login\?next=/);
+      if (pattern) assert.match(await response.text(), pattern);
+      else await response.body?.cancel();
+      console.log(`PASS ${path} ${response.status} (${Math.round(performance.now() - requestStartedAt)} ms)`);
+    } catch (error) {
+      if (error.code === "ERR_ASSERTION") {
+        throw new Error(`Smoke assertion failed for ${path} (expected HTTP ${status})`, { cause: error });
+      }
+      throw new Error(`Smoke request failed for ${path} after ${Math.round(performance.now() - requestStartedAt)} ms (${error.cause?.code ?? error.name})`);
+    }
+  }
+} finally {
+  if (server.exitCode === null && server.signalCode === null) {
+    const stopped = once(server, "exit");
+    server.kill();
+    await stopped;
+  }
+}
