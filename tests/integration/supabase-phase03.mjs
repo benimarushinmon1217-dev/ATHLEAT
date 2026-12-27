@@ -71,6 +71,7 @@ const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
   timeZone: profile.timezone, year: "numeric", month: "2-digit", day: "2-digit",
 }).formatToParts(now).map(({ type, value }) => [type, value]));
 const localDate = `${parts.year}-${parts.month}-${parts.day}`;
+const checkinDate = new Date(Date.parse(`${localDate}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
 const tomorrow = new Date(Date.parse(`${localDate}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
 const copyDate = new Date(Date.parse(`${localDate}T00:00:00Z`) + 2 * 86_400_000).toISOString().slice(0, 10);
 
@@ -208,7 +209,7 @@ const set = must(await db.from("workout_sets").select("id").eq("workout_exercise
 const goal = must(await db.from("goals").select("id").eq("user_id", owner.id)
   .is("effective_to", null).single(), "active goal");
 const checkin = must(await db.rpc("create_body_progress_checkin", {
-  p_local_date: localDate, p_timezone: profile.timezone, p_weight_kg: 75,
+  p_local_date: checkinDate, p_timezone: profile.timezone, p_weight_kg: 75,
   p_waist_cm: null, p_body_fat_percent: null, p_notes: "Synthetic check-in",
 }), "progress check-in");
 const weight = must(await db.from("body_measurements").select("id").eq("check_in_id", checkin).single(), "weight");
