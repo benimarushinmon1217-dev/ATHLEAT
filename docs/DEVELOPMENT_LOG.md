@@ -1,5 +1,12 @@
 # Development log
 
+## 2026-12-27 Phase 08A continuation
+
+- Started the local Docker engine and Supabase CLI 3.5.0 stack. All 20 migration versions matched through `20261205021000`. The synthetic two-user local integration script passed after its check-in fixture moved to the previous user-local date to avoid onboarding's baseline weight.
+- Added a 16 KB streamed request limit to meal interpretation. Added a native check-in dialog and authenticated Playwright assertions for focus entry, trapping, Escape dismissal and focus return. The authenticated interaction remains unverified and uncommitted.
+- Passed lint, TypeScript, 367 Vitest tests, the production build, three guard tests and 14 HTTP checks. Public Chromium passed 63 latest-build combinations.
+- Docker Desktop's inbound rules allow all remote addresses on Private and Public profiles. Stopped ATHLEAT's 12 containers with volumes retained. The separate upgrade rehearsal and authenticated browser check remain blocked until host firewall handling is approved. No firewall rules or hosted services were changed.
+
 ## Phase 08A infrastructure and release verification
 
 - Backed up 308 files with verified hashes and a restricted ACL. Initialized Git, verified the private GitHub repository and its `main` ref, and created `dev/release-verification`.

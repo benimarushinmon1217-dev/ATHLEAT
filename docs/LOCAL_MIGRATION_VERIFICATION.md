@@ -29,7 +29,9 @@ The chain starts with nine baseline migrations, followed by eleven pending migra
 
 ## Run on the disposable host
 
-From the ATHLEAT checkout, confirm WSL and the Docker server first. Phase 08A stopped here because Windows reports a pending restart. The checked-in project config uses PostgreSQL 17 and disables email confirmation in local Auth so a synthetic signup can sign in immediately.
+The current project config uses PostgreSQL 17 and disables email confirmation in local Auth for synthetic users. On December 27, 2026, CLI 3.5.0 started this stack and applied all 20 migration files. The standalone two-user integration test passed.
+
+The services publish ports 54321–54324 to all interfaces. Docker Desktop has inbound allow rules for all ports and remote addresses on Private and Public profiles. The containers were stopped with their volumes retained. Obtain approval and verify a scoped Windows Firewall restriction before restarting Supabase for further authenticated browser or upgrade testing. The attempted firewall change did not run, and no Windows firewall rules were modified.
 
 ```powershell
 wsl --status
