@@ -3,9 +3,9 @@
 ## 2026-12-27 Phase 08A continuation
 
 - Started the local Docker engine and Supabase CLI 3.5.0 stack. All 20 migration versions matched through `20261205021000`. The synthetic two-user local integration script passed after its check-in fixture moved to the previous user-local date to avoid onboarding's baseline weight.
-- Added a 16 KB streamed request limit to meal interpretation. Added a native check-in dialog and authenticated Playwright assertions for focus entry, trapping, Escape dismissal and focus return. The authenticated interaction remains unverified and uncommitted.
-- Passed lint, TypeScript, 367 Vitest tests, the production build, three guard tests and 14 HTTP checks. Public Chromium passed 63 latest-build combinations.
-- Docker Desktop's inbound rules allow all remote addresses on Private and Public profiles. Stopped ATHLEAT's 12 containers with volumes retained. The user approved a temporary restriction for the four Supabase ports, but Windows returned `Access is denied` because the session was not elevated. No firewall rules or hosted services were changed. The separate upgrade rehearsal and authenticated browser check remain pending.
+- Added a 16 KB streamed request limit to meal interpretation. The native check-in dialog stays mounted while closed so native close can restore focus. An explicit first/last-focusable Tab wrap handles Chromium's backward-tab behavior. Offline Chromium passed focus entry, both wrap directions, Escape, and opener focus return. The authenticated app journey remains pending.
+- Passed lint, TypeScript, 367 Vitest tests, and the production build after the final dialog change. The full live runner passed three guard tests, 14 HTTP checks and the two-user Supabase integration. Public Chromium passed 63 latest-build combinations.
+- The user created a temporary inbound TCP block for ports 54321–54324 across all profiles. Its current `RemoteAddress Any` scope also blocks localhost. The local Supabase stack is running; the analytics container on unblocked port 54327 is stopped. The separate upgrade rehearsal and authenticated browser check are paused pending a loopback-safe scope update from elevated PowerShell.
 
 ## Phase 08A infrastructure and release verification
 

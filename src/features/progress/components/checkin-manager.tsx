@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   deleteBodyProgressCheckin,
@@ -85,6 +85,14 @@ export function CheckinManager({
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isPending, setIsPending] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (isOpen && !dialog.open) dialog.showModal();
+    else if (!isOpen && dialog.open) dialog.close();
+  }, [isOpen]);
 
   function requestClose() {
     if (
@@ -201,113 +209,124 @@ export function CheckinManager({
         <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>
       )}
 
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-midnight/50 p-4"
-          onKeyDown={(event) => {
-            if (event.key === "Escape") requestClose();
-          }}
-        >
-          <form
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="checkin-form-title"
-            onSubmit={submit}
-            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-blue-100 bg-white p-5 shadow-xl sm:p-7"
-          >
-            <h3 id="checkin-form-title" className="text-xl font-semibold text-midnight">
-              {editing ? "Edit check-in" : "Add Progress Check-in"}
-            </h3>
-            <p className="mt-1 text-sm text-slate-600">
-              Weight is stored in kilograms; your saved unit preference is
-              applied automatically.
-            </p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <label className="text-sm font-medium text-deep-ocean">
-                Check-in date
-                <input
-                  type="date"
-                  required
-                  max={today}
-                  value={values.date}
-                  onChange={(event) => update("date", event.target.value)}
-                  className="mt-1 min-h-11 w-full rounded-lg border border-blue-100 px-3 text-midnight"
-                />
-              </label>
-              <label className="text-sm font-medium text-deep-ocean">
-                Body weight ({weightUnit}) *
-                <input
-                  type="number"
-                  required
-                  min={preferredUnits === "metric" ? "30" : "66.139"}
-                  max={preferredUnits === "metric" ? "350" : "771.618"}
-                  step="0.001"
-                  inputMode="decimal"
-                  value={values.weight}
-                  onChange={(event) => update("weight", event.target.value)}
-                  className="mt-1 min-h-11 w-full rounded-lg border border-blue-100 px-3 text-midnight"
-                />
-              </label>
-              <label className="text-sm font-medium text-deep-ocean">
-                Waist ({waistUnit})
-                <input
-                  type="number"
-                  min={preferredUnits === "metric" ? "30" : "11.811024"}
-                  max={preferredUnits === "metric" ? "250" : "98.425197"}
-                  step={preferredUnits === "metric" ? "0.001" : "0.01"}
-                  inputMode="decimal"
-                  value={values.waist}
-                  onChange={(event) => update("waist", event.target.value)}
-                  className="mt-1 min-h-11 w-full rounded-lg border border-blue-100 px-3 text-midnight"
-                />
-              </label>
-              <label className="text-sm font-medium text-deep-ocean">
-                Body fat (%)
-                <input
-                  type="number"
-                  min="2"
-                  max="75"
-                  step="0.001"
-                  inputMode="decimal"
-                  value={values.bodyFat}
-                  onChange={(event) => update("bodyFat", event.target.value)}
-                  className="mt-1 min-h-11 w-full rounded-lg border border-blue-100 px-3 text-midnight"
-                />
-              </label>
-              <label className="text-sm font-medium text-deep-ocean sm:col-span-2">
-                Notes
-                <textarea
-                  maxLength={500}
-                  rows={3}
-                  value={values.notes}
-                  onChange={(event) => update("notes", event.target.value)}
-                  className="mt-1 w-full resize-y rounded-lg border border-blue-100 px-3 py-2 text-midnight"
-                />
-              </label>
-            </div>
-            {error && (
-              <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>
-            )}
-            <div className="mt-5 flex flex-wrap justify-end gap-2">
-              <button
-                type="button"
-                disabled={isPending}
-                onClick={requestClose}
-                className="min-h-10 rounded-lg border border-blue-100 px-4 text-sm font-medium text-deep-ocean disabled:opacity-60"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isPending}
-                className="min-h-10 rounded-lg bg-electric px-4 text-sm font-semibold text-white disabled:opacity-60"
-              >
-                {isPending ? "Saving…" : editing ? "Save changes" : "Save check-in"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="checkin-form-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          requestClose();
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Tab") return;
+          const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          );
+          const first = focusable?.[0];
+          const last = focusable?.[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+          }
+        }}
+        className="fixed inset-0 m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border border-blue-100 bg-white p-5 shadow-xl backdrop:bg-midnight/50 sm:p-7"
+      >
+        <form onSubmit={submit}>
+          <h3 id="checkin-form-title" className="text-xl font-semibold text-midnight">
+            {editing ? "Edit check-in" : "Add Progress Check-in"}
+          </h3>
+          <p className="mt-1 text-sm text-slate-600">
+            Weight is stored in kilograms; your saved unit preference is
+            applied automatically.
+          </p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <label className="text-sm font-medium text-deep-ocean">
+              Check-in date
+              <input
+                type="date"
+                required
+                autoFocus
+                max={today}
+                value={values.date}
+                onChange={(event) => update("date", event.target.value)}
+                className="mt-1 min-h-11 w-full rounded-lg border border-blue-100 px-3 text-midnight"
+              />
+            </label>
+            <label className="text-sm font-medium text-deep-ocean">
+              Body weight ({weightUnit}) *
+              <input
+                type="number"
+                required
+                min={preferredUnits === "metric" ? "30" : "66.139"}
+                max={preferredUnits === "metric" ? "350" : "771.618"}
+                step="0.001"
+                inputMode="decimal"
+                value={values.weight}
+                onChange={(event) => update("weight", event.target.value)}
+                className="mt-1 min-h-11 w-full rounded-lg border border-blue-100 px-3 text-midnight"
+              />
+            </label>
+            <label className="text-sm font-medium text-deep-ocean">
+              Waist ({waistUnit})
+              <input
+                type="number"
+                min={preferredUnits === "metric" ? "30" : "11.811024"}
+                max={preferredUnits === "metric" ? "250" : "98.425197"}
+                step={preferredUnits === "metric" ? "0.001" : "0.01"}
+                inputMode="decimal"
+                value={values.waist}
+                onChange={(event) => update("waist", event.target.value)}
+                className="mt-1 min-h-11 w-full rounded-lg border border-blue-100 px-3 text-midnight"
+              />
+            </label>
+            <label className="text-sm font-medium text-deep-ocean">
+              Body fat (%)
+              <input
+                type="number"
+                min="2"
+                max="75"
+                step="0.001"
+                inputMode="decimal"
+                value={values.bodyFat}
+                onChange={(event) => update("bodyFat", event.target.value)}
+                className="mt-1 min-h-11 w-full rounded-lg border border-blue-100 px-3 text-midnight"
+              />
+            </label>
+            <label className="text-sm font-medium text-deep-ocean sm:col-span-2">
+              Notes
+              <textarea
+                maxLength={500}
+                rows={3}
+                value={values.notes}
+                onChange={(event) => update("notes", event.target.value)}
+                className="mt-1 w-full resize-y rounded-lg border border-blue-100 px-3 py-2 text-midnight"
+              />
+            </label>
+          </div>
+          {error && (
+            <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>
+          )}
+          <div className="mt-5 flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={requestClose}
+              className="min-h-10 rounded-lg border border-blue-100 px-4 text-sm font-medium text-deep-ocean disabled:opacity-60"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="min-h-10 rounded-lg bg-electric px-4 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              {isPending ? "Saving…" : editing ? "Save changes" : "Save check-in"}
+            </button>
+          </div>
+        </form>
+      </dialog>
 
       {children}
 

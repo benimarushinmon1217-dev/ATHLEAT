@@ -31,7 +31,7 @@ The chain starts with nine baseline migrations, followed by eleven pending migra
 
 The current project config uses PostgreSQL 17 and disables email confirmation in local Auth for synthetic users. On December 27, 2026, CLI 3.5.0 started this stack and applied all 20 migration files. The standalone two-user integration test passed.
 
-The services publish ports 54321–54324 to all interfaces. Docker Desktop has inbound allow rules for all ports and remote addresses on Private and Public profiles. The containers were stopped with their volumes retained. The user approved a temporary inbound block for those four ports. Creating the rule returned `Access is denied` because the command session was not elevated, and no Windows firewall rules were modified. Run the approved rule from elevated PowerShell, then verify loopback before starting the stack again.
+The user created `ATHLEAT_LocalSupabase_Inbound_Block` in elevated PowerShell. It blocks inbound TCP 54321–54324 on all profiles. The ATHLEAT stack is running with all 20 migrations applied. With `RemoteAddress Any`, Windows localhost connections time out as well. The unused analytics container was stopped because it publishes 54327 outside the block. Before authenticated tests or the upgrade rehearsal, update the existing rule's remote-address filter to exclude only loopback, verify 54321–54324 on `127.0.0.1`, then stop the current stack with volumes preserved before starting the separate baseline project.
 
 ```powershell
 wsl --status

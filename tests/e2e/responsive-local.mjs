@@ -69,6 +69,22 @@ try {
   }
   if (email) {
     await page.setViewportSize({ width: 390, height: 820 });
+    await page.goto(new URL("/progress?view=body", base).href);
+    const checkinButton = page.getByRole("button", { name: "Add check-in" });
+    await checkinButton.click();
+    const checkinDialog = page.getByRole("dialog", { name: "Add Progress Check-in" });
+    await checkinDialog.waitFor({ state: "visible" });
+    const checkinDate = checkinDialog.locator('input[type="date"]');
+    assert.equal(await checkinDate.evaluate((element) => element === document.activeElement), true, "Check-in dialog did not focus its first field");
+    await page.keyboard.press("Shift+Tab");
+    const saveCheckin = checkinDialog.getByRole("button", { name: "Save check-in" });
+    assert.equal(await saveCheckin.evaluate((element) => element === document.activeElement), true, "Shift+Tab escaped the check-in dialog");
+    await page.keyboard.press("Tab");
+    assert.equal(await checkinDate.evaluate((element) => element === document.activeElement), true, "Tab escaped the check-in dialog");
+    await page.keyboard.press("Escape");
+    await checkinDialog.waitFor({ state: "hidden" });
+    assert.equal(await checkinButton.evaluate((element) => element === document.activeElement), true, "Closing the check-in dialog did not restore focus");
+
     await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Calendar" }).click();
     await page.waitForURL((url) => url.pathname === "/calendar");
     await page.getByRole("heading", { name: "Fitness calendar" }).waitFor();
