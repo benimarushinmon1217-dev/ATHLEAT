@@ -4,7 +4,7 @@ Use a fresh local stack with Docker, a working Supabase CLI, Node.js, and the re
 
 ## Migration chain
 
-The chain starts with nine baseline migrations, followed by eleven pending migrations. Static review establishes dependencies and intended constraints. Live PostgreSQL execution remains a separate gate.
+The chain starts with nine baseline migrations, followed by twelve pending migrations. Static review establishes dependencies and intended constraints. Live PostgreSQL execution remains a separate gate for migration 21 on a fresh stack.
 
 | Baseline versions | Dependency and upgrade expectations |
 | --- | --- |
@@ -26,10 +26,11 @@ The chain starts with nine baseline migrations, followed by eleven pending migra
 | `20261205018000` | The snapshot column starts null for existing workout exercises. Invoker triggers capture catalog attribution on new exercises and guard stored values against edits. No historical backfill runs. |
 | `20261205020000` | A single authenticated invoker wraps seven scoped day copies in a transaction. The day-copy uniqueness rule protects repeated destination copies. |
 | `20261205021000` | Revokes direct schedule link updates. A private function derives the signed-in owner, locks the routine before the plan, rechecks eligibility, and finishes startup and linkage atomically. The public RPC signature is unchanged. |
+| `20261206000000` | Adds an owner-readable deletion request with a seven-day deadline, authenticated request/cancel RPCs, and a service-role-only purge RPC. The purge claims at most 50 due requests and deletes routine/workout/custom-exercise dependents before the Auth user. |
 
 ## Run on the disposable host
 
-The current project config uses PostgreSQL 17 and disables email confirmation in local Auth for synthetic users. On December 27, 2026, CLI 3.5.0 applied all 20 migration files on the fresh local stack, and the standalone two-user integration test passed. A separate nine-migration baseline was then upgraded through the eleven pending migrations to version `20261205021000`.
+The current project config uses PostgreSQL 17 and disables email confirmation in local Auth for synthetic users. On December 27, 2026, CLI 3.5.0 applied all 20 migration files then present on the fresh local stack, and the standalone two-user integration test passed. A separate nine-migration baseline upgraded through those eleven pending migrations to `20261205021000`. Afterward, migration `20261206000000` was applied only to the preserved disposable upgrade database; a rollback-only synthetic SQL check verified its deadline, idempotence, cancellation boundary, grants, and FK-safe purge. A fresh 21-migration stack and live deletion integration remain outstanding.
 
 The user created `ATHLEAT_LocalSupabase_Inbound_Block` in elevated PowerShell. It blocks inbound TCP 54321–54324 on all profiles and excludes loopback source addresses. All four ports were reachable on `127.0.0.1` during testing. The authenticated browser suite passed login, 189 route/theme/viewport combinations, check-in interaction, calendar, and export. A previous overflow failure was a false positive from comparing `documentElement.scrollWidth`; the scrollable table was contained and the page itself did not scroll horizontally. Both local stacks are now stopped with volumes preserved, and no listener remains on ports 54321–54324. The attempted rule removal returned Access Denied; remove it in elevated PowerShell after reviewing the completed checks.
 
@@ -64,7 +65,7 @@ $env:ATHLEAT_TEST_DISPOSABLE = '1'
 node scripts/verify-release.mjs --live
 ```
 
-Run the snippet in PowerShell 7 and close the shell once local browser and integration checks finish. Local startup applies migrations to a fresh database. The migration list should show versions through `20261205021000`. The integration script checks simultaneous day and week copies, target confirmation and version history, snapshot immutability, competing workout starts and finishes, and denied direct schedule linkage. For an upgrade rehearsal, use a separate sanitized disposable stack, apply its pending migrations with `npm exec @cli migration up --local --workdir $athleatRoot`, and compare historical record IDs and values before and after. Run each stack through the same loopback port in turn. The live runner exits as blocked before starting local stages when its prerequisites are missing. Run `node scripts/verify-release.mjs` for local gates alone.
+Run the snippet in PowerShell 7 and close the shell once local browser and integration checks finish. Local startup applies migrations to a fresh database. The migration list should show versions through `20261206000000`. The integration script checks simultaneous day and week copies, target confirmation and version history, snapshot immutability, competing workout starts and finishes, and denied direct schedule linkage; it does not yet exercise account deletion. Add a synthetic deletion scenario that verifies request, cancel, expiry, and purge before using this runner as release evidence. For an upgrade rehearsal, use a separate sanitized disposable stack, apply its pending migrations with `npm exec @cli migration up --local --workdir $athleatRoot`, and compare historical record IDs and values before and after. Run each stack through the same loopback port in turn. The live runner exits as blocked before starting local stages when its prerequisites are missing. Run `node scripts/verify-release.mjs` for local gates alone.
 
 To check quota reset, use `psql` with credentials for the disposable local database. The following uses the usual local database port. Verify the port with the local stack configuration first.
 

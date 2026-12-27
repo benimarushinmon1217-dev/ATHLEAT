@@ -162,6 +162,16 @@ type WorkoutSetRow = {
 export type Database = {
   public: {
     Tables: {
+      account_deletion_requests: {
+        Row: {
+          user_id: string;
+          requested_at: string;
+          delete_after: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       profiles: {
         Row: {
           id: string;
@@ -753,6 +763,18 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      request_account_deletion: {
+        Args: Record<PropertyKey, never>;
+        Returns: { requested_at: string; delete_after: string }[];
+      };
+      cancel_account_deletion: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      purge_due_account_deletions: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       copy_meal_plan_week: { Args: { p_source_week_start: string; p_target_week_start: string }; Returns: number };
       copy_meal_plans: { Args: { p_source_date: string; p_target_date: string }; Returns: number };
       log_meal_plan: { Args: { p_plan_id: string }; Returns: number };

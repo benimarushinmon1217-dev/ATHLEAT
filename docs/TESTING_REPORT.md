@@ -1,5 +1,17 @@
 # Testing report
 
+## 2026-12-27 account deletion foundation
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Passed. |
+| `npm run typecheck` | Passed. |
+| `npm test -- --reporter=dot` | Passed 387 tests across 82 files, including malformed notice query regression cases and deletion UI/action/cron coverage. |
+| `npm run build` | Passed on Next.js 16.4.5. `/api/cron/account-deletions` builds as a dynamic route; Dashboard, Nutrition, Workouts, Progress, and Calendar remain dynamic without the prior unstable-time warning. |
+| Disposable SQL rehearsal | Migration `20261206000000` was applied to the preserved synthetic upgrade database. A rolled-back transaction verified the seven-day deadline, idempotent request, pre-deadline cancellation, post-deadline rejection, service-role-only purge grant, FK-safe cleanup, and zero remaining synthetic user-owned rows. |
+| Fresh migration and browser | Not run. The new migration still needs a fresh 21-migration stack and live integration case. Authenticated browser checks remain open because local Supabase loopback timed out; no hosted database was accessed. |
+| Firewall cleanup | The temporary inbound rule still needs removal from elevated PowerShell; this session could not remove it. |
+
 ## 2026-12-27 screenshot regression pass
 
 | Check | Result |

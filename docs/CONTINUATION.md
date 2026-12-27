@@ -1,5 +1,12 @@
 # Continuation
 
+## 2026-12-27 account deletion and release checkpoint
+
+- **Implemented** Added migration `20261206000000_account_deletion.sql`, owner-scoped request and cancel RPCs, the seven-day recovery period, the authenticated cron route, and a Settings panel. Request creation stays fail-closed until the external scheduler acknowledgement and both server credentials are present.
+- **Disposable SQL evidence** Applied migration 21 to the preserved synthetic upgrade database only. A rollback-only transaction verified the seven-day deadline, duplicate request behavior, cancellation before and after expiry, service-role grants, FK-safe deletion order, and zero remaining owned fixture rows.
+- **Checks** Lint, typecheck, 387 Vitest tests across 82 files, and production build passed after the notice handling fix. The migration has not yet run through a fresh 21-migration stack or the standalone live integration suite.
+- **Remaining gates** Authenticated browser verification is still blocked by the local Supabase loopback timeout, and the temporary firewall rule still needs removal in elevated PowerShell. Production scheduler, credentials, hosted migration, provider retention, public privacy/support content, license, and hosting are not configured or approved.
+
 ## Phase 08A infrastructure checkpoint
 
 - **Private backup** `D:\Ramoel\BACKUPS\ATHLEAT_20261205_122510_441`. Verified hashes for 308 files, including one private environment file. The new directory has a restricted ACL.

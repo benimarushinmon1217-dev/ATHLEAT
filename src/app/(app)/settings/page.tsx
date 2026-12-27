@@ -1,8 +1,41 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { ChevronRight, Palette, UserRound } from "lucide-react";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { AccountDeletionPanel } from "@/features/account-deletion/panel";
+import { isAccountDeletionPurgeConfigured } from "@/features/account-deletion/availability";
 import { AccountDownloads } from "@/features/account/downloads";
 
-export default function SettingsPage() {
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ "account-deletion"?: string | string[] }>;
+}) {
+  await connection();
+  const params = await searchParams;
+  const rawNotice = params["account-deletion"];
+  const notice = Array.isArray(rawNotice) ? null : rawNotice ?? null;
+  let deletionRequest: { requested_at: string; delete_after: string } | null = null;
+  let deletionLoadError = false;
+  let recoveryWindowOpen = false;
+
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("account_deletion_requests")
+      .select("requested_at,delete_after")
+      .maybeSingle();
+    deletionRequest = data;
+    if (data) {
+      // Request-bound time is required here because Next prerenders this route.
+      // eslint-disable-next-line react-hooks/purity
+      recoveryWindowOpen = Date.parse(data.delete_after) > Date.now();
+    }
+    deletionLoadError = Boolean(error);
+  } catch {
+    deletionLoadError = true;
+  }
+
   return (
     <div className="mx-auto w-full max-w-4xl px-4 pb-12 pt-7 sm:px-7 sm:pt-10 lg:px-10 lg:pt-12">
       <header className="mb-7">
@@ -62,6 +95,13 @@ export default function SettingsPage() {
         Intelligence
       </Link>
       <AccountDownloads />
+      <AccountDeletionPanel
+        request={deletionRequest}
+        purgeConfigured={isAccountDeletionPurgeConfigured()}
+        recoveryWindowOpen={recoveryWindowOpen}
+        notice={notice}
+        loadError={deletionLoadError}
+      />
     </div>
   );
 }

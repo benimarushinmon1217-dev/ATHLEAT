@@ -17,8 +17,15 @@ Release requires the gates in [Release readiness](RELEASE_READINESS.md). Product
 | `USDA_FDC_API_KEY` | Optional server-only USDA search configuration |
 | `OPEN_FOOD_FACTS_CONTACT_EMAIL` | Optional server-side contact identifier for Open Food Facts |
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | Optional server-side AI provider configuration. Enable only after quota and provider verification. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only credential required by the account deletion worker |
+| `ATHLEAT_ACCOUNT_PURGE_SECRET` | Server-only bearer secret for the account deletion worker |
+| `ATHLEAT_ACCOUNT_PURGE_SCHEDULED` | Keep `false` until the external scheduler is configured and verified; then set `true` |
 
 Keep service-role keys out of the browser and release suites. Configure the Auth site origin and explicit callback URLs for the intended app. Keep `athleat_private` outside the exposed API schemas. The existing manifest and icons need to be served by the application origin. Verify installability over HTTPS separately.
+
+## Account deletion schedule
+
+After choosing a host, configure its scheduler to send an authenticated `POST` to `/api/cron/account-deletions`; an hourly schedule is the target cadence under successful operation. Send `Authorization: Bearer <ATHLEAT_ACCOUNT_PURGE_SECRET>` and keep both the bearer secret and `SUPABASE_SERVICE_ROLE_KEY` in server-only secret storage. The route remains unavailable until `ATHLEAT_ACCOUNT_PURGE_SCHEDULED=true`, which must be set only after the scheduled request has been verified in the intended environment. The seven-day recovery window is a minimum; outages, failed runs, or more than 50 due accounts can extend permanent deletion beyond one schedule interval. No provider-specific scheduler is configured in this repository.
 
 ## Deployment after approval
 

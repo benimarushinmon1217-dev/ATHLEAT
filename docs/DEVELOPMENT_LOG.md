@@ -1,5 +1,13 @@
 # Development log
 
+## 2026-12-27 account deletion foundation
+
+- Added migration 21 for owner-scoped deletion requests, the seven-day recovery/cancel window, and a service-role-only purge RPC. The purge removes custom-exercise references in FK-safe order and claims at most 50 due accounts per call.
+- Added a fail-closed settings flow and authenticated cron route. Requests stay unavailable until the operator has configured and verified an external scheduler and set both server-only credentials.
+- Applied the migration only to the preserved disposable synthetic upgrade database. A rolled-back SQL scenario verified the exact deadline, idempotence, cancellation cutoff, role grants, and removal of synthetic linked workout/routine rows. No hosted database or production data was accessed.
+- Fixed crafted Settings notice values that could resolve inherited object properties, and made the cancellation response neutral when a request is absent or expired.
+- Passed lint, TypeScript, all 387 Vitest tests across 82 files, and production build. The new migration still needs a fresh-stack integration run. Authenticated browser verification remains open. Production scheduler, provider backup retention, public support/policy content, license, and hosting remain open.
+
 ## 2026-12-27 screenshot regression pass
 
 - Fixed dashboard nutrition macro crowding by stacking calories and macros until the wide breakpoint. Added a focused breakpoint assertion. Gave meal planner and saved-meal panels distinct date-based React keys and added a regression assertion for matching dates.
