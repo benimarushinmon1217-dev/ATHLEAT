@@ -24,6 +24,7 @@ const dateAtUtc = (date: string) => new Date(`${date}T12:00:00Z`);
 const linkClass = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring";
 
 export default async function DashboardPage() {
+  await connection();
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
 
@@ -33,7 +34,6 @@ export default async function DashboardPage() {
   const { profile, currentWeightKg, activeGoal, activeTargets } = result.data;
   if (!profile?.onboarding_completed_at) redirect("/onboarding");
 
-  await connection();
   const now = new Date();
   const today = getLocalDateForTimeZone(now, profile.timezone);
   const trendStart = getStartOfLocalDateUtc(addCalendarDays(today, -6), profile.timezone);

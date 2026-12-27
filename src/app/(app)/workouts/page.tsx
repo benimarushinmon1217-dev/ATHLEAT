@@ -22,6 +22,7 @@ export default async function WorkoutsPage({
 }: {
   searchParams: Promise<{ period?: string | string[]; scheduleWeek?: string | string[] }>;
 }) {
+  await connection();
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login?next=%2Fworkouts");
 
@@ -38,7 +39,6 @@ export default async function WorkoutsPage({
   }
   if (!profile.onboarding_completed_at) redirect("/onboarding");
 
-  await connection();
   const today = getLocalDateForTimeZone(new Date(), profile.timezone);
   const params = await searchParams;
   const requestedPeriod = Array.isArray(params.period)

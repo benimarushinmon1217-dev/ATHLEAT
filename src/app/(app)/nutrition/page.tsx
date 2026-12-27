@@ -31,6 +31,7 @@ export default async function NutritionPage({
 }: {
   searchParams: Promise<{ date?: string | string[]; planDate?: string | string[] }>;
 }) {
+  await connection();
   let user;
   try {
     user = await getAuthenticatedUser();
@@ -60,7 +61,6 @@ export default async function NutritionPage({
   }
   if (!profile?.onboarding_completed_at) redirect("/onboarding");
 
-  await connection();
   const today = getLocalDateForTimeZone(new Date(), profile.timezone);
   const params = await searchParams;
   const requestedDate = Array.isArray(params.date) ? params.date[0] : params.date;

@@ -1158,7 +1158,7 @@ export function NutritionTracker({
       </div>
 
       <MealPlanner
-        key={planDate}
+        key={`meal-planner-${planDate}`}
         plans={plannedMeals}
         meals={savedMeals}
         date={planDate}
@@ -1171,7 +1171,7 @@ export function NutritionTracker({
       />
 
       <SavedMeals
-        key={localDate}
+        key={`saved-meals-${localDate}`}
         meals={savedMeals}
         localDate={localDate}
         today={today}

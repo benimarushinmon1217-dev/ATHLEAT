@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-27 screenshot regression pass
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Passed. |
+| `npm run typecheck` | Passed. |
+| `npm test` | Passed 369 tests across 77 files. |
+| `npm run build` | Passed. Dashboard, Nutrition, Workouts, Progress, and Calendar are dynamic routes; no unstable-time prerender warning appeared. |
+| Nutrition UI regressions | Focused component test passed with the wide-breakpoint assertion. The nutrition layout test passed with distinct planner and saved-meal keys for matching dates. |
+| Authenticated dev runtime | Not reverified. The preserved local Supabase containers started, but the host health request to `127.0.0.1:54321` timed out. The containers were stopped with volumes preserved; no hosted project or data was accessed. |
+
 ## 2026-12-27 Phase 08A continuation
 
 | Check | Result |
@@ -10,7 +21,7 @@
 | Live runner | After the fixture date correction, `node scripts/verify-release.mjs --live` passed the full local sequence, including lint, TypeScript, 367 Vitest tests, production build, three disposable guard tests, 14 production HTTP checks, and the two-user Supabase integration suite. |
 | Public browser | Playwright 1.65.2 with headless Chromium passed 63 route, viewport and theme combinations on the latest production build. |
 | Authenticated browser | With a synthetic onboarded account, login, all 189 route/theme/viewport combinations, check-in interaction, calendar navigation, and account export passed. The former `/progress?view=body` overflow failure was a false positive: its table is contained in a horizontal scroll region, while the document itself cannot scroll horizontally. The end-to-end assertion now tests actual window movement, and the rerun passed. The synthetic account was removed. |
-| Check-in keyboard change | Offline Chromium and the authenticated app confirmed focus entry, reverse and forward wrapping, Escape dismissal, and opener focus restoration with the dialog kept mounted. Lint, typecheck, all 367 tests, and the production build passed after the fix. The implementation is committed locally; the corrected end-to-end assertion is pending its own commit. |
+| Check-in keyboard change | Offline Chromium and the authenticated app confirmed focus entry, reverse and forward wrapping, Escape dismissal, and opener focus restoration with the dialog kept mounted. Lint, typecheck, all 367 tests, and the production build passed after the fix. The implementation and corrected end-to-end assertion are committed locally. |
 | Upgrade migration rehearsal | A separate nine-migration synthetic baseline upgraded through all 20 versions ending `20261205021000`. Representative profile, target, food, workout, exercise, set, and check-in values survived. The exact synthetic Auth user was deleted; temporary containers stopped with volumes preserved. |
 | Provider and dependencies | Open Food Facts HTTPS and the corrected known, missing and invalid barcode cases were verified. The current production dependency audit reports zero advisories. OpenAI was not called; no local `OPENAI_API_KEY` was configured. |
 | Runtime log | Routes responded, but Next logged unstable `Date.now()` values during Supabase Auth session reads while prerendering. This remains to investigate. |

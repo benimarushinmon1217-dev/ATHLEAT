@@ -18,6 +18,7 @@ const calendarHref = (date: string, view: CalendarView) => `/calendar?date=${dat
 export default async function CalendarPage({ searchParams }: {
   searchParams: Promise<{ date?: string | string[]; view?: string | string[] }>;
 }) {
+  await connection();
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login?next=%2Fcalendar");
   const supabase = await createSupabaseServerClient();
@@ -25,7 +26,6 @@ export default async function CalendarPage({ searchParams }: {
   if (error) return <p className="mx-auto max-w-3xl p-6" role="status">The calendar is temporarily unavailable.</p>;
   if (!profile?.onboarding_completed_at) redirect("/onboarding");
 
-  await connection();
   const today = getLocalDateForTimeZone(new Date(), profile.timezone);
   const params = await searchParams;
   const view = params.view === "week" ? "week" : "month";

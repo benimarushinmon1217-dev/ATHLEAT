@@ -1,5 +1,11 @@
 # Development log
 
+## 2026-12-27 screenshot regression pass
+
+- Fixed dashboard nutrition macro crowding by stacking calories and macros until the wide breakpoint. Added a focused breakpoint assertion. Gave meal planner and saved-meal panels distinct date-based React keys and added a regression assertion for matching dates.
+- Moved each affected authenticated page's `connection()` call before Supabase auth/session reads. `npm run build` now classifies Dashboard, Nutrition, Workouts, Progress, and Calendar as dynamic without the reported unstable `Date.now()` prerender warning.
+- Passed full lint, typecheck, 369 Vitest tests across 77 files, and production build. Authenticated dev-browser verification remains pending: the local Supabase host health request timed out after starting the preserved containers, which were stopped with volumes intact. No hosted data was accessed.
+
 ## 2026-12-27 Phase 08A continuation
 
 - Started the local Docker engine and Supabase CLI 3.5.0 stack. All 20 migration versions matched through `20261205021000`. The synthetic two-user local integration script passed after its check-in fixture moved to the previous user-local date to avoid onboarding's baseline weight.

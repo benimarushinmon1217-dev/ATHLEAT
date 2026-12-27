@@ -13,6 +13,15 @@ const food = {
 } as FoodLog;
 
 describe("dashboard nutrition summary", () => {
+  it("keeps the calorie and macro sections stacked until wide layouts", () => {
+    const html = renderToStaticMarkup(createElement(TodayNutritionSummary, {
+      logs: [],
+      targets: { calories: 2200, protein_g: 120, carbohydrates_g: 275, fat_g: 70 },
+    }));
+
+    expect(html).toContain("lg:grid-cols-[auto_1fr]");
+  });
+
   it("shows meal counts and keeps wholly unknown calories unavailable", () => {
     const html = renderToStaticMarkup(createElement(TodayNutritionSummary, {
       logs: [food, food],

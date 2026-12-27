@@ -13,10 +13,10 @@ export default async function ProgressPage({
 }: {
   searchParams: Promise<{ view?: string | string[]; range?: string | string[] }>;
 }) {
+  await connection();
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login?next=%2Fprogress");
 
-  await connection();
   const { range, view } = readProgressSelection(await searchParams);
   const supabase = await createSupabaseServerClient();
   const result = await loadProgressData(supabase, user.id, range);

@@ -109,7 +109,7 @@ export function TodayNutritionSummary({
         </p>
       ) : (
         <>
-          <div className="mt-5 grid items-center gap-6 sm:grid-cols-[auto_1fr]">
+          <div className="mt-5 grid items-center gap-6 lg:grid-cols-[auto_1fr]">
             <div className="flex items-center gap-4">
               <div className="relative size-28 shrink-0">
                 <svg

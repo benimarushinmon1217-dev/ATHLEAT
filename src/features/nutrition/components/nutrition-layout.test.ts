@@ -45,4 +45,9 @@ describe("nutrition page section order", () => {
     expect(source).toContain('type="hidden" name="planDate" value={planDate}');
     expect(source).toMatch(/id="barcode-tools"[\s\S]{0,190}lookupBarcode\(barcode\)/);
   });
+
+  it("keeps the planner and saved-meal reset keys distinct when their dates match", () => {
+    expect(source).toContain('key={`meal-planner-${planDate}`}');
+    expect(source).toContain('key={`saved-meals-${localDate}`}');
+  });
 });
