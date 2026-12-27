@@ -34,6 +34,17 @@ describe("meal interpretation", () => {
     expect(interpretFoodDescription).not.toHaveBeenCalled();
   });
 
+  it("rejects oversized JSON before consuming quota", async () => {
+    const response = await POST(new Request("http://localhost/api/nutrition/interpret", {
+      method: "POST",
+      body: JSON.stringify({ description: "100 g oats", extra: "x".repeat(16_000) }),
+    }));
+
+    expect(response.status).toBe(413);
+    expect(consumeAiQuota).not.toHaveBeenCalled();
+    expect(interpretFoodDescription).not.toHaveBeenCalled();
+  });
+
   it("rejects an exhausted authenticated user before contacting the provider", async () => {
     vi.mocked(consumeAiQuota).mockResolvedValue(42);
 

@@ -5,6 +5,40 @@ import { FoodEstimationError, interpretFoodDescription } from "@/services/nutrit
 import { getAuthenticatedUser } from "@/lib/auth/server";
 import { consumeAiQuota } from "@/services/ai/rate-limit";
 
+const MAX_BODY_BYTES = 16_000;
+
+async function readBoundedJson(request: Request) {
+  const reader = request.body?.getReader();
+  if (!reader) return { body: null, tooLarge: false, invalid: true };
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return { body: null, tooLarge: true, invalid: false };
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return {
+      body: JSON.parse(new TextDecoder().decode(bytes)) as unknown,
+      tooLarge: false,
+      invalid: false,
+    };
+  } catch {
+    return { body: null, tooLarge: false, invalid: true };
+  }
+}
+
 const requestSchema = z.object({
   description: z.string().trim().min(1).max(1200),
 });
@@ -18,16 +52,28 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (contentLength > MAX_BODY_BYTES) {
+    return NextResponse.json(
+      { error: "The request is too large. Shorten your description and try again." },
+      { status: 413 },
+    );
+  }
+
+  const bodyResult = await readBoundedJson(request);
+  if (bodyResult.tooLarge) {
+    return NextResponse.json(
+      { error: "The request is too large. Shorten your description and try again." },
+      { status: 413 },
+    );
+  }
+  if (bodyResult.invalid) {
     return NextResponse.json(
       { error: "Enter a food description to estimate." },
       { status: 400 },
     );
   }
-  const parsed = requestSchema.safeParse(body);
+  const parsed = requestSchema.safeParse(bodyResult.body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Describe a meal using no more than 1,200 characters." },
