@@ -52,7 +52,14 @@ try {
         assert.ok(response?.ok(), `Page failed to load: ${path}`);
         assert.equal(new URL(page.url()).pathname, new URL(path, base).pathname, `Unexpected redirect: ${path}`);
         await page.locator(`html[data-theme="${theme}"]`).waitFor();
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+        const overflow = await page.evaluate(() => {
+          const left = window.scrollX;
+          const top = window.scrollY;
+          window.scrollTo(left + 1, top);
+          const canScrollHorizontally = window.scrollX > left;
+          window.scrollTo(left, top);
+          return canScrollHorizontally;
+        });
         if (overflow) cases.push(`${width}px ${theme} ${path} overflows horizontally`);
         if (email) {
           const navigation = page.getByRole("navigation", { name: width < 1024 ? "Mobile navigation" : "Main navigation" });

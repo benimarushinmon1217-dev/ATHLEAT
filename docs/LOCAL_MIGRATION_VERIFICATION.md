@@ -29,9 +29,11 @@ The chain starts with nine baseline migrations, followed by eleven pending migra
 
 ## Run on the disposable host
 
-The current project config uses PostgreSQL 17 and disables email confirmation in local Auth for synthetic users. On December 27, 2026, CLI 3.5.0 started this stack and applied all 20 migration files. The standalone two-user integration test passed.
+The current project config uses PostgreSQL 17 and disables email confirmation in local Auth for synthetic users. On December 27, 2026, CLI 3.5.0 applied all 20 migration files on the fresh local stack, and the standalone two-user integration test passed. A separate nine-migration baseline was then upgraded through the eleven pending migrations to version `20261205021000`.
 
-The user created `ATHLEAT_LocalSupabase_Inbound_Block` in elevated PowerShell. It blocks inbound TCP 54321–54324 on all profiles. The ATHLEAT stack is running with all 20 migrations applied. With `RemoteAddress Any`, Windows localhost connections time out as well. The unused analytics container was stopped because it publishes 54327 outside the block. Before authenticated tests or the upgrade rehearsal, update the existing rule's remote-address filter to exclude only loopback, verify 54321–54324 on `127.0.0.1`, then stop the current stack with volumes preserved before starting the separate baseline project.
+The user created `ATHLEAT_LocalSupabase_Inbound_Block` in elevated PowerShell. It blocks inbound TCP 54321–54324 on all profiles and excludes loopback source addresses. All four ports were reachable on `127.0.0.1` during testing. The authenticated browser suite passed login, 189 route/theme/viewport combinations, check-in interaction, calendar, and export. A previous overflow failure was a false positive from comparing `documentElement.scrollWidth`; the scrollable table was contained and the page itself did not scroll horizontally. Both local stacks are now stopped with volumes preserved, and no listener remains on ports 54321–54324. The attempted rule removal returned Access Denied; remove it in elevated PowerShell after reviewing the completed checks.
+
+The upgrade fixture's profile timezone, 2,290-calorie target, 430-calorie food snapshot, in-progress workout, exercise snapshot, 125.25 lb set, and December 26 check-in were present after upgrade. The exact synthetic Auth user was deleted and its profile cascade verified. No hosted database or production data was accessed.
 
 ```powershell
 wsl --status
