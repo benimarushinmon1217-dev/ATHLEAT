@@ -1,6 +1,6 @@
 # Known issues
 
-- The local Supabase stack was stopped after validation. Docker Desktop inbound rules allow network access on all ports over Private and Public profiles. The host firewall needs an approved scoped restriction before the stack is restarted for authenticated browser verification.
+- The local Supabase stack was stopped after validation. Docker Desktop inbound rules allow network access on all ports over Private and Public profiles. The user approved a scoped port restriction, but adding it requires an elevated Windows session. The first attempt returned `Access is denied`, and no rule was added.
 - Live local two-user RLS, schedule, RPC and quota concurrency checks passed. Deployed grants, recovery email, multi-device settings and OpenAI remain unverified. Public Open Food Facts barcode lookup passed live.
 - Updated AI routes require the quota migration and fail closed while the quota cannot be checked. Local atomic quota consumption and concurrency passed. Provider credentials and OpenAI behavior remain unverified.
 - Workout recommendation phrase matching is a guard for common wording. Broader behavior requires evaluation.
