@@ -11,7 +11,7 @@ The approved product architecture and longer-term data model are documented in [
 - Supabase JavaScript client with `@supabase/ssr`
 - Zod and React Hook Form
 - Lucide React and system typography
-- USDA FoodData Central and Open Food Facts server-side food providers
+- Open Food Facts server-side food search and barcode lookup; saved USDA nutrition snapshots remain intact
 - Deterministic workout calculations and canonical lb load storage with metric/imperial input conversion
 - Vitest for authentication, profile, nutrition, and workout validation and calculations
 
@@ -34,12 +34,12 @@ The values are public client credentials and are safe for `NEXT_PUBLIC_` use. Ne
 
 ## Food provider setup
 
-- Set `USDA_FDC_API_KEY` in `.env.local` to a FoodData Central API key. This key is server-only and is used only by the authenticated nutrition API routes. Without it, USDA search reports a configuration error; it never returns fake results.
-- Open Food Facts reads do not need an API key. ATHLEAT sends an identifying `ATHLEAT/0.1.0` User-Agent; set the optional `OPEN_FOOD_FACTS_CONTACT_EMAIL` to include a contact address, as recommended by Open Food Facts. Attribution is included in the UI and saved food log. Review the [Open Food Facts API documentation](https://openfoodfacts.github.io/openfoodfacts-server/api/), [terms](https://world.openfoodfacts.org/terms-of-use), [ODbL information](https://wiki.openfoodfacts.org/ODBL_License), and submit the [API usage form](https://docs.google.com/forms/d/e/1FAIpQLSdIE3D8qvjC_zRJw1W8OmuHhsWJ_NSckiiniAHlfaVwUZCziQ/viewform) before production use.
-- USDA FoodData Central endpoints, key handling, rate limits, and attribution are documented in the [official API guide](https://fdc.nal.usda.gov/api-guide.html).
-- Text search uses the documented Open Food Facts search endpoint; product lookup by typed barcode is supported. There is no camera scanning interface. Search requests are explicit for Open Food Facts to respect its public request limits; USDA text search is debounced.
+- Current food search uses Open Food Facts only. Saved USDA nutrition snapshots remain intact; legacy provider detail lookups are available only when their optional server key is configured. New USDA searches are disabled for the local Philippines setup.
+- Open Food Facts reads do not need an API key. ATHLEAT sends an identifying `ATHLEAT/0.1.0` User-Agent; set the optional `OPEN_FOOD_FACTS_CONTACT_EMAIL` to include a contact address, as recommended by Open Food Facts. Its documented search limit is 10 requests per minute per IP. Successful repeated queries are cached for five minutes in the running server process; this reduces duplicate traffic but does not raise the provider limit. Review the [Open Food Facts API documentation](https://openfoodfacts.github.io/openfoodfacts-server/api/), [terms](https://world.openfoodfacts.org/terms-of-use), [ODbL information](https://wiki.openfoodfacts.org/ODBL_License), and submit the [API usage form](https://docs.google.com/forms/d/e/1FAIpQLSdIE3D8qvjC_zRJw1W8OmuHhsWJ_NSckiiniAHlfaVwUZCziQ/viewform) before production use.
+- The optional server-only `USDA_FDC_API_KEY` is retained for looking up existing USDA-backed references. New text searches do not call USDA.
+- Text search uses the documented Open Food Facts search endpoint; product lookup by typed barcode is supported. Search requests are explicit, not sent while typing. Result thumbnails load directly from Open Food Facts instead of passing through the Next image proxy.
 - USDA values are normalized to the provider's per-100-g reference basis. Open Food Facts uses its per-100-g values when available and otherwise retains per-serving values. Missing nutrients remain unavailable; no conversion between mass, volume, and serving units is inferred.
-- AI-assisted meal interpretation is optional. Set the server-only `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`) in `.env.local`; neither is exposed to the browser. Without a key, the app reports that interpretation is unavailable and database search/manual logging continue to work. Results are clearly marked unverified, portion assumptions and confidence are shown, and users must review and confirm before saving. Signed server estimate tokens prevent edited browser payloads from replacing AI-returned nutrient values. The configured AI provider is not considered a verified food database; use the per-item verified-data search action to look for matching USDA/Open Food Facts records.
+- AI-assisted meal interpretation is optional. Set the server-only `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`) in `.env.local`; neither is exposed to the browser. Without a key, the app reports that interpretation is unavailable and database search/manual logging continue to work. Results are clearly marked unverified, portion assumptions and confidence are shown, and users must review and confirm before saving. Signed server estimate tokens prevent edited browser payloads from replacing AI-returned nutrient values. The configured AI provider is not considered a verified food database; use the per-item verified-data search action to look for Open Food Facts records.
 - `/intelligence` reuses the same server-only OpenAI key/model for authenticated questions, nutrition guidance, on-demand previous-local-week reports, and workout suggestions. Questions can analyze the last 30 or 90 days. It gathers bounded, user-scoped summaries from the existing profile, goal, check-in, workout/set, food-log, and daily-target records; the shared exercise catalog is read-only and custom exercises remain owner-scoped. AI replies are schema-validated, suggested exercises must match the catalog and stated equipment, and workout suggestions are never saved automatically. Food and workout text is treated as untrusted context. Conversations remain in client memory only and are cleared on refresh/navigation; no new conversation table or migration is introduced.
 - ATHLEAT Intelligence and meal interpretation share a database-backed per-user quota. The default allows 10 requests in a 600-second window beginning on the first accepted request. Apply the durable quota migration before deploying the updated AI routes. Both routes return HTTP 503 if quota verification is unavailable.
 
@@ -120,7 +120,7 @@ npm run build     # Create a production build
 npm run start     # Serve the production build locally
 ```
 
-Unit tests run without Supabase credentials. Apply the complete migration sequence to a disposable development database before verifying live authentication, target history, nutrition, workout persistence, and RLS ownership. USDA search also requires `USDA_FDC_API_KEY`.
+Unit tests run without Supabase credentials. Apply the complete migration sequence to a disposable development database before verifying live authentication, target history, nutrition, workout persistence, and RLS ownership. Open Food Facts search uses its public request limit; repeated successful searches may use the local process cache.
 
 ## Project structure
 

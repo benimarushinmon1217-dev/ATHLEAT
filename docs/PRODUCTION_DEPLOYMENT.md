@@ -14,7 +14,7 @@ Release requires the gates in [Release readiness](RELEASE_READINESS.md). Product
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Public project URL for the matched build and runtime environment |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public key for that project. `NEXT_PUBLIC_SUPABASE_ANON_KEY` is the legacy alternative. |
-| `USDA_FDC_API_KEY` | Optional server-only USDA search configuration |
+| `USDA_FDC_API_KEY` | Optional server-only detail lookup for existing USDA-backed references; new searches do not use USDA |
 | `OPEN_FOOD_FACTS_CONTACT_EMAIL` | Optional server-side contact identifier for Open Food Facts |
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | Optional server-side AI provider configuration. Enable only after quota and provider verification. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only credential required by the account deletion worker |

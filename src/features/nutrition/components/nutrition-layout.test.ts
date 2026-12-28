@@ -34,9 +34,11 @@ describe("nutrition page section order", () => {
   it("uses a single-column mobile layout and equal responsive columns", () => {
     expect(source).toContain('className="mt-7 grid gap-6 md:grid-cols-2"');
     expect(source).toContain(
-      'className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_180px_auto]"',
+      'className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]"',
     );
     expect(source).toContain('aria-labelledby="food-search-heading"');
+    expect(source).not.toContain('id="food-provider"');
+    expect(source).not.toContain('<option value="usda">');
     expect(source).toContain("Custom foods");
   });
 
@@ -59,10 +61,10 @@ describe("nutrition page section order", () => {
 
   it("wires search submissions and result selection through the food APIs", () => {
     expect(source).toMatch(
-      /event\.preventDefault\(\);\s*setDescribedFood\(null\);\s*void searchFoods\(query\.trim\(\), provider\);/,
+      /event\.preventDefault\(\);\s*setDescribedFood\(null\);\s*void searchFoods\(query\.trim\(\)\);/,
     );
     expect(source).toMatch(
-      /new URLSearchParams\(\{\s*q: searchTerm,\s*provider: selectedProvider,/,
+      /new URLSearchParams\(\{\s*q: searchTerm,\s*provider: "open_food_facts",/,
     );
     expect(source).toMatch(
       /fetch\(`\/api\/nutrition\/search\?\$\{params\}`,\s*\{\s*signal: controller\.signal,/,

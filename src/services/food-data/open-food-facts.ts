@@ -23,6 +23,15 @@ const FIELDS = [
   "serving_quantity",
   "nutriments",
 ].join(",");
+const SEARCH_CACHE_TTL_MS = 5 * 60_000;
+const SEARCH_CACHE_LIMIT = 64;
+const SEARCH_RATE_LIMIT_COOLDOWN_MS = 60_000;
+// shortcut: process-local cache only; use shared storage if this runs on multiple app instances.
+const searchCache = new Map<
+  string,
+  { expiresAt: number; request: Promise<FoodReference[]> }
+>();
+let searchRateLimitedUntil = 0;
 
 function optionalNumber(...values: unknown[]) {
   return firstNumber(...values.map(asNonNegativeNumber));
@@ -235,7 +244,7 @@ async function fetchOpenFoodFacts(url: URL, notFoundMessage?: string) {
   }
 }
 
-export async function searchOpenFoodFacts(query: string) {
+async function fetchOpenFoodFactsSearch(query: string) {
   const url = new URL(`${OPEN_FOOD_FACTS_BASE}/cgi/search.pl`);
   url.searchParams.set("search_terms", query);
   url.searchParams.set("search_simple", "1");
@@ -251,6 +260,47 @@ export async function searchOpenFoodFacts(query: string) {
   return result.products
     .map(normalizeProduct)
     .filter((food): food is FoodReference => !!food);
+}
+
+export async function searchOpenFoodFacts(query: string) {
+  const key = query.trim().replace(/\s+/g, " ").toLowerCase();
+  const cached = searchCache.get(key);
+  if (cached && cached.expiresAt > Date.now()) {
+    searchCache.delete(key);
+    searchCache.set(key, cached);
+    return cached.request;
+  }
+  if (cached) searchCache.delete(key);
+  if (searchRateLimitedUntil > Date.now()) {
+    throw new FoodProviderError(
+      "Open Food Facts is temporarily rate-limiting requests. Try again later.",
+      429,
+    );
+  }
+
+  const entry = {
+    expiresAt: Date.now() + SEARCH_CACHE_TTL_MS,
+    request: fetchOpenFoodFactsSearch(query),
+  };
+  searchCache.set(key, entry);
+  while (searchCache.size > SEARCH_CACHE_LIMIT) {
+    const oldestKey = searchCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    searchCache.delete(oldestKey);
+  }
+
+  try {
+    return await entry.request;
+  } catch (error) {
+    if (searchCache.get(key) === entry) searchCache.delete(key);
+    if (
+      error instanceof FoodProviderError &&
+      (error.status === 429 || error.message.includes("temporarily rate-limiting requests"))
+    ) {
+      searchRateLimitedUntil = Date.now() + SEARCH_RATE_LIMIT_COOLDOWN_MS;
+    }
+    throw error;
+  }
 }
 
 export async function getOpenFoodFactsProduct(barcode: string) {

@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-28 Philippines-local food search
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Passed. |
+| `npm run typecheck` | Passed. |
+| `npm test` | Passed 405 tests across 84 files. |
+| `npm run build` | Passed on Next.js 16.4.5. |
+| Focused provider and layout suite | Passed 23/23. Covers Open Food Facts-only search mode, disabled USDA search without network access, repeated-query cache, failure-cache behavior, post-429 cooldown, and the one-source search form wiring. |
+| Live provider/browser | Not run. No live request was used to test or exceed the provider limit. Distinct Open Food Facts searches remain subject to its documented 10-per-minute-per-IP limit. |
+
 ## 2026-12-28 nutrition and training workflow verification
 
 | Check | Result |

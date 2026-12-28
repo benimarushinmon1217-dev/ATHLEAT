@@ -1,5 +1,12 @@
 # Continuation
 
+## 2026-12-28 local Philippines food search
+
+- **Search sources** New food searches use Open Food Facts only; explicit USDA search is rejected. Saved nutrition snapshots remain intact; legacy USDA detail lookup is available only when its optional key is configured. Removed the provider selector and USDA auto-search behavior.
+- **Traffic reduction** Successful normalized duplicate queries are cached in process for five minutes (64 entries). After an Open Food Facts 429/503 rate-limit response, a 60-second local cooldown avoids more outbound attempts. Product thumbnails bypass the Next image proxy.
+- **Checks** Full lint and typecheck passed, with 405 tests across 84 files and production build. The focused provider/layout suite passed 23/23.
+- **Limit** Open Food Facts still limits search to 10 requests per minute per IP. The local cache helps repeated queries, not 10–15 distinct searches in one minute. No live rate-limit test was run because the local server/provider is not available here.
+
 ## 2026-12-28 nutrition and training follow-up
 
 - **Completed locally** Prevented a failed food detail lookup from retaining the previous selection; added tests for food search/detail/save wiring and AI quota-storage failure. Workout completion now separates database validation, outage, and missing-active-session messages; action tests cover finish, set delete, and exercise removal.

@@ -80,7 +80,6 @@ const searchResponseSchema = z.object({
 });
 
 const apiErrorSchema = z.object({ error: z.string() });
-type SearchProvider = "all" | "usda" | "open_food_facts";
 const meals: { value: MealType; label: string }[] = [
   { value: "breakfast", label: "Breakfast" },
   { value: "lunch", label: "Lunch" },
@@ -161,7 +160,6 @@ export function NutritionTracker({
   );
   const [customFoodToEdit, setCustomFoodToEdit] = useState<CustomFood | null>(null);
   const [query, setQuery] = useState("");
-  const [provider, setProvider] = useState<SearchProvider>("all");
   const [quantity, setQuantity] = useState("100");
   const [mealType, setMealType] = useState<MealType>("breakfast");
   const [barcode, setBarcode] = useState("");
@@ -236,10 +234,7 @@ export function NutritionTracker({
     );
   }, [quantity, selectedDetails]);
 
-  const searchFoods = useCallback(async (
-    searchTerm: string,
-    selectedProvider: SearchProvider,
-  ) => {
+  const searchFoods = useCallback(async (searchTerm: string) => {
     activeSearch.current?.abort();
     const currentRequest = ++requestId.current;
     if (searchTerm.trim().length < 2) {
@@ -256,7 +251,7 @@ export function NutritionTracker({
     try {
       const params = new URLSearchParams({
         q: searchTerm,
-        provider: selectedProvider,
+        provider: "open_food_facts",
       });
       const response = await fetch(`/api/nutrition/search?${params}`, {
         signal: controller.signal,
@@ -300,12 +295,6 @@ export function NutritionTracker({
       if (!controller.signal.aborted && currentRequest === requestId.current) setSearchPending(false);
     }
   }, [favoriteFoods, frequentFoods, recentFoods]);
-
-  useEffect(() => {
-    if (provider !== "usda" || query.trim().length < 2) return;
-    const timer = window.setTimeout(() => void searchFoods(query.trim(), "usda"), 700);
-    return () => window.clearTimeout(timer);
-  }, [provider, query, searchFoods]);
 
   async function lookupBarcode(input: string) {
     const code = input.trim();
@@ -444,8 +433,7 @@ export function NutritionTracker({
   function searchDescribedFood(food: DescribedFood) {
     setDescribedFood(food);
     setQuery(food.foodName.trim());
-    setProvider("all");
-    void searchFoods(food.foodName.trim(), "all");
+    void searchFoods(food.foodName.trim());
   }
 
   function submitFoodLog(event: React.FormEvent<HTMLFormElement>) {
@@ -687,9 +675,8 @@ export function NutritionTracker({
       <AiMealComposer
         localDate={localDate}
         onSearchVerifiedFood={(name) => {
-          setProvider("all");
           setQuery(name);
-          void searchFoods(name, "all");
+          void searchFoods(name);
         }}
       />
 
@@ -708,9 +695,9 @@ export function NutritionTracker({
             onSubmit={(event) => {
               event.preventDefault();
               setDescribedFood(null);
-              void searchFoods(query.trim(), provider);
+              void searchFoods(query.trim());
             }}
-            className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_180px_auto]"
+            className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]"
           >
             <label className="sr-only" htmlFor="food-search">
               Food name
@@ -731,27 +718,6 @@ export function NutritionTracker({
               placeholder="Try “rolled oats”"
               autoComplete="off"
             />
-            <label className="sr-only" htmlFor="food-provider">
-              Food data source
-            </label>
-            <select
-              id="food-provider"
-              value={provider}
-              onChange={(event) => {
-                setProvider(event.target.value as SearchProvider);
-                setDescribedFood(null);
-                activeSearch.current?.abort();
-                requestId.current += 1;
-                setSearchPending(false);
-                setResults([]);
-                setProviderErrors([]);
-              }}
-              className={fieldClass()}
-            >
-              <option value="all">All providers</option>
-              <option value="usda">USDA</option>
-              <option value="open_food_facts">Packaged foods</option>
-            </select>
             <button
               type="submit"
               disabled={searchPending}
@@ -762,8 +728,8 @@ export function NutritionTracker({
             </button>
           </form>
           <p className="mt-2 text-xs leading-5 text-slate-500">
-            USDA searches are debounced as you type. Open Food Facts searches
-            run when submitted to respect its public rate limits.
+            Packaged-food searches use Open Food Facts and run only when
+            submitted to respect its public rate limit.
           </p>
 
           <FoodDescriptionSearch onSearch={searchDescribedFood} />
@@ -893,6 +859,7 @@ export function NutritionTracker({
                       alt=""
                       width={52}
                       height={52}
+                      unoptimized
                       className="size-13 shrink-0 rounded-lg border border-blue-50 object-cover"
                     />
                   )}

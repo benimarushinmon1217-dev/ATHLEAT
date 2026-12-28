@@ -304,21 +304,32 @@ describe("Open Food Facts adapter", () => {
   });
 });
 
-describe("combined provider search recovery", () => {
-  it("keeps successful results and reports a malformed provider envelope", async () => {
-    vi.stubEnv("USDA_FDC_API_KEY", "test-only-key");
-    vi.stubGlobal("fetch", vi.fn()
-      .mockResolvedValueOnce(json({ error: "Temporary gateway response" }))
-      .mockResolvedValueOnce(json({
-        products: [{
-          code: "12345678", product_name: "Oats",
-          nutriments: { "energy-kcal_100g": 370 },
-        }],
-      })));
+describe("local Philippines food search", () => {
+  it("uses Open Food Facts alone for all-provider searches in local Philippines mode", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json({
+      products: [{
+        code: "12345678", product_name: "Oats",
+        nutriments: { "energy-kcal_100g": 370 },
+      }],
+    }));
+    vi.stubGlobal("fetch", fetchMock);
 
-    const { results, errors } = await searchFoodProviders("oats", "all");
+    const { results, errors } = await searchFoodProviders("philippines local oat mix", "all");
     expect(results).toMatchObject([{ name: "Oats", provider: "open_food_facts" }]);
-    expect(errors.usda).toContain("unexpected response");
+    expect(errors).toEqual({});
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(new URL(String(fetchMock.mock.calls[0]?.[0])).hostname).toBe("world.openfoodfacts.org");
+  });
+
+  it("does not call USDA when a legacy search request explicitly selects it", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(searchFoodProviders("rice", "usda")).rejects.toMatchObject({
+      status: 503,
+      message: expect.stringContaining("disabled for ATHLEAT's local Philippines setup"),
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("treats an empty products list as a successful search and a missing list as an upstream error", async () => {
@@ -327,6 +338,42 @@ describe("combined provider search recovery", () => {
       .mockResolvedValueOnce(json({ count: 0 })));
 
     await expect(searchOpenFoodFacts("oats")).resolves.toEqual([]);
-    await expect(searchOpenFoodFacts("oats")).rejects.toMatchObject({ status: 502 });
+    await expect(searchOpenFoodFacts("unrelated malformed fixture")).rejects.toMatchObject({ status: 502 });
+  });
+
+  it("reuses successful normalized searches without another upstream request", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json({
+      products: [{
+        code: "12345679", product_name: "Rolled oats",
+        nutriments: { "energy-kcal_100g": 370 },
+      }],
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const first = await searchOpenFoodFacts("local cache fixture oats");
+    const repeated = await searchOpenFoodFacts("  LOCAL   CACHE FIXTURE OATS ");
+
+    expect(repeated).toEqual(first);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("does not cache failed provider responses", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(json({ message: "temporary upstream error" }, 500))
+      .mockResolvedValueOnce(json({ products: [] }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(searchOpenFoodFacts("local cache failure fixture")).rejects.toMatchObject({ status: 502 });
+    await expect(searchOpenFoodFacts("local cache failure fixture")).resolves.toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("pauses new provider requests for a minute after a rate-limit response", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json({ message: "temporarily limited" }, 429));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(searchOpenFoodFacts("local rate-limit fixture one")).rejects.toMatchObject({ status: 429 });
+    await expect(searchOpenFoodFacts("local rate-limit fixture two")).rejects.toMatchObject({ status: 429 });
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
 });

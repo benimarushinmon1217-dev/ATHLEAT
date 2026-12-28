@@ -1,5 +1,12 @@
 # Development log
 
+## 2026-12-28 Philippines-local food search
+
+- Disabled USDA for new text and AI-assisted food searches. Existing USDA-backed saved references remain readable for data compatibility.
+- Added a bounded five-minute process cache for successful normalized Open Food Facts searches and a 60-second local cooldown after a rate-limit response. Search results no longer route every product thumbnail through Next's server image optimizer.
+- The provider's documented cap remains 10 search requests per minute per IP. Caching reduces duplicate requests; it cannot raise the cap for distinct queries. Open Food Facts contact identification/API usage form requirements remain documented.
+- Focused provider and nutrition-layout tests passed 23/23. Full lint, TypeScript, 405 tests across 84 files, and production build passed. No live provider request or authenticated database check was run.
+
 ## 2026-12-28 nutrition and training workflow verification
 
 - Prevented a failed provider detail lookup from leaving the previously selected food available to log. Added regression coverage for search-to-detail wiring, quantity, meal category, selected local date, save feedback, and refresh after a successful save. These component checks verify source wiring; the repository has no installed DOM/browser interaction runner.
