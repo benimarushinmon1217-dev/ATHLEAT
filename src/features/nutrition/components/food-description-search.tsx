@@ -9,9 +9,10 @@ export function FoodDescriptionSearch({ onSearch }: { onSearch: (food: Described
   const [foods, setFoods] = useState<DescribedFood[]>([]);
 
   return (
-    <details className="mt-4 border-t border-border pt-4">
-      <summary className="min-h-11 cursor-pointer font-medium text-foreground">Search from a meal description</summary>
-      <p className="text-sm text-muted-foreground">Review each item, choose a matching food, and confirm its portion.</p>
+    <div className="mt-3 border-t border-border pt-3">
+      <p className="text-sm text-muted-foreground">
+        Split a meal into ingredients, then look up each food.
+      </p>
       <form
         className="mt-2 grid gap-2"
         onSubmit={(event) => {
@@ -68,6 +69,6 @@ export function FoodDescriptionSearch({ onSearch }: { onSearch: (food: Described
           ))}
         </ul>
       )}
-    </details>
+    </div>
   );
 }

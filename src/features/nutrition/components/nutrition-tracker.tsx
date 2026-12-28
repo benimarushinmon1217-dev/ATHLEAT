@@ -170,10 +170,31 @@ export function NutritionTracker({
   const [isPending, startTransition] = useTransition();
   const requestId = useRef(0);
   const activeSearch = useRef<AbortController | null>(null);
+  const foodToolsRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => () => activeSearch.current?.abort(), []);
 
+  useEffect(() => {
+    function openBarcodeTools() {
+      if (window.location.hash === "#food-barcode" && foodToolsRef.current) {
+        foodToolsRef.current.open = true;
+      }
+    }
+
+    openBarcodeTools();
+    window.addEventListener("hashchange", openBarcodeTools);
+    return () => window.removeEventListener("hashchange", openBarcodeTools);
+  }, []);
+
   const totals = useMemo(() => summarizeNutritionForDisplay(logs), [logs]);
+  const quickFoods = Array.from(
+    new Map(
+      [...recentFoods, ...frequentFoods].map((food) => [
+        `${food.provider}:${food.id}`,
+        food,
+      ]),
+    ).values(),
+  ).slice(0, 6);
   const remaining = totals.daily.incomplete.calories
     ? null
     : getRemainingCalories(totals.daily.values.calories ?? 0, targets);
@@ -539,21 +560,6 @@ export function NutritionTracker({
         </div>
       </header>
 
-      <nav aria-label="Nutrition sections" className="mb-4 flex flex-wrap gap-2">
-        {[
-          ["#food-search-heading", "Find food"],
-          ["#barcode-tools", "Scan barcode"],
-          ["#favorite-foods", "Favorites"],
-          ["#saved-meals-heading", "Saved meals"],
-          ["#meal-planner", "Meal planner"],
-          ["#meal-history-heading", "Meal history"],
-        ].map(([href, label]) => (
-          <a key={href} href={href} className="inline-flex min-h-11 items-center rounded-lg border border-border px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring">
-            {label}
-          </a>
-        ))}
-      </nav>
-
       <nav
         aria-label="Nutrition date navigation"
         className="mb-6 flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground"
@@ -672,13 +678,18 @@ export function NutritionTracker({
         )}
       </section>
 
-      <AiMealComposer
-        localDate={localDate}
-        onSearchVerifiedFood={(name) => {
-          setQuery(name);
-          void searchFoods(name);
-        }}
-      />
+      <details className="mb-5 rounded-2xl border border-border bg-card px-4 text-card-foreground">
+        <summary className="min-h-12 cursor-pointer py-3 font-semibold">
+          Estimate a meal from a description
+        </summary>
+        <AiMealComposer
+          localDate={localDate}
+          onSearchVerifiedFood={(name) => {
+            setQuery(name);
+            void searchFoods(name);
+          }}
+        />
+      </details>
 
       <div className="mt-7 grid gap-6 md:grid-cols-2">
         <section
@@ -686,8 +697,7 @@ export function NutritionTracker({
           className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm sm:p-6"
         >
           <div className="mb-4">
-            <p className="text-sm font-medium text-slate-600">Food database</p>
-              <h2 id="food-search-heading" className="scroll-mt-4 text-xl font-semibold text-card-foreground">
+            <h2 id="food-search-heading" className="scroll-mt-4 text-xl font-semibold text-card-foreground">
               Search for food
             </h2>
           </div>
@@ -727,12 +737,6 @@ export function NutritionTracker({
               Search
             </button>
           </form>
-          <p className="mt-2 text-xs leading-5 text-slate-500">
-            Packaged-food searches use Open Food Facts and run only when
-            submitted to respect its public rate limit.
-          </p>
-
-          <FoodDescriptionSearch onSearch={searchDescribedFood} />
           {describedFood && customFoods.filter(({ name }) =>
             name.toLowerCase().includes(describedFood.foodName.trim().toLowerCase())
           ).slice(0, 5).map((food) => (
@@ -757,71 +761,72 @@ export function NutritionTracker({
           />
 
           <section className="mt-4 border-t border-border pt-4" aria-labelledby="food-discovery">
-            <h3 id="food-discovery" className="font-semibold text-foreground">From your food log</h3>
-            {(["Recent", "Frequent"] as const).map((label) => {
-              const foods = label === "Recent" ? recentFoods : frequentFoods;
-              if (!foods.length) return null;
-              return (
-                <div key={label} className="mt-2">
-                  <p className="text-xs font-medium text-muted-foreground">{label}</p>
-                  <ul className="mt-1 flex flex-wrap gap-2">
-                    {foods.map((food) => (
-                      <li key={`${food.provider}:${food.id}`}>
-                        <button
-                          type="button"
-                          onClick={() => selectDiscoveredFood(food)}
-                          disabled={detailPending || (food.provider === "custom" && !customFoods.some(({ id }) => id === food.id))}
-                          className="min-h-11 rounded-lg border border-border px-3 text-sm text-foreground disabled:opacity-60"
-                        >
-                          {food.name}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-            {!recentFoods.length && (
+            <h3 id="food-discovery" className="font-semibold text-foreground">Log again</h3>
+            {quickFoods.length ? (
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {quickFoods.map((food) => (
+                  <li key={`${food.provider}:${food.id}`}>
+                    <button
+                      type="button"
+                      onClick={() => selectDiscoveredFood(food)}
+                      disabled={detailPending || (food.provider === "custom" && !customFoods.some(({ id }) => id === food.id))}
+                      className="min-h-11 rounded-lg border border-border px-3 text-sm text-foreground disabled:opacity-60"
+                    >
+                      {food.name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
               <p className="mt-1 text-sm text-muted-foreground">
-                {discoveryAvailable ? "Log a food to find it here later." : "Recent foods are temporarily unavailable."}
+                {discoveryAvailable ? "Foods you log will appear here." : "Recent foods are temporarily unavailable."}
               </p>
             )}
           </section>
 
-          <form
-            id="barcode-tools"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void lookupBarcode(barcode);
-            }}
-            className="mt-4 flex flex-wrap gap-2 border-t border-blue-50 pt-4"
+          <details
+            ref={foodToolsRef}
+            className="mt-4 rounded-xl border border-border px-3"
           >
-            <label className="sr-only" htmlFor="food-barcode">
-              Product barcode
-            </label>
-            <input
-              id="food-barcode"
-              inputMode="numeric"
-              value={barcode}
-              onChange={(event) => setBarcode(event.target.value)}
-              className={`${fieldClass()} min-w-0 flex-1`}
-              placeholder="Or enter a product barcode"
-            />
-            <button
-              type="submit"
-              disabled={searchPending}
-              className="min-h-11 rounded-xl border border-blue-100 px-4 text-sm font-semibold text-deep-ocean hover:border-electric disabled:opacity-60"
+            <summary className="min-h-11 cursor-pointer py-2 font-medium text-foreground">
+              More ways to add food
+            </summary>
+            <FoodDescriptionSearch onSearch={searchDescribedFood} />
+            <form
+              id="barcode-tools"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void lookupBarcode(barcode);
+              }}
+              className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3"
             >
-              Look up barcode
-            </button>
-          </form>
-          <BarcodeCamera
-            disabled={searchPending}
-            onBarcode={(code) => {
-              setBarcode(code);
-              void lookupBarcode(code);
-            }}
-          />
+              <label className="sr-only" htmlFor="food-barcode">
+                Product barcode
+              </label>
+              <input
+                id="food-barcode"
+                inputMode="numeric"
+                value={barcode}
+                onChange={(event) => setBarcode(event.target.value)}
+                className={`${fieldClass()} min-w-0 flex-1`}
+                placeholder="Enter a product barcode"
+              />
+              <button
+                type="submit"
+                disabled={searchPending}
+                className="min-h-11 rounded-xl border border-blue-100 px-4 text-sm font-semibold text-deep-ocean hover:border-electric disabled:opacity-60"
+              >
+                Look up
+              </button>
+            </form>
+            <BarcodeCamera
+              disabled={searchPending}
+              onBarcode={(code) => {
+                setBarcode(code);
+                void lookupBarcode(code);
+              }}
+            />
+          </details>
 
           {searchPending && (
             <p role="status" className="mt-4 text-sm text-slate-600">

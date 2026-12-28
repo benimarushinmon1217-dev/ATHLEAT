@@ -110,7 +110,6 @@ async function DashboardContent() {
             ) : (
               <p className="text-sm text-muted-foreground">Nothing planned for today.</p>
             )}
-            <Link href="/nutrition#favorite-foods" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">Favorite foods</Link>
           </section>
         </div>
 

@@ -1,5 +1,17 @@
 # Testing report
 
+## 2026-12-28 meal and workout UI simplification
+
+| Check | Result |
+| --- | --- |
+| Focused nutrition/training layout tests | Passed 11/11. Covers focused default actions, grouped food tools, preserved workout start, and available schedule/routine actions. |
+| `npm run lint` | Passed. |
+| `npm run typecheck` | Passed. |
+| `npm test -- --maxWorkers=2` | Passed 408 tests across 85 files. |
+| Initial default-worker test run | One account-export test exceeded its 5-second timeout; isolated rerun passed 7/7. |
+| `npm run build` | Passed on Next.js 16.4.5. |
+| Browser verification | Not run. No local app or Supabase listener was available, so authenticated layouts could not be opened. |
+
 ## 2026-12-28 Philippines-local food search
 
 | Check | Result |

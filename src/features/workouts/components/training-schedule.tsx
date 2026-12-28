@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 
 import { summarizeWorkoutSchedule } from "@/domain/workouts/schedule";
 import { addCalendarDays } from "@/lib/dates/local-date";
@@ -44,6 +44,7 @@ export function TrainingSchedule({
   hasActiveWorkout: boolean;
 }) {
   const router = useRouter();
+  const scheduleRef = useRef<HTMLDetailsElement>(null);
   const [pending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState("");
   const [moveId, setMoveId] = useState<string>();
@@ -52,6 +53,18 @@ export function TrainingSchedule({
   const days = Array.from({ length: 7 }, (_, index) => addCalendarDays(weekStart, index));
   const defaultDate = weekStart > today ? weekStart : today;
   const maxDate = addCalendarDays(today, 365);
+
+  useEffect(() => {
+    function openScheduleFromHash() {
+      if (window.location.hash === "#training-schedule" && scheduleRef.current) {
+        scheduleRef.current.open = true;
+      }
+    }
+
+    openScheduleFromHash();
+    window.addEventListener("hashchange", openScheduleFromHash);
+    return () => window.removeEventListener("hashchange", openScheduleFromHash);
+  }, []);
 
   function run(task: () => Promise<{ error?: string }>, success: string) {
     startTransition(async () => {
@@ -88,20 +101,19 @@ export function TrainingSchedule({
   }
 
   return (
-    <section id="training-schedule" aria-labelledby="schedule-title" className="mx-auto my-5 max-w-6xl space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 id="schedule-title" className="text-xl font-semibold text-foreground">Training schedule</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {summary.completed} of {summary.workouts} workouts complete · {summary.skipped} skipped · {summary.missed} missed
-          </p>
-        </div>
+    <details ref={scheduleRef} id="training-schedule" aria-labelledby="schedule-title" className="mx-auto my-5 max-w-6xl rounded-2xl border border-border bg-card p-4 sm:p-6">
+      <summary id="schedule-title" className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-2 font-semibold text-foreground">
+        <span>Training schedule</span>
+        <span className="text-sm font-normal text-muted-foreground">
+          {summary.workouts ? `${summary.completed} of ${summary.workouts} complete` : "Plan your week"}
+        </span>
+      </summary>
+      <div className="mt-4 space-y-4">
         <nav aria-label="Training schedule weeks" className="flex flex-wrap gap-2">
           {weekOffset > -52 && <Link className={action} href={`/workouts?period=${period}&scheduleWeek=${weekOffset - 1}#training-schedule`}>Previous week</Link>}
           {weekOffset !== 0 && <Link className={action} href={`/workouts?period=${period}#training-schedule`}>This week</Link>}
           {weekOffset < 53 && <Link className={action} href={`/workouts?period=${period}&scheduleWeek=${weekOffset + 1}#training-schedule`}>Next week</Link>}
         </nav>
-      </header>
       <p role="status" className="text-sm text-muted-foreground">{feedback}</p>
       <ul className="divide-y divide-border">
         {days.map((date) => {
@@ -169,6 +181,7 @@ export function TrainingSchedule({
         </label>
         <button type="submit" className={action} disabled={pending}>Add to schedule</button>
       </form>
-    </section>
+      </div>
+    </details>
   );
 }

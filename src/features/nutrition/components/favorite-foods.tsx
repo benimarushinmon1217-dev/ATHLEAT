@@ -21,15 +21,19 @@ export function FavoriteFoods({
   const visible = foods.filter(({ name }) =>
     name.toLowerCase().includes(query.trim().toLowerCase()));
 
+  if (!available) {
+    return (
+      <p id="favorite-foods" role="status" className="mt-3 text-xs text-muted-foreground">
+        Favorites are unavailable right now.
+      </p>
+    );
+  }
+  if (!foods.length) return null;
+
   return (
     <section aria-labelledby="favorite-foods" className="mt-4 border-t border-border pt-4 text-foreground">
       <h3 id="favorite-foods" className="font-semibold">Favorite foods</h3>
-      {!available ? (
-        <p className="mt-1 text-sm text-muted-foreground">Favorites are temporarily unavailable.</p>
-      ) : foods.length === 0 ? (
-        <p className="mt-1 text-sm text-muted-foreground">Select a food to save its default portion as a favorite.</p>
-      ) : (
-        <>
+      <>
           <label className="mt-2 grid gap-1 text-sm">
             Filter favorites
             <input
@@ -69,8 +73,7 @@ export function FavoriteFoods({
               ))}
             </ul>
           )}
-        </>
-      )}
+      </>
     </section>
   );
 }

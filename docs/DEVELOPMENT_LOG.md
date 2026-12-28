@@ -1,5 +1,11 @@
 # Development log
 
+## 2026-12-28 meal and workout UI simplification
+
+- Put the food search and repeat-log choices first, merged duplicate recent/frequent entries, removed the dense nutrition section shortcuts and provider quota explanation, and grouped barcode/description tools. AI meal estimation now opens on request.
+- Put workout start and set logging first. Progress/history, schedule, and routine setup stay available through compact disclosure summaries; hash links still open schedule, routine, and barcode panels.
+- Passed focused layout tests (11/11), lint, typecheck, 408 tests across 85 files, and production build. Browser inspection was unavailable because localhost and Supabase had no listeners; all checks used local code and fixtures.
+
 ## 2026-12-28 Philippines-local food search
 
 - Disabled USDA for new text and AI-assisted food searches. Existing USDA-backed saved references remain readable for data compatibility.

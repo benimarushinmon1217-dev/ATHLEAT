@@ -253,9 +253,6 @@ export function WorkoutTracker({
     <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-7 sm:px-7 sm:pt-10 lg:px-10 lg:pt-12">
       <header className="mb-7 flex flex-wrap items-end justify-between gap-4 sm:mb-9">
         <div>
-          <p className="mb-2 text-sm font-medium text-slate-600">
-            Training, one session at a time
-          </p>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-3xl font-semibold tracking-tight text-midnight sm:text-4xl">
               Workouts
@@ -292,21 +289,16 @@ export function WorkoutTracker({
             )}
           </div>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            Record your exercises and sets. Training volume includes completed
-            sets of every type (including warm-ups and drop sets) with a
-            recorded external load; bodyweight work is tracked separately.
+            Start a workout, add exercises, and record each set.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <a href="#training-schedule" className={subtleButtonClass}>
-            Training schedule
+            Schedule
           </a>
           <a href="#routine-title" className={subtleButtonClass}>
-            Workout routines
+            Routines
           </a>
-          <Link href="/" className={subtleButtonClass}>
-            Dashboard
-          </Link>
         </div>
       </header>
 
@@ -350,8 +342,7 @@ export function WorkoutTracker({
                 Start a workout
               </h2>
               <p className="mt-1 text-sm leading-6 text-slate-600">
-                Name your session. It stays in progress until you finish it
-                after recording at least one completed set.
+                Add exercises after starting, then log each set as you go.
               </p>
               <form
                 onSubmit={handleStart}
@@ -378,7 +369,12 @@ export function WorkoutTracker({
         </section>
       )}
 
-      <section aria-labelledby="workout-stats-heading" className="mt-8">
+      <details className="mt-6 rounded-xl border border-border bg-card px-4 text-card-foreground">
+        <summary className="min-h-12 cursor-pointer py-3 font-semibold">
+          Progress and workout history
+        </summary>
+        <div className="pb-4">
+      <section aria-labelledby="workout-stats-heading" className="mt-5">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-slate-600">
@@ -552,6 +548,8 @@ export function WorkoutTracker({
           </>
         )}
       </section>
+        </div>
+      </details>
     </div>
   );
 }

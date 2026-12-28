@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { getLoadInUnit } from "@/domain/workouts/calculations";
@@ -29,6 +29,7 @@ export function RoutineBuilder({
   hasActiveWorkout: boolean;
 }) {
   const router = useRouter();
+  const routineRef = useRef<HTMLDetailsElement>(null);
   const [pending, startTransition] = useTransition();
   const [editingId, setEditingId] = useState<string>();
   const [name, setName] = useState("");
@@ -43,6 +44,18 @@ export function RoutineBuilder({
     ...custom.map(({ id, name, category, equipment }) => ({ id, name, category, equipment, source: "custom" as const })),
   ];
   const matchingOptions = filterRoutineExerciseOptions(options, exercises, { search, category, equipment });
+
+  useEffect(() => {
+    function openRoutinesFromHash() {
+      if (window.location.hash === "#routine-title" && routineRef.current) {
+        routineRef.current.open = true;
+      }
+    }
+
+    openRoutinesFromHash();
+    window.addEventListener("hashchange", openRoutinesFromHash);
+    return () => window.removeEventListener("hashchange", openRoutinesFromHash);
+  }, []);
 
   function reset() {
     setEditingId(undefined);
@@ -104,8 +117,14 @@ export function RoutineBuilder({
   if (!available) return <p id="routine-title" className="mx-auto max-w-6xl rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">Saved routines are unavailable. Try again later.</p>;
 
   return (
-    <section aria-labelledby="routine-title" className="mx-auto my-5 max-w-6xl space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-6">
-      <h2 id="routine-title" className="text-xl font-semibold text-foreground">Workout routines</h2>
+    <details ref={routineRef} id="routine-panel" aria-labelledby="routine-title" className="mx-auto my-5 max-w-6xl rounded-2xl border border-border bg-card p-4 sm:p-6">
+      <summary id="routine-title" className="flex min-h-11 cursor-pointer items-center justify-between gap-2 font-semibold text-foreground">
+        <span>Workout routines</span>
+        <span className="text-sm font-normal text-muted-foreground">
+          {routines.length ? `${routines.length} saved` : "Optional"}
+        </span>
+      </summary>
+      <div className="mt-4 space-y-4">
       <p role="status" className="text-sm text-muted-foreground">{feedback}</p>
       {routines.length > 0 && (
         <ul className="divide-y divide-border">
@@ -220,6 +239,7 @@ export function RoutineBuilder({
           </div>
         </fieldset>
       </form>
-    </section>
+      </div>
+    </details>
   );
 }

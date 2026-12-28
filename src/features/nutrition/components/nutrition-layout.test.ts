@@ -42,6 +42,15 @@ describe("nutrition page section order", () => {
     expect(source).toContain("Custom foods");
   });
 
+  it("keeps the default food flow focused and groups secondary tools", () => {
+    expect(source).not.toContain('aria-label="Nutrition sections"');
+    expect(source).not.toContain("respect its public rate limit");
+    expect(source).toContain("Estimate a meal from a description");
+    expect(source).toContain("More ways to add food");
+    expect(source).toMatch(/new Map\([\s\S]*\.\.\.recentFoods, \.\.\.frequentFoods/);
+    expect(source).toContain('window.location.hash === "#food-barcode"');
+  });
+
   it("lets the user change the historical date and retains the independently selected planner date", () => {
     expect(source).toMatch(/name="date"\s+key=\{localDate\}\s+defaultValue=\{localDate\}/);
     expect(source).toContain('type="hidden" name="planDate" value={planDate}');

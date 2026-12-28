@@ -1,5 +1,12 @@
 # Continuation
 
+## 2026-12-28 meal and workout UI simplification
+
+- **Nutrition** Removed the section-chip row and rate-limit explanation from the default view. Merged recent/frequent foods into one de-duplicated quick list, hid empty favorites, and grouped description/barcode tools under one disclosure. AI meal estimation is collapsed until requested; the dashboard barcode deep link still opens its panel.
+- **Training** Shortened the instructions, kept session start/logging first, and collapsed progress/history, schedule, and routines behind summaries. Schedule and routine hash links open their panels.
+- **Checks** Focused layout tests passed 11/11; full lint and typecheck passed; full suite passed 408/408 across 85 files with two workers; production build passed. One default-worker run timed out an account-export test at 5 seconds; its isolated rerun passed 7/7.
+- **Not verified** No browser check was possible because no local app or Supabase listener was available. No authenticated meal or workout data was changed.
+
 ## 2026-12-28 local Philippines food search
 
 - **Search sources** New food searches use Open Food Facts only; explicit USDA search is rejected. Saved nutrition snapshots remain intact; legacy USDA detail lookup is available only when its optional key is configured. Removed the provider selector and USDA auto-search behavior.
