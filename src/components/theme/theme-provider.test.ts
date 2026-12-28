@@ -1,8 +1,30 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveTheme } from "@/components/theme/theme-provider";
+import {
+  resolveTheme,
+  themeColorForPreference,
+  updateThemeColorMeta,
+} from "@/components/theme/theme-provider";
 
 describe("theme preference resolution", () => {
+  it("matches the browser chrome color to each selected app theme", () => {
+    expect(themeColorForPreference("blue")).toBe("#F2F7FF");
+    expect(themeColorForPreference("wellness")).toBe("#F9FBF8");
+    expect(themeColorForPreference("dark")).toBe("#0B1424");
+  });
+  it("updates the browser theme color meta tag when a theme is selected", () => {
+    let color = "";
+    const meta = {
+      setAttribute(name: string, value: string) {
+        if (name === "content") color = value;
+      },
+    };
+
+    updateThemeColorMeta(meta, "dark");
+
+    expect(color).toBe("#0B1424");
+  });
+
   it("uses ATHLEAT Blue by default for new users", () => {
     expect(resolveTheme(null, false)).toBe("blue");
   });

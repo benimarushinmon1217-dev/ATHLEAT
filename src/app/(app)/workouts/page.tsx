@@ -86,6 +86,7 @@ async function WorkoutsContent({ searchParams }: WorkoutsPageProps) {
         customExercises={data.customExercises}
         activeWorkout={data.activeWorkout}
         history={data.history}
+        progressionSessions={data.progressionSessions}
         period={period}
         weightUnit={weightUnit}
       />

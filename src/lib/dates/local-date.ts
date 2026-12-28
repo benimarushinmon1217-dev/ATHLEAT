@@ -58,6 +58,7 @@ export function getStartOfLocalDateUtc(localDate: string, timeZone: string) {
   const [year, month, day] = localDate.split("-").map(Number);
   const desiredLocalMidnight = Date.UTC(year, month - 1, day);
   let candidate = desiredLocalMidnight;
+  const candidates = [candidate];
 
   for (let attempt = 0; attempt < 4; attempt += 1) {
     const parts = new Intl.DateTimeFormat("en-US", {
@@ -83,8 +84,21 @@ export function getStartOfLocalDateUtc(localDate: string, timeZone: string) {
     );
     const adjustment = desiredLocalMidnight - representedLocalTime;
     candidate += adjustment;
-    if (adjustment === 0) break;
+    if (adjustment === 0) return new Date(candidate);
+    candidates.push(candidate);
   }
 
-  return new Date(candidate);
+  // Some zones change their UTC offset at midnight, so the correction can
+  // oscillate between 23:00 on the previous date and 01:00 on the requested
+  // date. In that case, return the earliest candidate that is actually on
+  // the requested date instead of the last (possibly previous-day) guess.
+  const firstInstantOnDate = candidates
+    .filter(
+      (timestamp) =>
+        getLocalDateForTimeZone(new Date(timestamp), timeZone) === localDate,
+    )
+    .sort((left, right) => left - right)[0];
+  if (firstInstantOnDate !== undefined) return new Date(firstInstantOnDate);
+
+  throw new RangeError(`Local date ${localDate} does not exist in ${timeZone}.`);
 }

@@ -1,4 +1,5 @@
 import { getWorkoutPeriodBounds, type WorkoutPeriod } from "@/domain/workouts/date-range";
+import { collectWorkingSessions } from "@/domain/workouts/progression";
 import type {
   CustomExerciseRecord,
   ExerciseLibraryRecord,
@@ -95,7 +96,7 @@ export async function loadWorkoutPageData(
   period: WorkoutPeriod,
 ) {
   const bounds = getWorkoutPeriodBounds(localDate, timeZone, period);
-  const [libraryResult, customResult, activeResult, historyResult] =
+  const [libraryResult, customResult, activeResult, historyResult, progressionResult] =
     await Promise.all([
       supabase
         .from("exercise_library")
@@ -120,6 +121,14 @@ export async function loadWorkoutPageData(
         .gte("completed_at", bounds.start.toISOString())
         .lt("completed_at", bounds.end.toISOString())
         .order("completed_at", { ascending: false }),
+      // shortcut: latest 50 completed workouts, increase only if sparse exercise histories need older sessions.
+      supabase
+        .from("workouts")
+        .select("*")
+        .eq("user_id", userId)
+        .eq("status", "completed")
+        .order("completed_at", { ascending: false })
+        .limit(50),
     ]);
 
   const error =
@@ -133,11 +142,18 @@ export async function loadWorkoutPageData(
       customExercises: [] as CustomExerciseRecord[],
       activeWorkout: null,
       history: [] as WorkoutWithExercises[],
+      progressionSessions: [],
       error,
     };
   }
 
-  const [activeDetails, historyDetails] = await Promise.all([
+  const historyWorkouts = (historyResult.data ?? []) as WorkoutRecord[];
+  const progressionWorkouts = (progressionResult.data ?? []) as WorkoutRecord[];
+  const historyIds = new Set(historyWorkouts.map((workout) => workout.id));
+  const olderProgressionWorkouts = progressionWorkouts.filter(
+    (workout) => !historyIds.has(workout.id),
+  );
+  const [activeDetails, historyDetails, progressionDetails] = await Promise.all([
     loadWorkoutDetails(
       supabase,
       userId,
@@ -146,14 +162,31 @@ export async function loadWorkoutPageData(
     loadWorkoutDetails(
       supabase,
       userId,
-      (historyResult.data ?? []) as WorkoutRecord[],
+      historyWorkouts,
+    ),
+    loadWorkoutDetails(
+      supabase,
+      userId,
+      olderProgressionWorkouts,
     ),
   ]);
+  const detailsById = new Map(
+    [...historyDetails.workouts, ...progressionDetails.workouts].map(
+      (workout) => [workout.id, workout],
+    ),
+  );
+  const progressionHistory = progressionWorkouts.flatMap((workout) => {
+    const details = detailsById.get(workout.id);
+    return details ? [details] : [];
+  });
   return {
     exerciseLibrary: (libraryResult.data ?? []) as ExerciseLibraryRecord[],
     customExercises: (customResult.data ?? []) as CustomExerciseRecord[],
     activeWorkout: activeDetails.workouts[0] ?? null,
     history: historyDetails.workouts,
+    progressionSessions: Array.from(
+      collectWorkingSessions(progressionHistory).entries(),
+    ),
     error: activeDetails.error ?? historyDetails.error,
   };
 }

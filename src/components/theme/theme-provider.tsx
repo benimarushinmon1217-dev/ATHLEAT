@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useMemo,
   useSyncExternalStore,
   type ReactNode,
@@ -21,6 +22,21 @@ const CHANGE_EVENT = "athleat-theme-change";
 
 function isThemePreference(value: string | null): value is ThemePreference {
   return value === "blue" || value === "wellness" || value === "dark";
+}
+
+export function themeColorForPreference(preference: ThemePreference) {
+  return {
+    blue: "#F2F7FF",
+    wellness: "#F9FBF8",
+    dark: "#0B1424",
+  }[preference];
+}
+
+export function updateThemeColorMeta(
+  meta: Pick<HTMLMetaElement, "setAttribute"> | null,
+  preference: ThemePreference,
+) {
+  meta?.setAttribute("content", themeColorForPreference(preference));
 }
 
 function applyTheme(preference: ThemePreference) {
@@ -49,6 +65,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     getSnapshot,
     getServerSnapshot,
   );
+
+  useEffect(() => {
+    updateThemeColorMeta(
+      document.querySelector('meta[name="theme-color"]'),
+      preference,
+    );
+  }, [preference]);
 
   const value = useMemo(
     () => ({

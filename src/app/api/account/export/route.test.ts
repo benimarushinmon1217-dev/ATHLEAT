@@ -27,13 +27,19 @@ describe("GET account export", () => {
   });
 
   it("uses the verified account and sends a private download", async () => {
-    vi.mocked(getAuthenticatedUser).mockResolvedValue({ id: "owner" } as Awaited<ReturnType<typeof getAuthenticatedUser>>);
+    vi.mocked(getAuthenticatedUser).mockResolvedValue({ id: "owner", email: "owner@example.test" } as Awaited<ReturnType<typeof getAuthenticatedUser>>);
     vi.mocked(loadAccountExport).mockResolvedValue({ profiles: [{ id: "owner" }] });
     const response = await GET(new Request("http://localhost/api/account/export?kind=account&userId=other"));
     expect(loadAccountExport).toHaveBeenCalledWith(undefined, "owner", "account");
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("content-disposition")).toBe('attachment; filename="athleat-account.json"');
-    expect(await response.json()).toEqual({ version: 1, data: { profiles: [{ id: "owner" }] } });
+    expect(await response.json()).toEqual({
+      version: 1,
+      data: {
+        profiles: [{ id: "owner" }],
+        auth_user: { id: "owner", email: "owner@example.test" },
+      },
+    });
   });
 
   it("keeps service failure details out of the response", async () => {

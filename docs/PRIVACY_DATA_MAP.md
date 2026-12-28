@@ -44,7 +44,7 @@ AI calls require a server-side provider key. The app enforces a database-backed 
 
 The authenticated account export returns JSON for profiles, goals, targets, measurements, foods, logs, favorites, meals/plans, custom exercises, workouts, routines/schedule, workout exercises, and sets. Separate CSV exports cover nutrition logs, workouts, and weight measurements, with date filtering for those history exports. The endpoint caps an export at 10,000 rows and 16 MiB.
 
-The current export dataset does not include Supabase Auth records, the private AI quota tables, or account-deletion request rows. The export is an application data export, not a copy of provider records, hosting logs, or backups.
+The JSON account export includes the verified account's Supabase Auth user ID and login email; it does not include passwords or the full Auth record. It does not include the private AI quota tables or account-deletion request rows. The export is an application data export, not a copy of provider records, hosting logs, or backups.
 
 ## Account deletion behavior in the repository
 

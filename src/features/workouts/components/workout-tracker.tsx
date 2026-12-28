@@ -35,7 +35,10 @@ import {
   summarizeWorkouts,
 } from "@/domain/workouts/calculations";
 import { isValidRestDuration, pauseRestTimer } from "@/domain/workouts/rest-timer";
-import { collectWorkingSessions } from "@/domain/workouts/progression";
+import {
+  collectWorkingSessions,
+  type WorkingSession,
+} from "@/domain/workouts/progression";
 import { filterWorkoutHistory } from "@/domain/workouts/history-search";
 import { finishWorkoutRest, startWorkoutRest, useWorkoutRest, writeWorkoutRest } from "@/features/workouts/rest-timer-store";
 import { runWorkoutActionSafely } from "@/features/workouts/workout-action-safety";
@@ -145,6 +148,7 @@ export function WorkoutTracker({
   customExercises,
   activeWorkout,
   history,
+  progressionSessions,
   period,
   weightUnit,
 }: {
@@ -152,6 +156,7 @@ export function WorkoutTracker({
   customExercises: CustomExerciseRecord[];
   activeWorkout: WorkoutWithExercises | null;
   history: WorkoutWithExercises[];
+  progressionSessions: Array<[string, WorkingSession[]]>;
   period: WorkoutPeriod;
   weightUnit: WeightUnit;
 }) {
@@ -203,6 +208,10 @@ export function WorkoutTracker({
   const [historySearch, setHistorySearch] = useState("");
   const matchingHistory = filterWorkoutHistory(history, historySearch);
   const workingSessions = useMemo(() => collectWorkingSessions(history), [history]);
+  const progressionByExercise = useMemo(
+    () => new Map(progressionSessions),
+    [progressionSessions],
+  );
   const groupedProgress = new Map<string, typeof progress>();
   for (const point of progress) {
     const rows = groupedProgress.get(point.key) ?? [];
@@ -495,7 +504,9 @@ export function WorkoutTracker({
                     />
                   </dl>
                   <WorkingPerformanceHistory sessions={exerciseWorkingSessions} unit={selectedWeightUnit} />
-                  <ProgressionAdvice sessions={exerciseWorkingSessions} />
+                  <ProgressionAdvice
+                    sessions={progressionByExercise.get(latest.key) ?? []}
+                  />
                 </article>
               );
             })}

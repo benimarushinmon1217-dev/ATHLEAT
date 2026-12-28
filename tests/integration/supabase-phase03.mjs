@@ -104,6 +104,47 @@ assert.deepEqual(
   must(await db.from("food_logs").select("id,calories,protein_g").eq("id", mealLog.id).single(), "original log"),
   mealLog,
 );
+const localFoodLog = must(await db.from("food_logs").insert({
+  ...ingredient,
+  ...foodContext,
+  food_name_snapshot: "Cooked white rice",
+  source: "local",
+  source_food_id: "philfct-a020",
+  data_type_snapshot: "PhilFCT",
+  source_attribution: "DOST-FNRI PhilFCT: Rice, well-milled, boiled (Food ID A020).",
+  serving_description: "100 g cooked",
+  serving_size: 100,
+  serving_unit: "g",
+  nutrient_basis: "per_100g",
+  basis_quantity: 100,
+  basis_unit: "g",
+  basis_calories: 129,
+  basis_protein_g: 2.1,
+  basis_carbohydrates_g: 29.7,
+  basis_fat_g: 0.2,
+  quantity: 150,
+  quantity_unit: "g",
+  meal_type: "dinner",
+}).select("id,user_id,source,source_food_id,data_type_snapshot,source_attribution,local_date,meal_type,quantity,quantity_unit,basis_calories,calories,protein_g,carbohydrates_g,fat_g").single(), "local Philippine food log");
+const { id: localFoodLogId, ...localFoodSnapshot } = localFoodLog;
+assert.deepEqual(localFoodSnapshot, {
+  user_id: owner.id,
+  source: "local",
+  source_food_id: "philfct-a020",
+  data_type_snapshot: "PhilFCT",
+  source_attribution: "DOST-FNRI PhilFCT: Rice, well-milled, boiled (Food ID A020).",
+  local_date: localDate,
+  meal_type: "dinner",
+  quantity: 150,
+  quantity_unit: "g",
+  basis_calories: 129,
+  calories: 193.5,
+  protein_g: 3.15,
+  carbohydrates_g: 44.55,
+  fat_g: 0.3,
+});
+assert.deepEqual(must(await other.connection.from("food_logs").select("id")
+  .eq("id", localFoodLogId), "local food log isolation"), []);
 
 const customFood = must(await db.from("food_items").insert({
   user_id: owner.id, name: "Synthetic custom food", serving_description: "One portion",
@@ -119,6 +160,22 @@ assert.deepEqual(must(await other.connection.from("food_favorites").select("prov
 assert.deepEqual(must(await other.connection.from("food_favorites").update({ quantity: 2 }).eq("provider_id", customFood.id).select("provider_id"), "favorite update isolation"), []);
 assert.deepEqual(must(await other.connection.from("food_favorites").delete().eq("provider_id", customFood.id).select("provider_id"), "favorite delete isolation"), []);
 assert.equal((await other.connection.from("food_favorites").insert({ ...favorite, user_id: other.id })).error?.code, "23503");
+const localFavorite = {
+  user_id: owner.id, provider: "local", provider_id: "philfct-a020",
+  food_item_id: null, name: "Cooked white rice", quantity: 150, quantity_unit: "g",
+};
+must(await db.from("food_favorites").insert(localFavorite), "save local Philippine food favorite");
+assert.deepEqual(
+  must(await db.from("food_favorites").select("user_id,provider,provider_id,food_item_id,name,quantity,quantity_unit")
+    .eq("provider", "local").eq("provider_id", "philfct-a020").single(), "reload local food favorite"),
+  localFavorite,
+);
+assert.deepEqual(must(await other.connection.from("food_favorites").select("provider_id")
+  .eq("provider", "local").eq("provider_id", "philfct-a020"), "local favorite isolation"), []);
+assert.deepEqual(must(await other.connection.from("food_favorites").update({ quantity: 1 })
+  .eq("provider", "local").eq("provider_id", "philfct-a020").select("provider_id"), "local favorite update isolation"), []);
+assert.deepEqual(must(await other.connection.from("food_favorites").delete()
+  .eq("provider", "local").eq("provider_id", "philfct-a020").select("provider_id"), "local favorite delete isolation"), []);
 
 const planInput = {
   user_id: owner.id, name: "Synthetic future meal", meal_type: "snack",

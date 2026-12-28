@@ -5,7 +5,9 @@ import {
   hasValidWorkoutSetData,
   isMissingWorkoutLoadPoundsColumn,
   loadWorkoutDashboardData,
+  loadWorkoutPageData,
 } from "@/features/workouts/data";
+import { evaluateProgression } from "@/domain/workouts/progression";
 import type { WorkoutSetRecord } from "@/domain/workouts/types";
 import type { Database } from "@/types/database";
 
@@ -60,7 +62,164 @@ function createSupabaseMock(calls: string[]) {
   return supabase;
 }
 
+function createWorkoutPageSupabaseMock(
+  calls: string[],
+  responses: Record<string, unknown[]>,
+) {
+  const callCounts = new Map<string, number>();
+  const supabase = {
+    from: vi.fn((table: string) => {
+      const index = callCounts.get(table) ?? 0;
+      callCounts.set(table, index + 1);
+      calls.push(`from:${table}:${index}`);
+      const result = responses[table]?.[index] ?? { data: [], error: null };
+      const query = {
+        select: vi.fn((columns: string) => {
+          calls.push(`select:${table}:${columns}`);
+          return query;
+        }),
+        eq: vi.fn((column: string, value: string) => {
+          calls.push(`eq:${table}:${column}:${value}`);
+          return query;
+        }),
+        gte: vi.fn((column: string, value: string) => {
+          calls.push(`gte:${table}:${column}:${value}`);
+          return query;
+        }),
+        lt: vi.fn((column: string, value: string) => {
+          calls.push(`lt:${table}:${column}:${value}`);
+          return query;
+        }),
+        in: vi.fn((column: string, values: string[]) => {
+          calls.push(`in:${table}:${column}:${values.join(",")}`);
+          return query;
+        }),
+        order: vi.fn((column: string, options?: { ascending?: boolean }) => {
+          calls.push(`order:${table}:${column}:${options?.ascending ?? true}`);
+          return query;
+        }),
+        limit: vi.fn((value: number) => {
+          calls.push(`limit:${table}:${value}`);
+          return Promise.resolve(result);
+        }),
+        maybeSingle: vi.fn(() => Promise.resolve(result)),
+        then: (
+          resolve: (value: unknown) => unknown,
+          reject?: (reason: unknown) => unknown,
+        ) => Promise.resolve(result).then(resolve, reject),
+      };
+      return query;
+    }),
+  };
+  return supabase as unknown as SupabaseClient<Database>;
+}
+
 describe("workout data reads", () => {
+  it("uses recent owner-scoped workouts for progression without widening visible period history", async () => {
+    const calls: string[] = [];
+    const userId = "00000000-0000-4000-8000-000000000001";
+    const workouts = [1, 2, 3].map((index) => ({
+      id: `older-${index}`,
+      user_id: userId,
+      status: "completed",
+      completed_at: `2026-10-0${index}T12:00:00.000Z`,
+      timezone: "Asia/Manila",
+    }));
+    const exerciseIds = workouts.map((workout) => `exercise-${workout.id}`);
+    const result = await loadWorkoutPageData(
+      createWorkoutPageSupabaseMock(calls, {
+        exercise_library: [{ data: [], error: null }],
+        custom_exercises: [{ data: [], error: null }],
+        workouts: [
+          { data: null, error: null },
+          { data: [], error: null },
+          { data: workouts, error: null },
+        ],
+        workout_exercises: [
+          {
+            data: workouts.map((workout, index) => ({
+              id: exerciseIds[index],
+              user_id: userId,
+              workout_id: workout.id,
+              exercise_library_id: "library-exercise",
+              custom_exercise_id: null,
+              position: 0,
+            })),
+            error: null,
+          },
+        ],
+        workout_sets: [
+          {
+            data: exerciseIds.map((exerciseId, index) => ({
+              id: `set-${index}`,
+              user_id: userId,
+              workout_exercise_id: exerciseId,
+              set_number: 1,
+              repetitions: 13,
+              load_lb: 100,
+              set_type: "working",
+              completed: true,
+              notes: null,
+              created_at: `2026-10-0${index + 1}T12:00:00.000Z`,
+              updated_at: `2026-10-0${index + 1}T12:00:00.000Z`,
+            })),
+            error: null,
+          },
+        ],
+      }),
+      userId,
+      "2026-12-28",
+      "Asia/Manila",
+      "week",
+    );
+
+    expect(result.error).toBeNull();
+    expect(result.history).toEqual([]);
+    expect(result.progressionSessions).toHaveLength(1);
+    const [, recentSessions] = result.progressionSessions[0];
+    expect(recentSessions).toHaveLength(3);
+    expect(
+      evaluateProgression(recentSessions, {
+        strategy: "double",
+        targetReps: 12,
+        minimumReps: 8,
+        pain: "absent",
+      }),
+    ).toBe("consider_load");
+    const recentStart = calls.indexOf("from:workouts:2");
+    const detailsStart = calls.indexOf("from:workout_exercises:0");
+    const recentQuery = calls.slice(recentStart, detailsStart);
+    expect(recentQuery).toContain(`eq:workouts:user_id:${userId}`);
+    expect(recentQuery).toContain("eq:workouts:status:completed");
+    expect(recentQuery).toContain("order:workouts:completed_at:false");
+    expect(recentQuery).toContain("limit:workouts:50");
+  });
+
+  it("keeps workout logging available when the supplemental progression query fails", async () => {
+    const result = await loadWorkoutPageData(
+      createWorkoutPageSupabaseMock([], {
+        exercise_library: [{ data: [], error: null }],
+        custom_exercises: [{ data: [], error: null }],
+        workouts: [
+          { data: null, error: null },
+          { data: [], error: null },
+          { data: null, error: { message: "network unavailable" } },
+        ],
+      }),
+      "00000000-0000-4000-8000-000000000001",
+      "2026-12-28",
+      "Asia/Manila",
+      "week",
+    );
+
+    expect(result).toMatchObject({
+      activeWorkout: null,
+      history: [],
+      progressionSessions: [],
+      error: null,
+    });
+  });
+
   it("uses the owner and local-week time boundaries for dashboard workout data", async () => {
     const calls: string[] = [];
     const result = await loadWorkoutDashboardData(

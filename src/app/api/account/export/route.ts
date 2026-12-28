@@ -21,7 +21,10 @@ export async function GET(request: Request) {
     const client = await createSupabaseServerClient();
     const data = dates ? await loadAccountExport(client, user.id, kind, dates) : await loadAccountExport(client, user.id, kind);
     const json = kind === "account";
-    return new Response(serializeExport(kind, data), {
+    const exportData = json
+      ? { ...data, auth_user: { id: user.id, email: user.email ?? null } }
+      : data;
+    return new Response(serializeExport(kind, exportData), {
       headers: {
         ...privateHeaders,
         "Content-Type": json ? "application/json; charset=utf-8" : "text/csv; charset=utf-8",

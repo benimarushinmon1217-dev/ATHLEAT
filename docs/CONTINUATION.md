@@ -1,4 +1,13 @@
-## 2026-12-28 autonomous product reliability follow-up
+## 2026-12-29 expanded verification and final review
+
+- Training progression now uses the latest 50 completed workouts while visible period statistics and working-set history remain scoped to the selected week or month. Failures in the supplemental progression fetch do not block the Training page. A regression test confirms that three older comparable sessions can produce advice.
+- Account-deletion availability now matches the purge route's exact `ATHLEAT_ACCOUNT_PURGE_SCHEDULED=true` check. Progress chart points are announced as dated graphics rather than inactive buttons.
+- **Verified** A new loopback-only disposable Supabase project applied all 22 migrations. The two-user integration suite passed with local PhilFCT food logging, portion-scaled nutrients, dinner category/date, favorite persistence and cross-user isolation. The authenticated browser suite passed 189 viewport/theme/route combinations, including check-in dialog focus, Calendar and export.
+- **Verified** Lint, TypeScript, 449 tests across 90 files, production build, 14/14 unauthenticated HTTP smoke routes, and `npm audit --audit-level=low` (zero advisories) passed. The local PhilFCT integration was rerun after aligning its data-type snapshot with the application action.
+- **Cleanup and boundaries** The new disposable stack was stopped and its synthetic volume preserved; pre-existing local volumes were untouched. Ports 54321–54324 and 3528 have no listener. Windows initially denied removal of `ATHLEAT_LocalSupabase_Inbound_Block`, but the final read-only check found no matching rule in ActiveStore or PersistentStore. No hosted Supabase or production data was accessed, and no live food-provider or OpenAI request was made.
+- **Still open** Account-deletion request/cancel/purge needs live integration coverage; the external scheduler, hosted callbacks, SMTP/recovery delivery, and OpenAI remain unverified. Public support contact, privacy/terms, license, hosting and launch configuration need owner decisions.
+
+## 2026-12-29 autonomous product reliability follow-up
 
 - Added source-attributed local food matches for recipe-specific Sinigang na Manok and Pork Veggie Express, boiled egg, and skin-removed lechon manok. When a local match is available, users can opt into an Open Food Facts packaged search without losing the local option. The packaged lookup remains subject to the provider's limits.
 - Added bounded Previous/Next pages to profile target history. The query stays owner-scoped and uses a 20-row page plus one lookahead row; the page number is validated and capped.
@@ -7,7 +16,7 @@
 - **Not verified** Signed-in database behavior and live provider calls remain untested because local Supabase is unavailable and no provider call was made. The hosted Supabase project remains paused and untouched. Migration 22 still needs a fresh disposable-database run before authenticated nutrition journeys can be verified.
 - **Next** Start the disposable Supabase workflow in [local migration verification](LOCAL_MIGRATION_VERIFICATION.md), apply migration 22 there, then verify target-history paging, meal logging/favorites/export, and workout-to-Progress behavior with synthetic accounts. Keep hosted production data out of the test.
 
-## 2026-12-28 additional Philippine food catalog coverage
+## 2026-12-29 additional Philippine food catalog coverage
 
 - Added local, source-attributed options for DOST-FNRI's recipe-specific Sinigang na Manok with black beans and Pork Veggie Express, plus PhilFCT boiled egg and skin-removed lechon manok. The recipe entries preserve their published serving measures and are labeled as specific recipes; household versions can differ. Sources: [DOST-FNRI Menu Guide Calendar 2016](https://fnri.dost.gov.ph/images/images/standardtools/MenuGuideCalendar/2016MGC.pdf#page=31), [PhilFCT boiled egg](https://i.fnri.dost.gov.ph/fct/library/report/4216), and [PhilFCT skin-removed lechon manok](https://i.fnri.dost.gov.ph/fct/library/report/3973).
 - Focused local-food/provider tests passed (24 tests) and ESLint passed. All-provider local matches avoid Open Food Facts requests; explicit provider requests are unchanged. No migration or external provider call was used.

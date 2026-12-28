@@ -134,7 +134,7 @@ export function ProgressLineChart({
             )}
             <svg
               viewBox="0 0 800 270"
-              role="img"
+              role="group"
               aria-label={`${title}. ${description}`}
               className="h-56 w-full overflow-visible"
             >
@@ -219,7 +219,7 @@ export function ProgressLineChart({
                     height="208"
                     fill="transparent"
                     tabIndex={0}
-                    role="button"
+                    role="img"
                     aria-label={`${dayLabel(point.date)}: ${
                       point.value === null
                         ? "no recorded data"

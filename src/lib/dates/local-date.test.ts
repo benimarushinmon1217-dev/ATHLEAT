@@ -50,4 +50,15 @@ describe("local date handling", () => {
     );
     expect(afterDst.getTime() - beforeDst.getTime()).toBe(23 * 60 * 60 * 1000);
   });
+
+  it("returns the first instant of a date when its local midnight is skipped", () => {
+    const start = getStartOfLocalDateUtc("2018-11-04", "America/Sao_Paulo");
+
+    expect(start.toISOString()).toBe("2018-11-04T03:00:00.000Z");
+    expect(getLocalDateForTimeZone(start, "America/Sao_Paulo")).toBe("2018-11-04");
+  });
+
+  it("rejects a local calendar date skipped by a timezone change", () => {
+    expect(() => getStartOfLocalDateUtc("2011-12-30", "Pacific/Apia")).toThrow(RangeError);
+  });
 });

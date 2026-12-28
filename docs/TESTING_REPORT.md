@@ -1,5 +1,31 @@
 # Testing report
 
+## 2026-12-29 full-stack local verification
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Passed. |
+| `npm run typecheck` | Passed. |
+| `npm test` | Passed 449 tests across 90 files. |
+| `npm run build` | Passed on Next.js 16.4.5. |
+| `npm audit --audit-level=low` | Passed; zero vulnerabilities in the full dependency tree. |
+| Fresh local migrations | Supabase CLI 3.5.0 applied all 22 migrations on the isolated `athleat-fresh-verify` loopback project. |
+| Two-user local integration | Passed auth, targets, meal logs/plans, workout scheduling and isolation, quota concurrency, plus a 150 g PhilFCT rice dinner log with source attribution, local date and scaled nutrient snapshot. A local favorite could not be read, updated or deleted by the second user. No external food or AI provider was called. |
+| Production HTTP smoke | Passed 14/14 routes and static assets. |
+| Authenticated responsive browser | Passed 189 route/theme/viewport combinations across seven widths and three themes. Check-in dialog focus, Calendar navigation and account export also passed. |
+| Infrastructure cleanup | The isolated stack was stopped with its synthetic volume preserved; ports 54321–54324 and 3528 have no listener. The temporary inbound firewall rule was not found in either Windows ActiveStore or PersistentStore at the final check. |
+
+## 2026-12-29 autonomous product reliability follow-up
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Passed. |
+| `npm run typecheck` | Passed. |
+| `npm test` | Passed 442 tests across 89 files. |
+| `npm run build` | Passed on Next.js 16.4.5; all current routes compiled. |
+| Focused regression tests | Passed for target-history paging (11), local food/search (18), meal-estimation route (10), progress reports (3), and workout actions (32). |
+| Authenticated database and provider flows | Not run. Local Supabase port `54321` is unavailable, the CLI is not installed, and no live provider calls were made. No hosted project or production data was accessed. |
+
 ## 2026-12-28 meal and workout UI simplification
 
 | Check | Result |

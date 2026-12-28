@@ -7,7 +7,7 @@ import { evaluateProgression, type ProgressionStrategy, type WorkingSession } fr
 const messages: Record<ReturnType<typeof evaluateProgression>, string> = {
   pain: "Confirm whether this exercise causes pain before viewing a suggestion.",
   manual: "You manage progression for this exercise.",
-  insufficient: "Log three sessions with the same recorded load and number of completed working sets in this range before making a comparison.",
+  insufficient: "Log three recent sessions with the same recorded load and number of completed working sets before making a comparison.",
   hold: "Keep your current setup. The recent sessions do not support a load increase.",
   recovery: "Working-set reps declined across three comparable sessions. Review fatigue and recovery before progressing.",
   more_reps: "If the current work feels manageable, consider adding a repetition while keeping the same load.",

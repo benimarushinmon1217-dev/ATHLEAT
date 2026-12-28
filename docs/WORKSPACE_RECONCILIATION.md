@@ -1,6 +1,10 @@
 # ATHLEAT workspace history and recovery
 
-Phase 08A established the first verified commit for this workspace, `9d4d2ac6e72730eba29cd9cb19eb1209bab34432`, on `main` in the [private ATHLEAT repository](https://github.com/benimarushinmon1217-dev/ATHLEAT). Release verification proceeds on `dev/release-verification`.
+Phase 08A established the first verified commit for this workspace, `9d4d2ac6e72730eba29cd9cb19eb1209bab34432`, on `main` in the [private ATHLEAT repository](https://github.com/benimarushinmon1217-dev/ATHLEAT). Earlier release verification proceeded on `dev/release-verification`.
+
+## Current source-control state — 2026-12-29
+
+This checkpoint started from aligned local and GitHub `main` branches at `96d1002` (`feat: improve local nutrition and tracking reliability`). Verification changes were authored on the dedicated `feature/autonomous-product-deepening` branch. The pre-existing untracked `.serena/` directory was preserved and excluded from the changeset.
 
 Before initialization, the directory was backed up to `D:\Ramoel\BACKUPS\ATHLEAT_20261205_122510_441` with a restricted ACL. Hashes were verified for 308 files, including one private environment file. The environment file was excluded from Git. The first commit represents the reviewed source snapshot. If an older checkout is found, use the comparison procedure below to evaluate its lineage and changes before any reconciliation.
 
