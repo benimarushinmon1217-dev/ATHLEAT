@@ -5,6 +5,7 @@ import {
   loadDailyTargetHistory,
   loadDailyTargetsForDate,
   loadProfileWizardData,
+  parseTargetHistoryPage,
 } from "@/features/profile/data";
 import type { Database } from "@/types/database";
 
@@ -42,21 +43,55 @@ function createQuery(data: unknown, calls: string[]) {
       calls.push(`limit:${count}`);
       return query;
     }),
+    range: vi.fn(async (from: number, to: number) => {
+      calls.push(`range:${from}:${to}`);
+      return { data, error: null };
+    }),
     maybeSingle: vi.fn(async () => ({ data, error: null })),
   };
   return query;
 }
 
 describe("loadProfileWizardData nutrition targets", () => {
-  it("loads only the owner's latest target versions in stable order", async () => {
+  const pageCases: [string | string[] | undefined, number][] = [
+    ["2", 2],
+    [["3", "4"], 3],
+    ["0", 1],
+    ["1.5", 1],
+    ["1e3", 1],
+    ["1001", 1],
+    [undefined, 1],
+  ];
+
+  it.each(pageCases)("parses target history page %s", (input, expected) => {
+    expect(parseTargetHistoryPage(input)).toBe(expected);
+  });
+
+  it("loads the latest target page in stable order and detects another page", async () => {
+    const calls: string[] = [];
+    const rows = Array.from({ length: 21 }, (_, index) => ({ ...activeTarget, id: String(index) }));
+    const query = createQuery(rows, calls);
+    const supabase = { from: vi.fn(() => query) } as unknown as SupabaseClient<Database>;
+    const result = await loadDailyTargetHistory(supabase, activeTarget.user_id);
+    expect(supabase.from).toHaveBeenCalledWith("daily_targets");
+    expect(calls).toEqual([
+      `eq:user_id:${activeTarget.user_id}`, "order:effective_from:false", "order:id:false", "range:0:20",
+    ]);
+    expect(result.data).toHaveLength(20);
+    expect(result.hasMore).toBe(true);
+  });
+
+  it("loads a later target page with a bounded range and defaults invalid page numbers", async () => {
     const calls: string[] = [];
     const query = createQuery([activeTarget], calls);
     const supabase = { from: vi.fn(() => query) } as unknown as SupabaseClient<Database>;
-    await loadDailyTargetHistory(supabase, activeTarget.user_id);
-    expect(supabase.from).toHaveBeenCalledWith("daily_targets");
-    expect(calls).toEqual([
-      `eq:user_id:${activeTarget.user_id}`, "order:effective_from:false", "order:id:false", "limit:20",
-    ]);
+
+    await loadDailyTargetHistory(supabase, activeTarget.user_id, 2);
+    expect(calls.slice(-1)).toEqual(["range:20:40"]);
+
+    calls.length = 0;
+    await loadDailyTargetHistory(supabase, activeTarget.user_id, 0);
+    expect(calls.slice(-1)).toEqual(["range:0:20"]);
   });
   it("uses the active saved target values without substituting defaults", async () => {
     const targetCalls: string[] = [];

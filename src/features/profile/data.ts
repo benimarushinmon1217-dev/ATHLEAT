@@ -28,13 +28,30 @@ export async function loadActiveDailyTargets(
   };
 }
 
-export async function loadDailyTargetHistory(supabase: SupabaseClient<Database>, userId: string) {
-  return supabase.from("daily_targets")
+export function parseTargetHistoryPage(value: string | string[] | undefined) {
+  const rawPage = Array.isArray(value) ? value[0] : value;
+  const page = rawPage && /^\d+$/.test(rawPage) ? Number(rawPage) : 1;
+  return Number.isSafeInteger(page) && page > 0 && page <= 1_000 ? page : 1;
+}
+
+export async function loadDailyTargetHistory(supabase: SupabaseClient<Database>, userId: string, requestedPage = 1) {
+  const pageSize = 20;
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0
+    ? Math.min(requestedPage, 1_000)
+    : 1;
+  const firstRow = (page - 1) * pageSize;
+  const { data, error } = await supabase.from("daily_targets")
     .select("id,calories,protein_g,carbohydrates_g,fat_g,source,effective_from,effective_to")
     .eq("user_id", userId)
     .order("effective_from", { ascending: false })
     .order("id", { ascending: false })
-    .limit(20);
+    .range(firstRow, firstRow + pageSize);
+
+  return {
+    data: data?.slice(0, pageSize) ?? [],
+    error,
+    hasMore: (data?.length ?? 0) > pageSize,
+  };
 }
 
 export async function loadDailyTargetsForDate(

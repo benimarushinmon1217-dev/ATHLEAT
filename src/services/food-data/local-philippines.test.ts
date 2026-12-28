@@ -52,6 +52,42 @@ describe("Philippine home-cooked food references", () => {
     }]);
   });
 
+  it("returns recipe-specific DOST-FNRI home-cooked sinigang and ginataan references", () => {
+    expect(searchLocalPhilippineFoods("sinigang")).toMatchObject([{
+      providerId: "fnri-sinigang-na-manok",
+      name: "Sinigang na manok (with black beans)",
+      servingDescription: "1¾ cups with soup (1 recipe serving)",
+      nutrientBasis: "per_serving",
+      nutrients: { calories: 492, proteinG: 40.8, carbohydratesG: 44.2, fatG: 16.8 },
+      attribution: expect.stringContaining("DOST-FNRI Menu Guide Calendar 2016"),
+    }]);
+    expect(searchLocalPhilippineFoods("ginataang kalabasa")).toMatchObject([{
+      providerId: "fnri-pork-veggie-express",
+      name: "Pork and vegetables in coconut milk (FNRI recipe)",
+      servingDescription: "1 cup (1 recipe serving)",
+      nutrientBasis: "per_serving",
+      nutrients: { calories: 756, proteinG: 27.9, carbohydratesG: 31, fatG: 57.8 },
+      attribution: expect.stringContaining("Pork Veggie Express"),
+    }]);
+  });
+
+  it("returns boiled egg and lechon manok references from PhilFCT", () => {
+    expect(searchLocalPhilippineFoods("itlog nilaga")).toMatchObject([{
+      providerId: "philfct-h004-boiled-egg",
+      name: "Boiled chicken egg",
+      servingDescription: "100 g edible portion",
+      nutrients: { calories: 166, proteinG: 14, carbohydratesG: 0.6, fatG: 12 },
+      attribution: expect.stringContaining("Food ID H004"),
+    }]);
+    expect(searchLocalPhilippineFoods("lechon manok")).toMatchObject([{
+      providerId: "philfct-f266-lechon-manok",
+      name: "Lechon manok, skin removed",
+      servingDescription: "100 g edible portion",
+      nutrients: { calories: 162, proteinG: 26.2, carbohydratesG: 2.2, fatG: 5.4 },
+      attribution: expect.stringContaining("Food ID F266"),
+    }]);
+  });
+
   it("does not query Open Food Facts when an all-provider search has a local match", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
@@ -60,6 +96,19 @@ describe("Philippine home-cooked food references", () => {
     expect(result.results.map(({ providerId }) => providerId)).toEqual([
       "fnri-pork-adobo-vegetables",
     ]);
+    expect(result.errors).toEqual({});
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps sourced home-cooked matches local to avoid extra Open Food Facts requests", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await searchFoodProviders("sinigang", "all");
+    expect(result.results[0]).toMatchObject({
+      providerId: "fnri-sinigang-na-manok",
+      provider: "local",
+    });
     expect(result.errors).toEqual({});
     expect(fetchMock).not.toHaveBeenCalled();
   });

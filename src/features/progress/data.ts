@@ -283,7 +283,7 @@ export async function loadProgressData(
       buildProgressAnalytics({
         ...analyticsInput,
         dates: getProgressDates(period.start, period.endExclusive),
-        goal: goalStart !== null && goalStart < period.start ? activeGoal : null,
+        goal: goalStart !== null && goalStart <= period.start ? activeGoal : null,
       }),
     ),
   );

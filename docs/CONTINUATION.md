@@ -1,3 +1,17 @@
+## 2026-12-28 autonomous product reliability follow-up
+
+- Added source-attributed local food matches for recipe-specific Sinigang na Manok and Pork Veggie Express, boiled egg, and skin-removed lechon manok. When a local match is available, users can opt into an Open Food Facts packaged search without losing the local option. The packaged lookup remains subject to the provider's limits.
+- Added bounded Previous/Next pages to profile target history. The query stays owner-scoped and uses a 20-row page plus one lookahead row; the page number is validated and capped.
+- Meal estimation now checks server configuration before consuming AI quota. Completed reports now include a goal effective on the first day of the report. Workout server-action rejections surface safe retry feedback across session, exercise, unit-preference, and custom-exercise actions; existing set, routine, schedule, and reorder flows already handle failures.
+- **Verified** `npm run lint`, `npm run typecheck`, `npm test` (442 tests across 89 files), and `npm run build` passed. Focused profile (11), local food/search (18), AI route/estimation (10), progress (3), and workout (32) tests passed during implementation.
+- **Not verified** Signed-in database behavior and live provider calls remain untested because local Supabase is unavailable and no provider call was made. The hosted Supabase project remains paused and untouched. Migration 22 still needs a fresh disposable-database run before authenticated nutrition journeys can be verified.
+- **Next** Start the disposable Supabase workflow in [local migration verification](LOCAL_MIGRATION_VERIFICATION.md), apply migration 22 there, then verify target-history paging, meal logging/favorites/export, and workout-to-Progress behavior with synthetic accounts. Keep hosted production data out of the test.
+
+## 2026-12-28 additional Philippine food catalog coverage
+
+- Added local, source-attributed options for DOST-FNRI's recipe-specific Sinigang na Manok with black beans and Pork Veggie Express, plus PhilFCT boiled egg and skin-removed lechon manok. The recipe entries preserve their published serving measures and are labeled as specific recipes; household versions can differ. Sources: [DOST-FNRI Menu Guide Calendar 2016](https://fnri.dost.gov.ph/images/images/standardtools/MenuGuideCalendar/2016MGC.pdf#page=31), [PhilFCT boiled egg](https://i.fnri.dost.gov.ph/fct/library/report/4216), and [PhilFCT skin-removed lechon manok](https://i.fnri.dost.gov.ph/fct/library/report/3973).
+- Focused local-food/provider tests passed (24 tests) and ESLint passed. All-provider local matches avoid Open Food Facts requests; explicit provider requests are unchanged. No migration or external provider call was used.
+
 ## 2026-12-28 five-cycle UX and functional reliability follow-up
 
 - **Cycle 1 — responsive nutrition summary** Moved the calorie and macro split to the `xl` breakpoint so the dashboard summary retains a full-width macro row at narrower desktop/tablet widths. Added a regression assertion. Focused test and lint passed.

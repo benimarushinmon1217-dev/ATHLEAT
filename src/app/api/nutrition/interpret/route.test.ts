@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/auth/server", () => ({ getAuthenticatedUser: vi.fn() }));
 vi.mock("@/services/ai/rate-limit", () => ({
@@ -21,8 +21,11 @@ function request(description: string) {
 }
 
 describe("meal interpretation", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.stubEnv("OPENAI_API_KEY", "test-server-key");
     vi.mocked(getAuthenticatedUser).mockResolvedValue(
       { id: "meal-owner" } as Awaited<ReturnType<typeof getAuthenticatedUser>>,
     );
@@ -30,6 +33,19 @@ describe("meal interpretation", () => {
 
   it("does not consume a request for invalid input", async () => {
     expect((await POST(request(" "))).status).toBe(400);
+    expect(consumeAiQuota).not.toHaveBeenCalled();
+    expect(interpretFoodDescription).not.toHaveBeenCalled();
+  });
+
+  it("does not consume AI quota when the provider is not configured", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "");
+
+    const response = await POST(request("100 g oats"));
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toEqual({
+      error: "AI meal interpretation is not configured. Food search and manual logging remain available.",
+    });
     expect(consumeAiQuota).not.toHaveBeenCalled();
     expect(interpretFoodDescription).not.toHaveBeenCalled();
   });

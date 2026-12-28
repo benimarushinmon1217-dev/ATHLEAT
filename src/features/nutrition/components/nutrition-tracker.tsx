@@ -155,6 +155,7 @@ export function NutritionTracker({
   const logs = initialLogs;
   const [results, setResults] = useState<FoodReference[]>([]);
   const [providerErrors, setProviderErrors] = useState<string[]>([]);
+  const [packagedSearchAttempted, setPackagedSearchAttempted] = useState(false);
   const [selectedFood, setSelectedFood] = useState<FoodReference | null>(null);
   const [selectedCustomFood, setSelectedCustomFood] = useState<CustomFood | null>(
     null,
@@ -256,11 +257,15 @@ export function NutritionTracker({
     );
   }, [quantity, selectedDetails]);
 
-  const searchFoods = useCallback(async (searchTerm: string) => {
+  const searchFoods = useCallback(async (
+    searchTerm: string,
+    provider: "all" | "open_food_facts" = "all",
+    preserveLocalResults = false,
+  ) => {
     activeSearch.current?.abort();
     const currentRequest = ++requestId.current;
     if (searchTerm.trim().length < 2) {
-      setResults([]);
+      if (!preserveLocalResults) setResults([]);
       setProviderErrors([]);
       setSearchPending(false);
       return;
@@ -268,12 +273,17 @@ export function NutritionTracker({
 
     const controller = new AbortController();
     activeSearch.current = controller;
+    if (!preserveLocalResults) {
+      setResults([]);
+      setPackagedSearchAttempted(false);
+    }
+    setProviderErrors([]);
     setSearchPending(true);
     setFeedback("");
     try {
       const params = new URLSearchParams({
         q: searchTerm,
-        provider: "all",
+        provider,
       });
       const response = await fetch(`/api/nutrition/search?${params}`, {
         signal: controller.signal,
@@ -288,8 +298,11 @@ export function NutritionTracker({
       }
       const parsed = searchResponseSchema.safeParse(body);
       if (!parsed.success) throw new Error("Food search returned invalid data.");
-      setResults(rankFoodResults(
-        parsed.data.results.map(normalizeFoodReference),
+      const matches = parsed.data.results.map(normalizeFoodReference);
+      setResults((previous) => rankFoodResults(
+        preserveLocalResults
+          ? [...previous.filter((food) => food.provider === "local"), ...matches]
+          : matches,
         searchTerm,
         [...recentFoods, ...frequentFoods],
         favoriteFoods,
@@ -300,13 +313,21 @@ export function NutritionTracker({
       setProviderErrors(warnings);
       if (parsed.data.results.length === 0) {
         setFeedback(warnings.length > 0
-          ? "Search could not check all providers. Try again or use a custom food."
-          : "No foods with usable nutrition data matched your search.");
+          ? preserveLocalResults
+            ? "Packaged food search is unavailable right now. Your home-cooked reference is still available."
+            : "Search could not check all providers. Try again or use a custom food."
+          : preserveLocalResults
+            ? "No packaged matches found. Your home-cooked reference is still available."
+            : "No foods with usable nutrition data matched your search.");
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       if (currentRequest === requestId.current) {
-        setResults([]);
+        if (preserveLocalResults) {
+          setResults((previous) => previous.filter((food) => food.provider === "local"));
+        } else {
+          setResults([]);
+        }
         setProviderErrors([]);
         setFeedback(
           error instanceof Error ? error.message : "Food search failed.",
@@ -719,6 +740,7 @@ export function NutritionTracker({
               onChange={(event) => {
                 setQuery(event.target.value);
                 setDescribedFood(null);
+                setPackagedSearchAttempted(false);
                 activeSearch.current?.abort();
                 requestId.current += 1;
                 setSearchPending(false);
@@ -851,6 +873,21 @@ export function NutritionTracker({
               {feedback}
             </p>
           )}
+          {results.some((food) => food.provider === "local") &&
+            !results.some((food) => food.provider === "open_food_facts") &&
+            !packagedSearchAttempted && (
+              <button
+                type="button"
+                disabled={searchPending}
+                onClick={() => {
+                  setPackagedSearchAttempted(true);
+                  void searchFoods(query.trim(), "open_food_facts", true);
+                }}
+                className="mt-4 min-h-11 rounded-lg border border-border px-3 text-sm font-medium text-foreground hover:border-primary disabled:opacity-60"
+              >
+                Search packaged foods too
+              </button>
+            )}
 
           <ul className="mt-4 divide-y divide-blue-50">
             {results.map((food) => (

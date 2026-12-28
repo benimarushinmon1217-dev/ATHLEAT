@@ -73,7 +73,7 @@ describe("nutrition page section order", () => {
       /event\.preventDefault\(\);\s*setDescribedFood\(null\);\s*void searchFoods\(query\.trim\(\)\);/,
     );
     expect(source).toMatch(
-      /new URLSearchParams\(\{\s*q: searchTerm,\s*provider: "all",/,
+      /new URLSearchParams\(\{\s*q: searchTerm,\s*provider,/,
     );
     expect(source).toMatch(
       /fetch\(`\/api\/nutrition\/search\?\$\{params\}`,\s*\{\s*signal: controller\.signal,/,
@@ -118,5 +118,14 @@ describe("nutrition page section order", () => {
   it("keeps the planner and saved-meal reset keys distinct when their dates match", () => {
     expect(source).toContain('key={`meal-planner-${planDate}`}');
     expect(source).toContain('key={`saved-meals-${localDate}`}');
+  });
+
+  it("keeps local food results available and asks before searching packaged alternatives", () => {
+    expect(source).toContain('searchFoods(query.trim(), "open_food_facts", true)');
+    expect(source).toContain("Search packaged foods too");
+    expect(source).toContain("Packaged food search is unavailable right now. Your home-cooked reference is still available.");
+    expect(source).toMatch(
+      /preserveLocalResults\s*\? \[\.\.\.previous\.filter\(\(food\) => food\.provider === "local"\), \.\.\.matches\]/,
+    );
   });
 });

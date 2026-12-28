@@ -81,6 +81,15 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!process.env.OPENAI_API_KEY) {
+    return NextResponse.json(
+      {
+        error: "AI meal interpretation is not configured. Food search and manual logging remain available.",
+      },
+      { status: 503 },
+    );
+  }
+
   const retryAfter = await consumeAiQuota();
   if (retryAfter === null) {
     return NextResponse.json({ error: "AI usage limits are temporarily unavailable. You can still use food search." }, { status: 503 });

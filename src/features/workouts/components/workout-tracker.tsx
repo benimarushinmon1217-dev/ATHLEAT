@@ -38,6 +38,7 @@ import { isValidRestDuration, pauseRestTimer } from "@/domain/workouts/rest-time
 import { collectWorkingSessions } from "@/domain/workouts/progression";
 import { filterWorkoutHistory } from "@/domain/workouts/history-search";
 import { finishWorkoutRest, startWorkoutRest, useWorkoutRest, writeWorkoutRest } from "@/features/workouts/rest-timer-store";
+import { runWorkoutActionSafely } from "@/features/workouts/workout-action-safety";
 import { getWorkoutSetInputLoad, readWorkoutSetForm } from "@/features/workouts/workout-set-form";
 import { ProgressionAdvice } from "./progression-advice";
 import { WorkingPerformanceHistory } from "./working-performance-history";
@@ -217,7 +218,7 @@ export function WorkoutTracker({
   ) {
     setFeedback("");
     startTransition(async () => {
-      const result = await action(input);
+      const result = await runWorkoutActionSafely(() => action(input));
       if (!result.ok) {
         setFeedback(result.error);
         return;
@@ -236,8 +237,8 @@ export function WorkoutTracker({
     if (nextUnit === selectedWeightUnit) return;
     setFeedback("");
     startUnitTransition(async () => {
-      const result = await saveTrainingWeightUnit(
-        nextUnit === "kg" ? "metric" : "imperial",
+      const result = await runWorkoutActionSafely(() =>
+        saveTrainingWeightUnit(nextUnit === "kg" ? "metric" : "imperial"),
       );
       if (!result.ok) {
         setFeedback(result.error);
@@ -1333,16 +1334,18 @@ function CustomExerciseForm({
     const form = event.currentTarget;
     const formData = new FormData(form);
     startTransition(async () => {
-      const result = await createCustomExercise({
-        name: formData.get("name"),
-        description: formData.get("description"),
-        primaryMuscle: formData.get("primaryMuscle"),
-        secondaryMuscles: formData.getAll("secondaryMuscles"),
-        equipment: formData.get("equipment"),
-        category: formData.get("category"),
-        defaultMeasurementType: formData.get("defaultMeasurementType"),
-        instructions: customInstructions,
-      });
+      const result = await runWorkoutActionSafely(() =>
+        createCustomExercise({
+          name: formData.get("name"),
+          description: formData.get("description"),
+          primaryMuscle: formData.get("primaryMuscle"),
+          secondaryMuscles: formData.getAll("secondaryMuscles"),
+          equipment: formData.get("equipment"),
+          category: formData.get("category"),
+          defaultMeasurementType: formData.get("defaultMeasurementType"),
+          instructions: customInstructions,
+        }),
+      );
       if (!result.ok) {
         onFeedback(result.error);
         return;
