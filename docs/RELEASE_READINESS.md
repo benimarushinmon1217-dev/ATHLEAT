@@ -4,7 +4,7 @@ ATHLEAT remains a release candidate. The latest local source, database, and auth
 
 | Priority | Gate | Evidence or next action |
 | --- | --- | --- |
-| Passed | Establish private source control and backup | Work began from verified local/GitHub `main` at `96d1002` and was isolated on a dedicated branch. Phase 08A separately verified a hash-checked workspace backup. `.serena/` remains untracked and excluded. [Workspace reconciliation](WORKSPACE_RECONCILIATION.md) |
+| Passed | Establish private source control and backup | Verified code commit `e94df66` is on local and GitHub `main`, fast-forwarded from a dedicated branch. Phase 08A separately verified a hash-checked workspace backup. `.serena/` remains untracked and excluded. [Workspace reconciliation](WORKSPACE_RECONCILIATION.md) |
 | Passed | Check public responsive pages | Chromium passed sign-in, registration and password recovery pages at seven widths in all three themes on the latest build. |
 | Passed | Apply migrations 1–22 on a fresh database | A fresh isolated Supabase CLI 3.5.0 project applied all 22 migrations. The two-user integration suite verified local PhilFCT meal logging/favorites and existing meal-plan, workout, isolation and quota paths. The earlier nine-to-20 migration upgrade rehearsal preserved representative synthetic records. |
 | Passed | Standard code checks | The latest source passed lint, TypeScript, 449 tests across 90 files, production build, and a zero-advisory full-tree npm audit. Dashboard, Nutrition, Workouts, Progress, and Calendar build as dynamic routes without the unstable-time prerender warning. |
