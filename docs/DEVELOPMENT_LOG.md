@@ -1,5 +1,12 @@
 # Development log
 
+## 2026-12-29 common home-cooked food coverage
+
+- Added recipe-qualified local matches for DOST-FNRI Tinolang Manok and Sinigang na Baboy sa Miso, preserving the source serving components and macros. Generic sinigang queries show the sourced pork recipe first; all-provider matches continue to avoid Open Food Facts requests.
+- Added portion, macro, source, query-alias, and provider-avoidance regression checks. Source references: [Tinolang Manok](https://ddb.gov.ph/images/downloads/healthy_recipes_for_PWUDs.pdf#page=99) and [Sinigang na Baboy sa Miso](https://ddb.gov.ph/images/downloads/healthy_recipes_for_PWUDs.pdf#page=112).
+- Focused food tests passed 11/11. `npm run verify:release` passed lint, typecheck, 480 tests across 94 files, production build, 4/4 guard checks, and 14/14 HTTP smoke checks. Authenticated browser and live provider checks remain pending because the local disposable stack is unavailable.
+- Added the `npm run verify:release` alias for the existing local release runner. The README now describes local-first Philippine search without new USDA searches and links the complete disposable-local migration guide and production runbook instead of the obsolete partial dashboard sequence.
+
 ## 2026-12-28 local-first Filipino food search
 
 - Added sourced DOST-FNRI portions for chicken adobo with egg and pork monggo. The monggo entry names its recipe's white kidney beans. The Nutrition screen now asks for all-provider search, so matching local references answer without an Open Food Facts request; unmatched searches and explicit Open Food Facts requests still use the provider. Local matches do not include packaged alternatives.

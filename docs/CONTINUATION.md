@@ -1,8 +1,16 @@
+## 2026-12-29 local launch-readiness follow-up
+
+- **Added** Source-qualified DOST-FNRI Tinolang Manok and Sinigang na Baboy sa Miso references with their official serving components and recipe-specific macros. Generic sinigang results put the pork recipe first, while local matches continue to skip external provider requests. Sources: [Tinolang Manok](https://ddb.gov.ph/images/downloads/healthy_recipes_for_PWUDs.pdf#page=99), [Sinigang na Baboy sa Miso](https://ddb.gov.ph/images/downloads/healthy_recipes_for_PWUDs.pdf#page=112).
+- **Improved** Added `npm run verify:release` for the existing local-only release runner. Replaced the README's obsolete partial Supabase dashboard migration sequence with the disposable-local guide and the authorization-gated production runbook.
+- **Verified** Focused Philippine food checks passed 11/11. `npm run verify:release` passed lint, typecheck, 480 tests across 94 files, production build, 4/4 disposable-runner guard tests, and 14/14 HTTP smoke checks.
+- **Blocked** The authenticated browser and live provider gates remain unrun because Docker is unavailable and ports 54321–54324 and 3528 have no listeners. No hosted data or live provider was accessed.
+- **Next** Restore the local disposable environment and run signed-in nutrition logging/export and workout-to-Progress journeys with synthetic accounts.
+
 ## 2026-12-29 launch-readiness cross-check
 
 - **Fixed** Removed redundant per-page `connection()` calls from Dashboard, Nutrition, Workouts, Progress, and Calendar; their Supabase cookie reads already make the authenticated route request-time. Added the Next 16 root scroll-behavior attribute to remove the smooth-scroll warning. The nutrition route now accepts the same 160-character food-name limit as AI estimation and rejects longer input.
 - **Harness** Added an authenticated account-export assertion that supplies an unrelated `userId` and checks the signed-in identity, profile, response version, and private-cache headers. It is pending a run with the disposable authenticated app; it does not prove database RLS.
-- **Verified** `node scripts/verify-release.mjs`: lint, typecheck, 478 tests across 94 files, production build, 4/4 disposable-runner guard checks, and 14/14 HTTP smoke checks passed. `node --check tests/e2e/responsive-local.mjs` and `git -c core.whitespace=cr-at-eol diff --check` passed.
+- **Verified** `npm run verify:release`: lint, typecheck, 480 tests across 94 files, production build, 4/4 disposable-runner guard checks, and 14/14 HTTP smoke checks passed. `node --check tests/e2e/responsive-local.mjs` and `git -c core.whitespace=cr-at-eol diff --check` passed.
 - **Blocked** No local listeners are available on ports 54321–54324 or 3528, and Docker is unavailable. Authenticated browser journeys, logged-food export, and live provider calls were not rerun; no hosted data was accessed.
 - **Next** Restore the loopback-only disposable test environment and run the updated signed-in browser journey with a synthetic account, including nutrition logging/export and workout-to-Progress checks.
 

@@ -53,7 +53,19 @@ describe("Philippine home-cooked food references", () => {
   });
 
   it("returns recipe-specific DOST-FNRI home-cooked sinigang and ginataan references", () => {
-    expect(searchLocalPhilippineFoods("sinigang")).toMatchObject([{
+    expect(searchLocalPhilippineFoods("sinigang").map(({ providerId }) => providerId)).toEqual([
+      "fnri-sinigang-na-baboy-miso",
+      "fnri-sinigang-na-manok",
+    ]);
+    expect(searchLocalPhilippineFoods("sinigang na baboy")).toMatchObject([{
+      providerId: "fnri-sinigang-na-baboy-miso",
+      name: "Sinigang na baboy sa miso",
+      servingDescription: "1 source serving: 2 slices meat (60 g), ½ cup vegetables (130 g), ½ cup soup (120 g)",
+      nutrientBasis: "per_serving",
+      nutrients: { calories: 293, proteinG: 18.3, carbohydratesG: 15.1, fatG: 16.8 },
+      attribution: expect.stringContaining("Healthy Recipes for Persons Who Use Drugs"),
+    }]);
+    expect(searchLocalPhilippineFoods("sinigang na manok")).toMatchObject([{
       providerId: "fnri-sinigang-na-manok",
       name: "Sinigang na manok (with black beans)",
       servingDescription: "1¾ cups with soup (1 recipe serving)",
@@ -68,6 +80,17 @@ describe("Philippine home-cooked food references", () => {
       nutrientBasis: "per_serving",
       nutrients: { calories: 756, proteinG: 27.9, carbohydratesG: 31, fatG: 57.8 },
       attribution: expect.stringContaining("Pork Veggie Express"),
+    }]);
+  });
+
+  it("returns a recipe-specific DOST-FNRI tinolang manok serving", () => {
+    expect(searchLocalPhilippineFoods("tinola")).toMatchObject([{
+      providerId: "fnri-tinolang-manok",
+      name: "Tinolang Manok",
+      servingDescription: "1 source serving: 2 slices meat (80 g), 1⅓ cups vegetables (90 g), ⅔ cup soup (150 g)",
+      nutrientBasis: "per_serving",
+      nutrients: { calories: 253, proteinG: 22.8, carbohydratesG: 9.2, fatG: 13.1 },
+      attribution: expect.stringContaining("Healthy Recipes for Persons Who Use Drugs"),
     }]);
   });
 
@@ -133,10 +156,25 @@ describe("Philippine home-cooked food references", () => {
 
     const result = await searchFoodProviders("sinigang", "all");
     expect(result.results[0]).toMatchObject({
-      providerId: "fnri-sinigang-na-manok",
+      providerId: "fnri-sinigang-na-baboy-miso",
       provider: "local",
     });
     expect(result.errors).toEqual({});
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps tinola and pork sinigang local without provider requests", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    for (const [query, providerId] of [
+      ["tinola", "fnri-tinolang-manok"],
+      ["sinigang na baboy", "fnri-sinigang-na-baboy-miso"],
+    ] as const) {
+      const result = await searchFoodProviders(query, "all");
+      expect(result.results[0]).toMatchObject({ providerId, provider: "local" });
+      expect(result.errors).toEqual({});
+    }
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

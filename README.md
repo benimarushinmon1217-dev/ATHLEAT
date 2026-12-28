@@ -43,38 +43,9 @@ The values are public client credentials and are safe for `NEXT_PUBLIC_` use. Ne
 - `/intelligence` reuses the same server-only OpenAI key/model for authenticated questions, nutrition guidance, on-demand previous-local-week reports, and workout suggestions. Questions can analyze the last 30 or 90 days. It gathers bounded, user-scoped summaries from the existing profile, goal, check-in, workout/set, food-log, and daily-target records; the shared exercise catalog is read-only and custom exercises remain owner-scoped. AI replies are schema-validated, suggested exercises must match the catalog and stated equipment, and workout suggestions are never saved automatically. Food and workout text is treated as untrusted context. Conversations remain in client memory only and are cleared on refresh/navigation; no new conversation table or migration is introduced.
 - ATHLEAT Intelligence and meal interpretation share a database-backed per-user quota. The default allows 10 requests in a 600-second window beginning on the first accepted request. Apply the durable quota migration before deploying the updated AI routes. Both routes return HTTP 503 if quota verification is unavailable.
 
-## Database migration
+## Database migrations
 
-The initial migration creates `public.profiles`, with a UUID foreign key to `auth.users`, timezone and unit defaults, timestamps, RLS ownership policies, an `updated_at` trigger, and a signup trigger that creates the corresponding profile row.
-
-The second migration extends profiles with age, canonical height, and onboarding completion; creates a unified `body_measurements` history table (currently storing initial/current weight); creates append-only goal and daily-target history; and adds an authenticated RPC that derives the user from `auth.uid()` and atomically saves the profile, current weight, active goal, and active target version.
-
-The third migration, `20261106193000_nutrition_food_logging.sql`, creates private `food_items` for custom foods and `food_logs` for meal history. Each log stores the provider/food identity and nutrition reference basis with an immutable snapshot, its measured amount, calculated nutrient totals, UTC instant, local calendar date, and timezone at logging. A database trigger validates local date/timezone consistency and derives totals using the same proportional formula and three-decimal rounding as the application. The same trigger prevents edits to the saved nutrition/provenance snapshot. RLS policies restrict food records to their owner; a composite foreign key prevents a log from referencing another user's custom food.
-
-The fourth migration, `20261106194000_workout_tracking.sql`, adds a shared, read-only exercise library, private user-created exercises, workout sessions, ordered workout exercises, and individual set records. Sessions snapshot the profile timezone and server start/completion instants. Exercise names and muscle metadata are copied into each workout exercise so catalog changes do not rewrite history. The follow-up `20261106220000_workout_loads_in_pounds.sql` converts the original `load_kg` values once and renames the column to `load_lb`; pounds are then the canonical workout load and volume unit. Metric profile preferences remain supported through deterministic input/display conversion. Bodyweight sets remain separate, and incomplete sessions are excluded from history statistics.
-
-The fifth migration, `20261106200000_estimated_nutrition.sql`, extends the existing `food_logs` table to retain AI- and user-estimated sources, confidence, and estimate notes. It updates the existing snapshot trigger to keep that provenance immutable. It does not create another food log table and does not change existing nutrition rows.
-
-The sixth migration, `20261106210000_workout_reorder_rpc_correction.sql`, replaces the workout exercise reorder RPC. The workout position constraint is `DEFERRABLE INITIALLY DEFERRED`, so the function no longer issues an unqualified `SET CONSTRAINTS` under its empty `search_path`. This is a forward-only correction; do not edit or rerun the original workout migration if it has already been applied.
-
-The seventh migration, `20261106220000_workout_loads_in_pounds.sql`, converts historical workout loads from kg to lbs while preserving set records and all other set fields. The renamed column and marker comment prevent a repeat conversion; ambiguous pre-existing schemas fail rather than guessing. The eighth migration, `20261106221000_default_imperial_profile_units.sql`, sets imperial as the default for new profile records without rewriting existing users' saved unit preferences.
-
-To apply it through the Supabase dashboard:
-
-1. Open the project’s **SQL Editor**.
-2. Apply `supabase/migrations/20261106170000_create_profiles.sql` first if it has not already been applied.
-3. Open `supabase/migrations/20261106190000_profile_goals_onboarding.sql` and paste its contents into a new SQL query.
-4. Run the second migration once.
-5. Apply `supabase/migrations/20261106193000_nutrition_food_logging.sql`.
-6. Verify `public.food_items` and `public.food_logs` exist, RLS is enabled on both, and their owner policies are present.
-7. Apply `supabase/migrations/20261106194000_workout_tracking.sql`.
-8. Verify RLS is enabled on `public.custom_exercises`, `public.workouts`, `public.workout_exercises`, and `public.workout_sets`; confirm their owner policies exist and `public.exercise_library` is readable only by authenticated users.
-9. Apply `supabase/migrations/20261106200000_estimated_nutrition.sql` after the nutrition and workout migrations.
-10. Apply `supabase/migrations/20261106210000_workout_reorder_rpc_correction.sql` after `20261106194000_workout_tracking.sql`.
-11. Apply `supabase/migrations/20261106220000_workout_loads_in_pounds.sql` after the original workout migration; verify `public.workout_sets.load_lb` exists and `load_kg` does not.
-12. Apply `supabase/migrations/20261106221000_default_imperial_profile_units.sql`. Existing saved `preferred_units` values are intentionally unchanged.
-
-The migrations are the source of truth; do not make manual schema changes that are not captured in a migration. The `body_measurements` table is the only measurement-history model. Food provider results are fetched server-side and are not written into the shared food catalog; the selected provider nutrition is copied into each log as a historical snapshot. Workout and child records are owner-scoped with `auth.uid()` policies and composite foreign keys that prevent cross-user parent/child references. The shared exercise catalog has authenticated read access and no authenticated write grants.
+All schema changes are captured in the ordered files under `supabase/migrations`; never apply an old partial sequence or make manual schema changes outside a migration. For a disposable local database and its synthetic-account checks, follow [local migration verification](docs/LOCAL_MIGRATION_VERIFICATION.md). Use the [production deployment runbook](docs/PRODUCTION_DEPLOYMENT.md) only after the release gates and explicit environment authorization are satisfied.
 
 ## Authentication flow
 
@@ -85,7 +56,7 @@ The migrations are the source of truth; do not make manual schema changes that a
 - First-time authenticated users are sent to `/onboarding`, a six-step profile/goal wizard. The initial timezone suggestion comes from the browser; `Asia/Manila` is only a fallback.
 - The wizard stores age (not date of birth), height in centimeters, and weight in kilograms. New profiles default to imperial units; existing selections are preserved and measurements are converted at input/display boundaries. Goal and target changes create new historical versions; repeated identical submissions are idempotent.
 - `/settings/profile` reuses the onboarding wizard to edit profile details, current weight, goals, and nutrition targets. The dashboard displays current profile/goal/weight/target information.
-- `/nutrition` searches USDA and Open Food Facts, accepts typed barcode lookup, lets users create private custom foods, and logs foods into breakfast, lunch, dinner, or snacks. Provider details are fetched again server-side at save time so browser-submitted nutrients are not trusted. Users can edit a saved entry's quantity or meal and delete entries; editing uses its original nutrient snapshot.
+- `/nutrition` checks sourced local Philippine foods first and uses Open Food Facts for unmatched searches; new searches do not use USDA. It accepts typed barcode lookup, lets users create private custom foods, and logs foods into breakfast, lunch, dinner, or snacks. Provider details are fetched again server-side at save time so browser-submitted nutrients are not trusted. Users can edit a saved entry's quantity or meal and delete entries; editing uses its original nutrient snapshot.
 - The Nutrition page also offers optional AI meal description and editable review. Estimate-only values are signed server-side and recalculated from those verified payloads when saved. Provider foods, custom foods, and confirmed estimates can be logged for the selected local date through today. AI and user estimates are stored with distinct sources and immutable provenance.
 - Nutrition history follows the user's local calendar date and supports browsing previous days. Each viewed day uses the target version effective during that day; past entries can be reviewed and edited.
 - `/workouts` allows one active session per user, a collapsible exercise library, exercise search and muscle filtering, custom exercise creation, desktop drag-and-drop plus accessible move controls with serialized persistence and rollback, set entry/completion/editing, a rest timer, workout completion, and workout history. Completed workout records can be renamed, edited at the set level, or deleted.
@@ -115,6 +86,7 @@ npm run dev       # Start the local development server
 npm run lint      # Run ESLint
 npm run typecheck # Run the TypeScript compiler without emitting files
 npm test          # Run unit, calculation, action, and migration-contract tests
+npm run verify:release # Run local lint, typecheck, tests, build, guards, and HTTP smoke checks
 npm run test:watch
 npm run build     # Create a production build
 npm run start     # Serve the production build locally
