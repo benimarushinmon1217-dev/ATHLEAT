@@ -8,7 +8,7 @@ This checkpoint started from aligned local and GitHub `main` branches at `96d100
 
 The final reliability follow-up was then committed on `main` as `bcecdf1` (`fix: harden nutrition search and deletion verification`) and pushed to `origin/main` after a fresh fetch. The follow-up kept `.serena/` untracked and included only the reviewed source, tests, and progress documents. Its documentation checkpoint followed as `1d78be0`.
 
-The Philippine food catalog and logged-food export regression follow-up was committed on `feature/local-philippines-food-expansion` as `cca9c91` (`feat: expand sourced Philippine food references`) and fast-forwarded to local and GitHub `main`. Both main references align at `cca9c91`; the pre-existing `.serena/` directory remains untracked and excluded.
+The Philippine food catalog and logged-food export regression follow-up was committed as `cca9c91` (`feat: expand sourced Philippine food references`), followed by the export route wiring test `fcda0a5`, the workout progression reliability fix `5c7c5e5`, and the auth callback resilience fix `44da99d`. These commits were fast-forwarded from `feature/local-philippines-food-expansion` to local and GitHub `main`. Both main references align at `44da99d`; the pre-existing `.serena/` directory remains untracked and excluded.
 
 Before initialization, the directory was backed up to `D:\Ramoel\BACKUPS\ATHLEAT_20261205_122510_441` with a restricted ACL. Hashes were verified for 308 files, including one private environment file. The environment file was excluded from Git. The first commit represents the reviewed source snapshot. If an older checkout is found, use the comparison procedure below to evaluate its lineage and changes before any reconciliation.
 
