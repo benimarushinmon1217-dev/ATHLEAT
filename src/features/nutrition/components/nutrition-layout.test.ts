@@ -73,7 +73,7 @@ describe("nutrition page section order", () => {
       /event\.preventDefault\(\);\s*setDescribedFood\(null\);\s*void searchFoods\(query\.trim\(\)\);/,
     );
     expect(source).toMatch(
-      /new URLSearchParams\(\{\s*q: searchTerm,\s*provider: "open_food_facts",/,
+      /new URLSearchParams\(\{\s*q: searchTerm,\s*provider: "all",/,
     );
     expect(source).toMatch(
       /fetch\(`\/api\/nutrition\/search\?\$\{params\}`,\s*\{\s*signal: controller\.signal,/,

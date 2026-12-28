@@ -25,15 +25,14 @@ export async function searchFoodProviders(
     );
   }
 
-  const localResults = searchLocalPhilippineFoods(query);
-  try {
-    return { results: [...localResults, ...await searchOpenFoodFacts(query)], errors: {} };
-  } catch (error) {
-    if (localResults.length > 0 && error instanceof FoodProviderError) {
-      return { results: localResults, errors: { open_food_facts: error.message } };
-    }
-    throw error;
+  if (provider === "open_food_facts") {
+    return { results: await searchOpenFoodFacts(query), errors: {} };
   }
+
+  const localResults = searchLocalPhilippineFoods(query);
+  // shortcut: local hits omit packaged matches, add an on-demand OFF path if users need both.
+  if (localResults.length > 0) return { results: localResults, errors: {} };
+  return { results: await searchOpenFoodFacts(query), errors: {} };
 }
 
 export async function getFoodProviderDetail(

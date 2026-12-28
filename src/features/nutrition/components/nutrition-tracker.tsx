@@ -273,7 +273,7 @@ export function NutritionTracker({
     try {
       const params = new URLSearchParams({
         q: searchTerm,
-        provider: "open_food_facts",
+        provider: "all",
       });
       const response = await fetch(`/api/nutrition/search?${params}`, {
         signal: controller.signal,

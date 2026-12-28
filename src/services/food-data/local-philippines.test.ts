@@ -33,15 +33,43 @@ describe("Philippine home-cooked food references", () => {
     await expect(getFoodProviderDetail("local", "unknown")).rejects.toMatchObject({ status: 404 });
   });
 
-  it("keeps local results available when Open Food Facts is rate-limited", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
-      Response.json({ message: "temporarily limited" }, { status: 429 }),
-    ));
+  it("returns sourced chicken adobo and pork monggo portions", () => {
+    expect(searchLocalPhilippineFoods("chicken adobo")).toMatchObject([{
+      providerId: "fnri-chicken-adobo-egg",
+      name: "Chicken adobo with egg",
+      servingDescription: "1 serving (180 g)",
+      nutrientBasis: "per_serving",
+      nutrients: { calories: 268, proteinG: 28, carbohydratesG: 11.8, fatG: 12.1 },
+      attribution: expect.stringContaining("DOST-FNRI"),
+    }]);
+    expect(searchLocalPhilippineFoods("munggo")).toMatchObject([{
+      providerId: "fnri-pork-monggo",
+      name: "Pork monggo (white kidney beans)",
+      servingDescription: "1 cup (255 g)",
+      nutrientBasis: "per_serving",
+      nutrients: { calories: 264, proteinG: 19.4, carbohydratesG: 16.6, fatG: 13.4 },
+      attribution: expect.stringContaining("p. 92: Pork Monggo uses white kidney beans"),
+    }]);
+  });
+
+  it("does not query Open Food Facts when an all-provider search has a local match", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
 
     const result = await searchFoodProviders("pork adobo", "all");
     expect(result.results.map(({ providerId }) => providerId)).toEqual([
       "fnri-pork-adobo-vegetables",
     ]);
-    expect(result.errors.open_food_facts).toContain("temporarily rate-limiting");
+    expect(result.errors).toEqual({});
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("honors an explicit Open Food Facts provider request for local aliases", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ products: [] }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await searchFoodProviders("pork adobo", "open_food_facts");
+    expect(result.results).toEqual([]);
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
 });

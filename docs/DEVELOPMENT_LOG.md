@@ -1,5 +1,11 @@
 # Development log
 
+## 2026-12-28 local-first Filipino food search
+
+- Added sourced DOST-FNRI portions for chicken adobo with egg and pork monggo. The monggo entry names its recipe's white kidney beans. The Nutrition screen now asks for all-provider search, so matching local references answer without an Open Food Facts request; unmatched searches and explicit Open Food Facts requests still use the provider. Local matches do not include packaged alternatives.
+- Tests cover nutrient/portion snapshots, local-search request avoidance, and explicit provider behavior. Lint, typecheck, all 419 tests across 87 files, and production build passed.
+- This reduces traffic for supported home-cooked foods, but it does not raise Open Food Facts' limit for distinct unmatched searches. Signed-in migration/database behavior was not exercised.
+
 ## 2026-12-28 Philippine home-cooked food references
 
 - Added local, sourced matches for boiled white rice (PhilFCT Food ID A020) and the DOST-FNRI pork adobo with vegetables recipe. Search ranks a matching home-cooked reference first while keeping packaged matches available.
