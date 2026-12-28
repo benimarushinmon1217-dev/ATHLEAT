@@ -14,7 +14,12 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { GET } from "./route";
 
 describe("GET account export", () => {
-  beforeEach(() => vi.clearAllMocks());
+  const supabaseClient = {} as Awaited<ReturnType<typeof createSupabaseServerClient>>;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(createSupabaseServerClient).mockResolvedValue(supabaseClient);
+  });
 
   it("does not query for an unauthenticated request", async () => {
     vi.mocked(getAuthenticatedUser).mockResolvedValue(null);
@@ -30,7 +35,7 @@ describe("GET account export", () => {
     vi.mocked(getAuthenticatedUser).mockResolvedValue({ id: "owner", email: "owner@example.test" } as Awaited<ReturnType<typeof getAuthenticatedUser>>);
     vi.mocked(loadAccountExport).mockResolvedValue({ profiles: [{ id: "owner" }] });
     const response = await GET(new Request("http://localhost/api/account/export?kind=account&userId=other"));
-    expect(loadAccountExport).toHaveBeenCalledWith(undefined, "owner", "account");
+    expect(loadAccountExport).toHaveBeenCalledWith(supabaseClient, "owner", "account");
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("content-disposition")).toBe('attachment; filename="athleat-account.json"');
     expect(await response.json()).toEqual({
@@ -67,7 +72,7 @@ describe("GET account export", () => {
     expect(loadAccountExport).not.toHaveBeenCalled();
     vi.mocked(loadAccountExport).mockResolvedValue({ food_logs: [] });
     const response = await GET(new Request("http://localhost/api/account/export?kind=nutrition&from=2026-12-05&to=2026-12-05&userId=other"));
-    expect(loadAccountExport).toHaveBeenCalledWith(undefined, "owner", "nutrition", { from: "2026-12-05", to: "2026-12-05" });
+    expect(loadAccountExport).toHaveBeenCalledWith(supabaseClient, "owner", "nutrition", { from: "2026-12-05", to: "2026-12-05" });
     expect(response.headers.get("content-disposition")).toContain("2026-12-05-to-2026-12-05");
     expect(response.headers.get("content-type")).toBe("text/csv; charset=utf-8");
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");

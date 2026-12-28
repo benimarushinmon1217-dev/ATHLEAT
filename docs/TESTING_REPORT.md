@@ -7,6 +7,7 @@
 | Sourced local catalog | Added pancit molo (PhilFCT R100, w/ MLP), DOST-FNRI adobong langka at sitaw with ground chicken, and bangus en tocho with mustasa with source-specific serving descriptions and nutrients. |
 | Focused local-food/provider tests | Passed 28/28. Alias lookup, exact serving basis, macros, and DOST-FNRI attribution are asserted; local matches remain provider-local. |
 | Local nutrition export regression | Account-export suite passed 11/11, including a logged PhilFCT row, owner filter, local source and scaled macros in the CSV, and an empty second-user mock. This is unit coverage, not a live authenticated export. |
+| Authenticated export route wiring | Route suite passed 7/7; the mocked server client is asserted as the same client passed to the export loader. This does not exercise cookie auth or database RLS. |
 | `node scripts/verify-release.mjs` | Passed lint, TypeScript, 456 tests across 90 files, production build, 4/4 disposable-runner guard tests, and 14/14 production HTTP smoke checks. |
 | Live providers and browser | Not run. No Open Food Facts request was made; export of a logged local food through a live authenticated app/database session remains open. |
 
