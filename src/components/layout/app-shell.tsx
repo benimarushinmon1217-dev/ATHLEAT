@@ -19,8 +19,8 @@ const destinations = [
 
 function Brand() {
   return (
-    <Link href="/" aria-label="ATHLEAT home" className="inline-flex items-center gap-3 rounded-lg focus-visible:ring-2 focus-visible:ring-ring">
-      <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+    <Link href="/" aria-label="ATHLEAT home" className="app-brand-link group inline-flex items-center gap-3 rounded-lg focus-visible:ring-2 focus-visible:ring-ring">
+      <span className="app-brand-mark flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
         <Activity aria-hidden="true" size={20} strokeWidth={2.4} />
       </span>
       <span className="text-base font-bold tracking-[0.1em]">ATHLEAT</span>
@@ -45,10 +45,12 @@ function Navigation({ mobile = false }: { mobile?: boolean }) {
             href={href}
             aria-current={active ? "page" : undefined}
             className={mobile
-              ? `flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-md text-[10px] font-semibold focus-visible:ring-2 focus-visible:ring-ring ${active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted"}`
-              : `flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-sidebar-ring ${active ? "border-sidebar-primary bg-sidebar-accent text-sidebar-accent-foreground" : "border-transparent text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"}`}
+              ? `app-nav-link flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg text-[10px] font-semibold focus-visible:ring-2 focus-visible:ring-ring ${active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted"}`
+              : `app-nav-link flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-sidebar-ring ${active ? "border-sidebar-primary bg-sidebar-accent text-sidebar-accent-foreground" : "border-transparent text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"}`}
           >
-            <Icon aria-hidden="true" size={18} />
+            <span className={`app-nav-icon grid size-7 shrink-0 place-items-center rounded-lg ${mobile && active ? "bg-primary text-primary-foreground shadow-sm" : ""}`}>
+              <Icon aria-hidden="true" size={18} />
+            </span>
             {mobile ? shortLabel : label}
           </Link>
         );
@@ -59,11 +61,11 @@ function Navigation({ mobile = false }: { mobile?: boolean }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-background text-foreground lg:pl-60">
+    <div className="app-shell-frame min-h-screen bg-background text-foreground lg:pl-60">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3 focus:text-foreground">
         Skip to main content
       </a>
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar px-4 py-6 text-sidebar-foreground lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar px-4 py-6 text-sidebar-foreground shadow-[8px_0_28px_-24px_rgba(0,0,0,0.5)] lg:flex">
         <div className="px-2"><Brand /></div>
         <Navigation />
         <div className="mt-auto border-t border-sidebar-border pt-2">
@@ -71,7 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <header className="border-b border-border bg-card px-4 pt-[env(safe-area-inset-top)] lg:hidden">
+      <header className="sticky top-0 z-30 border-b border-border bg-card/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:hidden">
         <div className="flex min-h-14 items-center justify-between gap-2">
           <Brand />
           <LogoutButton compact />

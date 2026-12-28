@@ -33,7 +33,7 @@ export function WorkoutDashboardSummary({
   return (
     <section
       aria-labelledby="workout-dashboard-heading"
-      className="mt-8 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-5"
+      className="app-panel mt-8 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -47,7 +47,7 @@ export function WorkoutDashboardSummary({
         </div>
         <Link
           href={workoutsHref(hasActiveWorkout, error)}
-          className="inline-flex min-h-11 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring"
+          className="app-action-link inline-flex min-h-11 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring"
         >
           {error ? "Open workouts" : hasActiveWorkout ? "Resume workout" : "Start workout"}
         </Link>

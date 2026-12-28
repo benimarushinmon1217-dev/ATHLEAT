@@ -1,3 +1,9 @@
+## 2026-12-28 UI and motion refresh
+
+- **Implemented on `feature/animated-ui-refresh`** Extended ATHLEAT's existing theme tokens with restrained page entry, card depth, button press and hover feedback, navigation state transitions, calendar feedback, and a subtle app backdrop. Applied the shared treatment across dashboard, Nutrition, Training, Progress, Calendar, Settings, profile onboarding, Intelligence, and sign-in. The sign-in screen now uses a responsive two-column layout on wide screens.
+- **Accessibility and scope** Kept existing theme palettes and dependencies; touch layouts retain their tap sizing, keyboard focus remains visible, and `prefers-reduced-motion` disables transform and route-entry movement.
+- **Checks** Lint, TypeScript, all 419 tests across 87 files, and production build passed after the final UI changes. Browser inspection covered signed-out sign-in at mobile and desktop widths and a button hover state.
+- **Not verified** Authenticated screens could not be inspected in a signed-in session; the browser pass did not render every theme or emulate reduced-motion. No authenticated data was changed.
 # Continuation
 
 ## 2026-12-28 local-first Filipino food search

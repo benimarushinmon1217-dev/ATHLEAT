@@ -60,6 +60,12 @@
   --athleat-slate: #8b9db5;
   --athleat-teal: #42d6ae;
   --athleat-amber: #f4be66;
+  --motion-fast: 140ms;
+  --motion-base: 210ms;
+  --motion-page: 360ms;
+  --motion-ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --surface-shadow: 0 1px 2px rgb(11 20 36 / 5%), 0 12px 30px -22px rgb(11 20 36 / 24%);
+  --surface-shadow-raised: 0 2px 5px rgb(11 20 36 / 8%), 0 18px 38px -22px rgb(11 20 36 / 30%);
   --chart-grid: #d9eeff;
   --background: var(--athleat-cloud);
   --foreground: var(--athleat-midnight);
@@ -123,6 +129,8 @@
   --chart-accent: #268bff;
   --positive: #42d6ae;
   --warning: #f4be66;
+  --surface-shadow: 0 1px 2px rgb(0 0 0 / 18%), 0 14px 34px -20px rgb(0 0 0 / 52%);
+  --surface-shadow-raised: 0 4px 12px rgb(0 0 0 / 30%), 0 24px 46px -22px rgb(0 0 0 / 65%);
 }
 
 :root[data-theme="blue"] {
@@ -172,6 +180,8 @@
   --chart-accent: #92721e;
   --positive: #387755;
   --warning: #8a6413;
+  --surface-shadow: 0 1px 2px rgb(51 68 55 / 5%), 0 12px 30px -22px rgb(51 68 55 / 22%);
+  --surface-shadow-raised: 0 2px 5px rgb(51 68 55 / 8%), 0 18px 38px -22px rgb(51 68 55 / 28%);
 }
 
 :root[data-theme="wellness"] .text-electric {
@@ -388,6 +398,163 @@
   }
 }
 
+@layer components {
+  .app-shell-frame,
+  .auth-stage {
+    background-image: radial-gradient(
+      ellipse 74rem 38rem at 92% -12%,
+      color-mix(in oklch, var(--primary) 8%, transparent),
+      transparent 70%
+    );
+  }
+
+  .app-page-enter {
+    animation: athleat-page-enter var(--motion-page) var(--motion-ease) both;
+  }
+
+  .app-panel {
+    box-shadow: var(--surface-shadow);
+    transition:
+      border-color var(--motion-base) var(--motion-ease),
+      box-shadow var(--motion-base) var(--motion-ease),
+      transform var(--motion-base) var(--motion-ease);
+  }
+
+  .app-panel-interactive,
+  .app-action-link {
+    transition:
+      background-color var(--motion-fast) var(--motion-ease),
+      border-color var(--motion-fast) var(--motion-ease),
+      color var(--motion-fast) var(--motion-ease),
+      box-shadow var(--motion-base) var(--motion-ease),
+      transform var(--motion-fast) var(--motion-ease);
+  }
+
+  .app-nav-link {
+    transition:
+      background-color var(--motion-fast) var(--motion-ease),
+      border-color var(--motion-fast) var(--motion-ease),
+      color var(--motion-fast) var(--motion-ease);
+  }
+
+  .app-nav-icon {
+    transition:
+      background-color var(--motion-base) var(--motion-ease),
+      color var(--motion-base) var(--motion-ease),
+      transform var(--motion-fast) var(--motion-ease);
+  }
+
+  .app-brand-mark {
+    box-shadow:
+      0 0 0 5px color-mix(in oklch, var(--primary) 9%, transparent),
+      0 9px 22px -12px color-mix(in oklch, var(--primary) 68%, transparent);
+    transition:
+      box-shadow var(--motion-base) var(--motion-ease),
+      transform var(--motion-fast) var(--motion-ease);
+  }
+
+  .app-brand-link:focus-visible .app-brand-mark {
+    box-shadow:
+      0 0 0 6px color-mix(in oklch, var(--primary) 16%, transparent),
+      0 13px 25px -12px color-mix(in oklch, var(--primary) 76%, transparent);
+    transform: rotate(-4deg) scale(1.04);
+  }
+
+  .app-calendar-day {
+    transition:
+      background-color var(--motion-fast) var(--motion-ease),
+      border-color var(--motion-fast) var(--motion-ease),
+      box-shadow var(--motion-fast) var(--motion-ease),
+      color var(--motion-fast) var(--motion-ease),
+      transform var(--motion-fast) var(--motion-ease);
+  }
+
+  .app-progress-fill {
+    transition: width 520ms var(--motion-ease);
+  }
+
+  svg[role="progressbar"] circle:nth-of-type(2) {
+    transition: stroke-dashoffset 620ms var(--motion-ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .app-brand-link:hover .app-brand-mark {
+      box-shadow:
+        0 0 0 6px color-mix(in oklch, var(--primary) 13%, transparent),
+        0 13px 25px -12px color-mix(in oklch, var(--primary) 76%, transparent);
+      transform: rotate(-4deg) scale(1.04);
+    }
+
+    .app-panel-interactive:hover {
+      box-shadow: var(--surface-shadow-raised);
+      transform: translateY(-2px);
+    }
+
+    .app-action-link:hover {
+      box-shadow: 0 8px 20px -12px color-mix(in oklch, var(--primary) 55%, transparent);
+      transform: translateY(-1px);
+    }
+
+    .app-nav-link:hover .app-nav-icon {
+      transform: translateY(-1px) scale(1.05);
+    }
+
+    .app-calendar-day:hover {
+      border-color: color-mix(in oklch, var(--primary) 42%, var(--border));
+      box-shadow: var(--surface-shadow);
+      transform: translateY(-1px);
+    }
+
+    button:not(:disabled):hover {
+      box-shadow: 0 7px 18px -14px color-mix(in oklch, var(--primary) 62%, transparent);
+      transform: translateY(-1px);
+    }
+  }
+
+  .app-panel-interactive:active,
+  .app-action-link:active,
+  .app-calendar-day:active {
+    transform: translateY(0) scale(0.985);
+  }
+
+  button:not(:disabled) {
+    transition:
+      background-color var(--motion-fast) var(--motion-ease),
+      border-color var(--motion-fast) var(--motion-ease),
+      color var(--motion-fast) var(--motion-ease),
+      box-shadow var(--motion-base) var(--motion-ease),
+      transform var(--motion-fast) var(--motion-ease);
+  }
+
+  button:not(:disabled):active,
+  .app-calendar-day:active {
+    transform: translateY(0) scale(0.985);
+  }
+}
+
+@layer utilities {
+  .app-panel {
+    border-color: color-mix(in oklch, var(--border) 84%, var(--primary) 16%);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .app-panel-interactive:hover {
+      border-color: color-mix(in oklch, var(--primary) 46%, var(--border));
+    }
+  }
+}
+
+@keyframes athleat-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -396,5 +563,26 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  .app-page-enter {
+    animation: none !important;
+  }
+
+  .app-panel-interactive:active,
+  .app-action-link:active,
+  .app-calendar-day:active,
+  button:not(:disabled):active {
+    transform: none !important;
+  }
+
+  .app-panel-interactive:hover,
+  .app-action-link:hover,
+  .app-brand-link:hover .app-brand-mark,
+  .app-brand-link:focus-visible .app-brand-mark,
+  .app-nav-link:hover .app-nav-icon,
+  .app-calendar-day:hover,
+  button:not(:disabled):hover {
+    transform: none !important;
   }
 }

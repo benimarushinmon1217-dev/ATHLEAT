@@ -45,7 +45,7 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
+    <section className="app-panel mt-5 rounded-2xl border border-border bg-card p-4 sm:p-6">
       {eyebrow && (
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {eyebrow}
@@ -69,7 +69,7 @@ function StatCard({
   detail: string;
 }) {
   return (
-    <article className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+    <article className="app-panel rounded-2xl border border-border bg-card p-4 sm:p-5">
       <p className="text-sm font-medium text-muted-foreground">{title}</p>
       <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
         {value}
@@ -264,7 +264,7 @@ export function ProgressDashboard({
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-7 sm:px-7 sm:pt-10 lg:px-10 lg:pt-12">
+    <div className="app-page-enter mx-auto w-full max-w-6xl px-4 pb-12 pt-7 sm:px-7 sm:pt-10 lg:px-10 lg:pt-12">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           Progress

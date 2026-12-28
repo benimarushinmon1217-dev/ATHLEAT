@@ -70,29 +70,29 @@ async function DashboardContent() {
   const mealPlanHref = `/nutrition?planDate=${today}#meal-planner`;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-10 pt-6 sm:px-7 sm:pt-9 lg:px-10">
+    <div className="app-page-enter mx-auto w-full max-w-6xl px-4 pb-10 pt-6 sm:px-7 sm:pt-9 lg:px-10">
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <time dateTime={today} className="text-sm font-medium text-muted-foreground">{dateLabel.format(dateAtUtc(today))}</time>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight">Today’s overview</h1>
           {profile.display_name && <p className="mt-1 break-words text-sm text-muted-foreground">Welcome, {profile.display_name}.</p>}
         </div>
-        <Link href="/calendar" className={linkClass}><CalendarDays aria-hidden="true" size={17} /> Calendar</Link>
+        <Link href="/calendar" className={`${linkClass} app-action-link`}><CalendarDays aria-hidden="true" size={17} /> Calendar</Link>
       </header>
 
       <nav aria-label="Quick actions" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-        <Link href="/nutrition#food-search" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring">
+        <Link href="/nutrition#food-search" className="app-action-link inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring">
           <Plus aria-hidden="true" size={17} /> Log food
         </Link>
-        <Link href="/nutrition#food-barcode" className={linkClass}><ScanBarcode aria-hidden="true" size={17} /> Scan barcode</Link>
-        <Link href={progressCheckinHref()} className={linkClass}><Scale aria-hidden="true" size={17} /> Log weight</Link>
-        <Link href={mealPlanHref} className={linkClass}><Utensils aria-hidden="true" size={17} /> Meal plan</Link>
+        <Link href="/nutrition#food-barcode" className={`${linkClass} app-action-link`}><ScanBarcode aria-hidden="true" size={17} /> Scan barcode</Link>
+        <Link href={progressCheckinHref()} className={`${linkClass} app-action-link`}><Scale aria-hidden="true" size={17} /> Log weight</Link>
+        <Link href={mealPlanHref} className={`${linkClass} app-action-link`}><Utensils aria-hidden="true" size={17} /> Meal plan</Link>
       </nav>
 
       <div className="grid items-start gap-x-5 xl:grid-cols-2">
         <div>
           <TodayNutritionSummary logs={nutrition.logs} targets={activeTargets} error={!!nutrition.error} />
-          <section className="mt-4 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-5" aria-labelledby="today-meal-plan">
+          <section className="app-panel mt-4 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-5" aria-labelledby="today-meal-plan">
             <div className="flex flex-wrap items-center justify-between gap-x-3">
               <h2 id="today-meal-plan" className="font-semibold">Planned meals</h2>
               <Link href={mealPlanHref} className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">Open plan</Link>
@@ -116,7 +116,7 @@ async function DashboardContent() {
         <div>
           <WorkoutDashboardSummary weekly={workouts.weekly} recent={workouts.recent}
             hasActiveWorkout={workouts.hasActiveWorkout} error={!!workouts.error} />
-          <section className="mt-4 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-5" aria-labelledby="upcoming-training">
+          <section className="app-panel mt-4 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-5" aria-labelledby="upcoming-training">
             <div className="flex flex-wrap items-center justify-between gap-x-3">
               <h2 id="upcoming-training" className="font-semibold">Training schedule</h2>
               <Link href="/workouts#training-schedule" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">Open schedule</Link>
@@ -144,7 +144,7 @@ async function DashboardContent() {
         </div>
       </div>
 
-      <section aria-labelledby="overview-goals" className="mt-6 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-5">
+      <section aria-labelledby="overview-goals" className="app-panel mt-6 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-x-3">
           <h2 id="overview-goals" className="text-base font-semibold">{activeGoal ? goalLabels[activeGoal.goal_type] : "Goal progress"}</h2>
           <Link href="/progress" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">Open progress</Link>

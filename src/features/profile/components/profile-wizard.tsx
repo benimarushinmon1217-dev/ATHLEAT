@@ -251,7 +251,7 @@ export function ProfileWizard({
   const suggestion = getEstimate();
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-7 sm:px-7 sm:py-10">
+    <div className="app-page-enter mx-auto w-full max-w-3xl px-4 py-7 sm:px-7 sm:py-10">
       <div className="mb-6">
         <p className="text-sm font-medium text-slate-600">
           {hasSavedProfile ? "Your profile" : "Getting started"}
@@ -261,7 +261,7 @@ export function ProfileWizard({
         </h1>
       </div>
 
-      <section className="rounded-3xl border border-blue-100 bg-white p-5 shadow-[0_20px_60px_-40px_rgba(11,20,36,0.35)] sm:p-8">
+      <section className="app-panel rounded-3xl border border-blue-100 bg-white p-5 sm:p-8">
         <div className="mb-7">
           <div className="mb-3 flex items-center justify-between gap-3">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-electric">

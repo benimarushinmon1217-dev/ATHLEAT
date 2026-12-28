@@ -369,7 +369,7 @@ export function WorkoutTracker({
         </section>
       )}
 
-      <details className="mt-6 rounded-xl border border-border bg-card px-4 text-card-foreground">
+      <details className="app-panel mt-6 rounded-xl border border-border bg-card px-4 text-card-foreground">
         <summary className="min-h-12 cursor-pointer py-3 font-semibold">
           Progress and workout history
         </summary>
@@ -461,7 +461,7 @@ export function WorkoutTracker({
               return (
                 <article
                   key={latest.key}
-                  className="min-w-0 rounded-2xl border border-blue-100 bg-white p-5 shadow-sm"
+                  className="app-panel min-w-0 rounded-2xl border border-blue-100 bg-white p-5"
                 >
                   <h3 className="font-semibold text-midnight">{latest.name}</h3>
                   <p className="mt-1 text-xs text-slate-600">
@@ -1600,7 +1600,7 @@ function WorkoutHistoryCard({
   const router = useRouter();
   const stats = summarizeWorkouts([workout]);
   return (
-    <article className="rounded-2xl border border-blue-100 bg-white p-4 shadow-sm sm:p-5">
+    <article className="app-panel rounded-2xl border border-blue-100 bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs text-slate-600">
@@ -1703,7 +1703,7 @@ function WorkoutHistoryCard({
 
 function MetricCard({ label, value }: { label: string; value: string | number }) {
   return (
-    <article className="rounded-2xl border border-blue-100 bg-white p-4 shadow-sm sm:p-5">
+    <article className="app-panel rounded-2xl border border-blue-100 bg-white p-4 sm:p-5">
       <p className="text-xs font-medium text-slate-600">{label}</p>
       <p className="mt-2 text-2xl font-semibold tracking-tight text-midnight">
         {value}

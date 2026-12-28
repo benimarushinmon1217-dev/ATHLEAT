@@ -46,7 +46,7 @@ async function SettingsContent({ searchParams }: SettingsPageProps) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pb-12 pt-7 sm:px-7 sm:pt-10 lg:px-10 lg:pt-12">
+    <div className="app-page-enter mx-auto w-full max-w-4xl px-4 pb-12 pt-7 sm:px-7 sm:pt-10 lg:px-10 lg:pt-12">
       <header className="mb-7">
         <p className="text-sm font-medium text-muted-foreground">Personalize ATHLEAT</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight text-foreground">
@@ -56,7 +56,7 @@ async function SettingsContent({ searchParams }: SettingsPageProps) {
       <div className="grid gap-4 sm:grid-cols-2">
         <Link
           href="/settings/appearance"
-          className="group rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:border-primary/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="app-panel app-panel-interactive group rounded-2xl border border-border bg-card p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <div className="flex items-start justify-between gap-4">
             <span className="flex size-11 items-center justify-center rounded-xl bg-secondary text-primary">
@@ -77,7 +77,7 @@ async function SettingsContent({ searchParams }: SettingsPageProps) {
         </Link>
         <Link
           href="/settings/profile"
-          className="group rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:border-primary/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="app-panel app-panel-interactive group rounded-2xl border border-border bg-card p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <div className="flex items-start justify-between gap-4">
             <span className="flex size-11 items-center justify-center rounded-xl bg-secondary text-primary">
@@ -97,10 +97,10 @@ async function SettingsContent({ searchParams }: SettingsPageProps) {
           </p>
         </Link>
       </div>
-      <Link href="/settings/profile?section=targets" className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-3 text-sm font-semibold hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+      <Link href="/settings/profile?section=targets" className="app-action-link mt-4 inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-3 text-sm font-semibold hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
         Nutrition targets and history
       </Link>
-      <Link href="/intelligence" className="mt-4 ms-2 inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-3 text-sm font-semibold hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+      <Link href="/intelligence" className="app-action-link mt-4 ms-2 inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-3 text-sm font-semibold hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
         Intelligence
       </Link>
       <AccountDownloads />

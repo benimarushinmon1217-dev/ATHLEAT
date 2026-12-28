@@ -54,7 +54,7 @@ export default async function EditProfilePage({ searchParams }: {
         returnTo="/settings/profile"
       />
       <section className="mx-auto mb-8 w-full max-w-3xl px-4 sm:px-7" aria-labelledby="target-history-title">
-        <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
+        <div className="app-panel rounded-xl border border-border bg-card p-4 sm:p-5">
           <h2 id="target-history-title" className="text-lg font-semibold">Nutrition target history</h2>
           {history.error ? (
             <p role="status" className="mt-2 text-sm text-muted-foreground">Target history could not be loaded.</p>

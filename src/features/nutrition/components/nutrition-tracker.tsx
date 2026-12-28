@@ -549,7 +549,7 @@ export function NutritionTracker({
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-7 sm:px-7 sm:pt-10 lg:px-10 lg:pt-12">
+    <div className="app-page-enter mx-auto w-full max-w-6xl px-4 pb-12 pt-7 sm:px-7 sm:pt-10 lg:px-10 lg:pt-12">
       <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
@@ -563,7 +563,7 @@ export function NutritionTracker({
 
       <nav
         aria-label="Nutrition date navigation"
-        className="mb-6 flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground"
+        className="app-panel mb-6 flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground"
       >
         {localDate > firstMealPlanDate && <Link
           href={historyLink(addCalendarDays(localDate, -1))}
@@ -679,7 +679,7 @@ export function NutritionTracker({
         )}
       </section>
 
-      <details className="mb-5 rounded-2xl border border-border bg-card px-4 text-card-foreground">
+      <details className="app-panel mb-5 rounded-2xl border border-border bg-card px-4 text-card-foreground">
         <summary className="min-h-12 cursor-pointer py-3 font-semibold">
           Estimate a meal from a description
         </summary>
@@ -695,7 +695,7 @@ export function NutritionTracker({
       <div className="mt-7 grid gap-6 md:grid-cols-2">
         <section
           aria-labelledby="food-search-heading"
-          className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm sm:p-6"
+          className="app-panel rounded-2xl border border-blue-100 bg-white p-5 sm:p-6"
         >
           <div className="mb-4">
             <h2 id="food-search-heading" className="scroll-mt-4 text-xl font-semibold text-card-foreground">
@@ -1006,7 +1006,7 @@ export function NutritionTracker({
         </section>
 
         <aside className="space-y-6">
-          <section className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm sm:p-6">
+          <section className="app-panel rounded-2xl border border-blue-100 bg-white p-5 sm:p-6">
             <p className="text-sm font-medium text-slate-600">Your private foods</p>
             <h2 className="mt-1 text-xl font-semibold text-midnight">
               Custom foods
@@ -1168,7 +1168,7 @@ export function NutritionTracker({
               <section
                 key={meal.value}
                 aria-labelledby={`meal-${meal.value}`}
-                className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm"
+                className="app-panel rounded-2xl border border-blue-100 bg-white p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3
@@ -1298,7 +1298,7 @@ function CustomFoodForm({
     fatG: food?.fat_g,
   };
   return (
-    <details open={food ? true : undefined} className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm sm:p-6">
+    <details open={food ? true : undefined} className="app-panel rounded-2xl border border-blue-100 bg-white p-5 sm:p-6">
       <summary className="flex cursor-pointer list-none items-center gap-2 text-base font-semibold text-midnight">
         <Plus aria-hidden="true" size={18} className="text-electric" />
         {food ? `Edit ${food.name}` : "Create a custom food"}

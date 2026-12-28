@@ -406,7 +406,7 @@ export function IntelligenceChat() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-7 sm:px-7 sm:pt-10 lg:px-10 lg:pt-12">
+    <div className="app-page-enter mx-auto w-full max-w-5xl px-4 pb-12 pt-7 sm:px-7 sm:pt-10 lg:px-10 lg:pt-12">
       <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mb-2 text-sm font-medium text-muted-foreground">
@@ -466,7 +466,7 @@ export function IntelligenceChat() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_290px]">
-        <section className="min-w-0 rounded-2xl border border-border bg-card shadow-sm">
+        <section className="app-panel min-w-0 rounded-2xl border border-border bg-card">
           <div
             aria-live="polite"
             aria-relevant="additions"
@@ -622,7 +622,7 @@ export function IntelligenceChat() {
         </section>
 
         <aside className="space-y-4">
-          <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <section className="app-panel rounded-2xl border border-border bg-card p-4">
             <h2 className="flex items-center gap-2 font-semibold text-foreground">
               <MessageCircle
                 aria-hidden="true"
@@ -656,7 +656,7 @@ export function IntelligenceChat() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <section className="app-panel rounded-2xl border border-border bg-card p-4">
             <h2 className="font-semibold text-foreground">
               Weekly performance report
             </h2>
@@ -673,7 +673,7 @@ export function IntelligenceChat() {
             </button>
           </section>
 
-          <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <section className="app-panel rounded-2xl border border-border bg-card p-4">
             <h2 className="font-semibold text-foreground">
               Workout recommendation
             </h2>

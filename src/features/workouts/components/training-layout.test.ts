@@ -14,7 +14,7 @@ describe("training page layout", () => {
     expect(start).toBeGreaterThan(-1);
     expect(progress).toBeGreaterThan(start);
     expect(source).toContain("Start a workout, add exercises, and record each set.");
-    expect(source).toContain("<details className=\"mt-6 rounded-xl border border-border bg-card px-4 text-card-foreground\">");
+    expect(source).toContain("<details className=\"app-panel mt-6 rounded-xl border border-border bg-card px-4 text-card-foreground\">");
   });
 
   it("keeps the schedule and routines available behind compact summaries", () => {

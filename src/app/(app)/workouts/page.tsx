@@ -80,7 +80,7 @@ async function WorkoutsContent({ searchParams }: WorkoutsPageProps) {
 
   const weightUnit = getWorkoutWeightUnit(profile.preferred_units);
   return (
-    <>
+    <div className="app-page-enter">
       <WorkoutTracker
         exerciseLibrary={data.exerciseLibrary}
         customExercises={data.customExercises}
@@ -107,6 +107,6 @@ async function WorkoutsContent({ searchParams }: WorkoutsPageProps) {
         weightUnit={weightUnit}
         hasActiveWorkout={Boolean(data.activeWorkout)}
       />
-    </>
+    </div>
   );
 }

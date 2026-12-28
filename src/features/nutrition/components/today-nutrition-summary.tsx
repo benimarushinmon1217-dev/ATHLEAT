@@ -44,7 +44,7 @@ function MacroProgress({
           aria-valuenow={Math.min(consumed, target)}
         >
           <div
-            className="h-full rounded-full bg-gradient-to-r from-electric to-sky"
+            className="app-progress-fill h-full rounded-full bg-gradient-to-r from-electric to-sky"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -83,7 +83,7 @@ export function TodayNutritionSummary({
   return (
     <section
       aria-labelledby="today-nutrition-heading"
-      className="mt-8 rounded-2xl border border-blue-100 bg-white p-5 shadow-sm sm:p-6"
+      className="app-panel mt-8 rounded-2xl border border-blue-100 bg-white p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -97,7 +97,7 @@ export function TodayNutritionSummary({
         </div>
         <Link
           href="/nutrition"
-          className="inline-flex min-h-10 items-center rounded-xl bg-electric px-3.5 text-sm font-semibold text-white hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric"
+          className="app-action-link inline-flex min-h-10 items-center rounded-xl bg-electric px-3.5 text-sm font-semibold text-white hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric"
         >
           Log food
         </Link>

@@ -78,7 +78,7 @@ async function CalendarContent({ searchParams }: CalendarPageProps) {
     : `${dateFormatter.format(dateObject(range.start))} – ${dateFormatter.format(dateObject(addCalendarDays(range.end, -1)))}`;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 px-4 py-7 sm:px-7">
+    <div className="app-page-enter mx-auto max-w-5xl space-y-5 px-4 py-7 sm:px-7">
       <h1 className="text-3xl font-semibold tracking-tight">Fitness calendar</h1>
       <nav aria-label="Calendar view" className="flex flex-wrap gap-2">
         {(["week", "month"] as const).map((option) => (
@@ -89,7 +89,7 @@ async function CalendarContent({ searchParams }: CalendarPageProps) {
         ))}
         <Link href={calendarHref(today, view)} className="inline-flex min-h-11 items-center rounded-lg border border-border px-3 text-sm">Today</Link>
       </nav>
-      <section aria-labelledby="calendar-period" className="space-y-3 rounded-xl border border-border bg-card p-3 sm:p-5">
+      <section aria-labelledby="calendar-period" className="app-panel space-y-3 rounded-xl border border-border bg-card p-3 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Link href={calendarHref(range.previous, view)} className="inline-flex min-h-11 items-center px-2 text-sm underline-offset-4 hover:underline">Previous {view}</Link>
           <h2 id="calendar-period" className="text-base font-semibold">{heading}</h2>
@@ -104,7 +104,7 @@ async function CalendarContent({ searchParams }: CalendarPageProps) {
             return (
               <Link key={date} href={calendarHref(date, view)} aria-label={label}
                 aria-current={date === range.selected ? "date" : undefined}
-                className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg border text-sm focus-visible:ring-2 focus-visible:ring-ring ${date === range.selected ? "border-primary bg-muted font-semibold" : "border-transparent hover:bg-muted"}`}>
+                className={`app-calendar-day flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg border text-sm focus-visible:ring-2 focus-visible:ring-ring ${date === range.selected ? "border-primary bg-muted font-semibold" : "border-transparent hover:bg-muted"}`}>
                 {Number(date.slice(-2))}
                 <span aria-hidden="true" className="flex gap-0.5">
                   {kinds.map((kind) => <span key={kind} className={`size-1.5 rounded-full ${activityColors[kind]}`} />)}
@@ -119,7 +119,7 @@ async function CalendarContent({ searchParams }: CalendarPageProps) {
         {partial && <p role="status" className="text-sm text-muted-foreground">Some activity could not be loaded for this period.</p>}
         {!selected.length && !partial && <p className="text-sm text-muted-foreground">No activity recorded for this date.</p>}
         {selected.length > 0 && (
-          <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+          <ul className="app-panel divide-y divide-border rounded-xl border border-border bg-card">
             {selected.map((entry, index) => (
               <li key={index} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3 text-sm">
                 <span>{entry.label}</span><span className="text-xs text-muted-foreground">{activityLabels[entry.kind]}</span>

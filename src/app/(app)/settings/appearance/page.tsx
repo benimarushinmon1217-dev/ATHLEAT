@@ -5,7 +5,7 @@ import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 
 export default function AppearanceSettingsPage() {
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-7 sm:px-7 sm:pt-10 lg:px-10 lg:pt-12">
+    <div className="app-page-enter mx-auto w-full max-w-5xl px-4 pb-12 pt-7 sm:px-7 sm:pt-10 lg:px-10 lg:pt-12">
       <Link
         href="/settings"
         className="inline-flex min-h-9 items-center gap-1 rounded-lg text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
@@ -26,7 +26,7 @@ export default function AppearanceSettingsPage() {
 
       <section
         aria-labelledby="theme-heading"
-        className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7"
+        className="app-panel rounded-2xl border border-border bg-card p-5 sm:p-7"
       >
         <div className="mb-5">
           <h2 id="theme-heading" className="text-lg font-semibold text-card-foreground">
