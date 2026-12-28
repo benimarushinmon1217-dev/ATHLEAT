@@ -108,7 +108,7 @@ export async function updateCustomFood(
 }
 
 async function getLoggableFood(
-  provider: "usda" | "open_food_facts" | "custom",
+  provider: "usda" | "open_food_facts" | "local" | "custom",
   providerId: string,
   userId: string,
 ): Promise<

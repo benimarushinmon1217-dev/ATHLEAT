@@ -63,6 +63,18 @@ describe("favorite food actions", () => {
     expect(favorites.upsert).toHaveBeenCalledOnce();
   });
 
+  it("saves a local Philippine food reference without a private food row", async () => {
+    const { favorites } = mockDatabase();
+    expect(await saveFavoriteFood({
+      provider: "local", id: "fnri-pork-adobo-vegetables", name: "Pork adobo with vegetables",
+      quantity: 1, unit: "serving",
+    })).toEqual({ ok: true });
+    expect(favorites.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      provider: "local", provider_id: "fnri-pork-adobo-vegetables", food_item_id: null,
+      quantity_unit: "serving",
+    }), expect.anything());
+  });
+
   it("scopes unfavorite to the signed-in account, provider, and item", async () => {
     const { favorites } = mockDatabase();
     expect(await removeFavoriteFood(favorite)).toEqual({ ok: true });

@@ -97,6 +97,13 @@ describe("nutrition input schemas", () => {
         mealType: "brunch",
       }).success,
     ).toBe(false);
+    expect(logFoodSchema.safeParse({
+      provider: "local",
+      providerId: "philfct-a020",
+      quantity: "100",
+      quantityUnit: "g",
+      mealType: "lunch",
+    }).success).toBe(true);
   });
 
   it("only accepts UUIDs for edit and delete targets", () => {

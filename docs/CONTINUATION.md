@@ -1,5 +1,12 @@
 # Continuation
 
+## 2026-12-28 Philippine home-cooked food references
+
+- **Implemented on `feature/filipino-home-cooked-foods`** Added a local food provider for boiled white rice (129 kcal, P 2.1 g, C 29.7 g, F 0.2 g per 100 g) and a specific DOST-FNRI pork adobo with vegetables recipe (271 kcal, P 18.5 g, C 12.5 g, F 16.3 g per 215 g serving). The adobo entry is explicitly recipe-specific because household recipes vary.
+- Matching local entries rank before packaged Open Food Facts results. Provider outages leave local matches selectable. Logging, saved-meal snapshots, favorites, recent-food discovery, and account export recognize the local source and preserve attribution. USDA search remains disabled.
+- **Verified** Lint, typecheck, all 417 tests across 87 files, and the production build passed. `localhost:3000` timed out and Supabase ports 54321–54324 are closed, so signed-in browser/database behavior could not be exercised.
+- **Blocker/next step** Migration `20261206010000_local_philippine_foods.sql` is written but has not been applied. Use a disposable database and synthetic account to verify food logging, favorites, saved meals, and export; then recheck the signed-in UI. Do not use production data for this check.
+
 ## 2026-12-28 meal and workout UI simplification
 
 - **Nutrition** Removed the section-chip row and rate-limit explanation from the default view. Merged recent/frequent foods into one de-duplicated quick list, hid empty favorites, and grouped description/barcode tools under one disclosure. AI meal estimation is collapsed until requested; the dashboard barcode deep link still opens its panel.

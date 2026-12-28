@@ -45,7 +45,7 @@ export const customFoodSchema = z
   }));
 
 export const logFoodSchema = z.object({
-  provider: z.enum(["usda", "open_food_facts", "custom"]),
+  provider: z.enum(["usda", "open_food_facts", "local", "custom"]),
   providerId: z.string().trim().min(1).max(64),
   quantity: numericText.pipe(z.number().min(0.001).max(10000)),
   quantityUnit: z.enum(["g", "ml", "serving"]),

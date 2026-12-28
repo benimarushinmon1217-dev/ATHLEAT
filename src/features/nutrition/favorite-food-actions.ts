@@ -12,6 +12,7 @@ const identity = z.discriminatedUnion("provider", [
   z.object({ provider: z.literal("custom"), id: z.uuid().transform((id) => id.toLowerCase()) }),
   z.object({ provider: z.literal("usda"), id: z.string().regex(/^\d{1,20}$/) }),
   z.object({ provider: z.literal("open_food_facts"), id: z.string().regex(/^\d{8,14}$/) }),
+  z.object({ provider: z.literal("local"), id: z.string().regex(/^(philfct|fnri)-[a-z0-9-]{1,58}$/) }),
 ]);
 
 const favorite = z.object({

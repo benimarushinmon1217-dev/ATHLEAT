@@ -1,5 +1,11 @@
 # Development log
 
+## 2026-12-28 Philippine home-cooked food references
+
+- Added local, sourced matches for boiled white rice (PhilFCT Food ID A020) and the DOST-FNRI pork adobo with vegetables recipe. Search ranks a matching home-cooked reference first while keeping packaged matches available.
+- Kept local results available if Open Food Facts is rate-limited. Local source IDs and attribution flow through meal logs, favorites, saved meals, progress, and account export. Added an additive source-allowlist migration.
+- Lint, typecheck, all 417 tests across 87 files, and the production build passed. Signed-in database/browser verification remains pending; the migration was not applied to a database.
+
 ## 2026-12-28 meal and workout UI simplification
 
 - Put the food search and repeat-log choices first, merged duplicate recent/frequent entries, removed the dense nutrition section shortcuts and provider quota explanation, and grouped barcode/description tools. AI meal estimation now opens on request.

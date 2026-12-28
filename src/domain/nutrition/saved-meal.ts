@@ -13,7 +13,7 @@ const nutrient = z.number().nonnegative().nullable();
 export const mealIngredientSchema = z.object({
   food_name_snapshot: z.string().min(1).max(160),
   brand_snapshot: z.string().nullable(),
-  source: z.enum(["usda", "open_food_facts", "custom", "ai_estimated", "user_estimated"]),
+  source: z.enum(["usda", "open_food_facts", "local", "custom", "ai_estimated", "user_estimated"]),
   data_type_snapshot: z.string().nullable(),
   source_food_id: z.string().nullable(),
   barcode: z.string().nullable(),

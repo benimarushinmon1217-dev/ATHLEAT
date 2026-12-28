@@ -23,11 +23,13 @@ describe("food discovery", () => {
     const foods = summarizeFoodDiscovery([
       logged,
       { ...logged, source: "open_food_facts", quantity: 80 },
+      { ...logged, source: "local", source_food_id: "philfct-a020", food_name_snapshot: "Cooked white rice" },
       { ...logged, quantity: 100 },
       { ...logged, source: "ai_estimated" },
       { ...logged, source: "custom", food_item_id: null },
     ]);
-    expect(foods.recent).toHaveLength(2);
+    expect(foods.recent).toHaveLength(3);
+    expect(foods.recent.some(({ provider, id }) => provider === "local" && id === "philfct-a020")).toBe(true);
     expect(foods.frequent).toEqual([
       { provider: "usda", id: "42", name: "Oats", quantity: 150, unit: "g", frequency: 2 },
     ]);
@@ -51,5 +53,16 @@ describe("food discovery", () => {
       candidate("42", "Oats", 12),
     ], "oats", [], [{ provider: "usda", id: "3" }, { provider: "usda", id: "4" }]);
     expect(results.map(({ providerId }) => providerId)).toEqual(["3", "42", "4"]);
+  });
+
+  it("puts a matching local cooked reference above packaged matches", () => {
+    const local = { ...candidate("philfct-a020", "Cooked white rice", 2.1), provider: "local" as const };
+    const packaged = {
+      ...candidate("12345678", "White rice", 3),
+      provider: "open_food_facts" as const,
+      brand: "Packaged brand",
+    };
+    expect(rankFoodResults([packaged, local], "white rice", []).map(({ provider }) => provider))
+      .toEqual(["local", "open_food_facts"]);
   });
 });

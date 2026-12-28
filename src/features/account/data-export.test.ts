@@ -34,6 +34,29 @@ describe("account export", () => {
     expect(isExportKind("auth.users")).toBe(false);
   });
 
+  it("includes local food favorites in the owner-scoped account export", async () => {
+    const favoriteProviders: string[] = [];
+    const from = vi.fn((table: string) => {
+      const query = {
+        select: vi.fn(() => query),
+        filter: vi.fn(() => query),
+        or: vi.fn(() => query),
+        order: vi.fn(() => query),
+        limit: vi.fn(() => query),
+        eq: vi.fn((column: string, value: string) => {
+          if (table === "food_favorites" && column === "provider") favoriteProviders.push(value);
+          return query;
+        }),
+        then: (resolve: (result: { data: never[]; error: null }) => unknown) =>
+          Promise.resolve({ data: [] as never[], error: null }).then(resolve),
+      };
+      return query;
+    });
+
+    await loadAccountExport({ from } as unknown as SupabaseClient<Database>, "owner", "account");
+    expect(favoriteProviders).toEqual(["usda", "open_food_facts", "local", "custom"]);
+  });
+
   it("exports only the requested user's weight rows and paginates a short page", async () => {
     const page = [{ id: "first", value: 74, unit: "kg" }];
     const limit = vi.fn();

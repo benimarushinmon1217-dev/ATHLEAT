@@ -21,7 +21,7 @@ function foodKey(provider: string, id: string) {
 export function summarizeFoodDiscovery(rows: readonly DiscoveryRow[]) {
   const foods = new Map<string, DiscoveryFood>();
   for (const row of rows) {
-    if (row.source !== "usda" && row.source !== "open_food_facts" && row.source !== "custom") {
+    if (row.source !== "usda" && row.source !== "open_food_facts" && row.source !== "local" && row.source !== "custom") {
       continue;
     }
     const id = row.source === "custom" ? row.food_item_id : row.source_food_id;
@@ -75,11 +75,13 @@ export function rankFoodResults(
     return {
       food,
       relevance,
+      localMatch: Number(food.provider === "local" && relevance > 0),
       favorite: Number(favoriteKeys.has(key)),
       frequency: frequencies.get(key) ?? 0,
       completeness: Object.values(food.nutrients).filter((value) => value !== null).length,
     };
   }).sort((left, right) =>
+    right.localMatch - left.localMatch ||
     right.relevance - left.relevance ||
     right.favorite - left.favorite ||
     right.frequency - left.frequency ||

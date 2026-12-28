@@ -37,6 +37,21 @@ describe("saved meal ingredients", () => {
     expect(item).toEqual(oats);
   });
 
+  it("keeps local food source attribution in reusable meal snapshots", () => {
+    const item = mealIngredientSchema.parse({
+      ...oats,
+      source: "local",
+      source_food_id: "fnri-pork-adobo-vegetables",
+      food_name_snapshot: "Pork adobo with vegetables",
+      source_attribution: "DOST-FNRI recipe",
+      nutrient_basis: "per_serving",
+      basis_unit: "serving",
+      quantity_unit: "serving",
+      quantity: 1,
+    });
+    expect(item.source).toBe("local");
+  });
+
   it("scales each ingredient in its source unit and keeps unknown nutrients null", () => {
     const item = mealIngredientSchema.parse(oats);
     const milk = mealIngredientSchema.parse({

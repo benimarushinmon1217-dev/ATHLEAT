@@ -1,4 +1,4 @@
-export type FoodProvider = "usda" | "open_food_facts";
+export type FoodProvider = "usda" | "open_food_facts" | "local";
 export type FoodSource =
   | FoodProvider
   | "custom"

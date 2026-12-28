@@ -221,6 +221,45 @@ describe("nutrition actions", () => {
     expect(mocks.getFoodProviderDetail).toHaveBeenCalledWith("usda", "12345");
   });
 
+  it("logs a local Philippine food reference with its source snapshot", async () => {
+    mocks.getFoodProviderDetail.mockResolvedValueOnce({
+      provider: "local",
+      providerId: "philfct-a020",
+      name: "Cooked white rice",
+      brand: null,
+      dataType: "PhilFCT",
+      barcode: null,
+      imageUrl: null,
+      servingDescription: "100 g cooked",
+      servingSize: 100,
+      servingUnit: "g",
+      nutrientBasis: "per_100g",
+      basisQuantity: 100,
+      basisUnit: "g",
+      nutrients: { calories: 129, proteinG: 2.1, carbohydratesG: 29.7, fatG: 0.2 },
+      attribution: "DOST-FNRI PhilFCT: Rice, well-milled, boiled (Food ID A020).",
+    });
+
+    const result = await logFood({
+      provider: "local",
+      providerId: "philfct-a020",
+      quantity: "150",
+      quantityUnit: "g",
+      mealType: "dinner",
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(mocks.getFoodProviderDetail).toHaveBeenCalledWith("local", "philfct-a020");
+    expect(mocks.insertedLog).toHaveBeenCalledWith(expect.objectContaining({
+      source: "local",
+      source_food_id: "philfct-a020",
+      food_name_snapshot: "Cooked white rice",
+      source_attribution: expect.stringContaining("DOST-FNRI PhilFCT"),
+      quantity: 150,
+      calories: 193.5,
+    }));
+  });
+
   it("logs a private custom food on the selected past date", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-06T17:00:00Z"));

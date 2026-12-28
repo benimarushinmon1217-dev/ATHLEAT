@@ -8,7 +8,7 @@ import {
 } from "@/services/food-data";
 
 const paramsSchema = z.object({
-  provider: z.enum(["usda", "open_food_facts"]),
+  provider: z.enum(["usda", "open_food_facts", "local"]),
   providerId: z.string().min(1).max(64),
 });
 

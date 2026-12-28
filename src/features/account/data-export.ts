@@ -23,7 +23,7 @@ type ExportRow = { id: string; [column: string]: unknown };
 const PAGE_SIZE = 250;
 const MAX_ROWS = 10_000;
 const MAX_BYTES = 16 * 1024 * 1024;
-const favoriteProviders = ["usda", "open_food_facts", "custom"] as const;
+const favoriteProviders = ["usda", "open_food_facts", "local", "custom"] as const;
 
 export function isExportKind(value: string | null): value is ExportKind {
   return value !== null && Object.hasOwn(dataset, value);

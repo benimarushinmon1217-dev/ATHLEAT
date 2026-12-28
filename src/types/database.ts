@@ -65,6 +65,7 @@ type FoodLogRow = {
   source:
     | "usda"
     | "open_food_facts"
+    | "local"
     | "custom"
     | "ai_estimated"
     | "user_estimated";
@@ -607,7 +608,7 @@ export type Database = {
       food_favorites: {
         Row: {
           user_id: string;
-          provider: "usda" | "open_food_facts" | "custom";
+          provider: "usda" | "open_food_facts" | "local" | "custom";
           provider_id: string;
           food_item_id: string | null;
           name: string;
@@ -617,7 +618,7 @@ export type Database = {
         };
         Insert: {
           user_id: string;
-          provider: "usda" | "open_food_facts" | "custom";
+          provider: "usda" | "open_food_facts" | "local" | "custom";
           provider_id: string;
           food_item_id?: string | null;
           name: string;

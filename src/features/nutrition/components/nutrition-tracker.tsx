@@ -47,7 +47,7 @@ import { SavedMeals } from "@/features/nutrition/components/saved-meals";
 import type { SavedMeal } from "@/domain/nutrition/saved-meal";
 
 const foodReferenceSchema = z.object({
-  provider: z.enum(["usda", "open_food_facts"]),
+  provider: z.enum(["usda", "open_food_facts", "local"]),
   providerId: z.string(),
   name: z.string(),
   brand: z.string().nullable(),
@@ -100,6 +100,7 @@ function formatCalories(value: number | null) {
 }
 
 function sourceLabel(source: FoodReference["provider"]) {
+  if (source === "local") return "Home-cooked reference";
   return source === "usda" ? "USDA FoodData Central" : "Open Food Facts";
 }
 
