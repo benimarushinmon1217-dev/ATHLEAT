@@ -8,7 +8,7 @@ import {
 } from "@/services/food-data";
 
 const searchQuerySchema = z.object({
-  q: z.string().trim().min(2).max(100),
+  q: z.string().trim().min(2).max(160),
   provider: z.enum(["usda", "open_food_facts", "all"]).default("all"),
 });
 

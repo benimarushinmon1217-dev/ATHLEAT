@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { connection } from "next/server";
 
 import { AuthenticatedPageBoundary } from "@/components/layout/authenticated-page-boundary";
 import { NutritionTracker } from "@/features/nutrition/components/nutrition-tracker";
@@ -40,7 +39,6 @@ export default function NutritionPage(props: NutritionPageProps) {
 }
 
 async function NutritionContent({ searchParams }: NutritionPageProps) {
-  await connection();
   let user;
   try {
     user = await getAuthenticatedUser();

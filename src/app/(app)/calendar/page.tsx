@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { connection } from "next/server";
 import { AuthenticatedPageBoundary } from "@/components/layout/authenticated-page-boundary";
 import { getCalendarWindow, getTrainingCalendarHref, groupCalendarActivity, type CalendarActivity, type CalendarView } from "@/features/calendar/calendar-window";
 import { loadWorkoutSchedule } from "@/features/workouts/schedule-data";
@@ -29,7 +28,6 @@ export default function CalendarPage(props: CalendarPageProps) {
 }
 
 async function CalendarContent({ searchParams }: CalendarPageProps) {
-  await connection();
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login?next=%2Fcalendar");
   const supabase = await createSupabaseServerClient();

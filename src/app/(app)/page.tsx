@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { connection } from "next/server";
 import { CalendarDays, Plus, ScanBarcode, Scale, Utensils } from "lucide-react";
 
 import { AuthenticatedPageBoundary } from "@/components/layout/authenticated-page-boundary";
@@ -33,7 +32,6 @@ export default function DashboardPage() {
 }
 
 async function DashboardContent() {
-  await connection();
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
 

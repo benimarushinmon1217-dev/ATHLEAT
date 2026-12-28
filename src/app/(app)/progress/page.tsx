@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { connection } from "next/server";
 
 import { AuthenticatedPageBoundary } from "@/components/layout/authenticated-page-boundary";
 import { ProgressDashboard } from "@/features/progress/components/progress-dashboard";
@@ -22,7 +21,6 @@ export default function ProgressPage(props: ProgressPageProps) {
 }
 
 async function ProgressContent({ searchParams }: ProgressPageProps) {
-  await connection();
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login?next=%2Fprogress");
 

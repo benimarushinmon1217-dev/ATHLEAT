@@ -31,7 +31,7 @@ describe("nutrition food search route", () => {
     expect(searchFoodProviders).not.toHaveBeenCalled();
   });
 
-  it.each(["?q=r", `?q=${"x".repeat(101)}`, "?q=rice&provider=invalid"])(
+  it.each(["?q=r", `?q=${"x".repeat(161)}`, "?q=rice&provider=invalid"])(
     "rejects invalid search input without calling providers (%s)",
     async (query) => {
       const response = await GET(request(query));
@@ -56,6 +56,16 @@ describe("nutrition food search route", () => {
       "all",
       searchRequest.signal,
     );
+  });
+
+  it("accepts a food name up to the AI estimate name limit", async () => {
+    const name = "x".repeat(160);
+    vi.mocked(searchFoodProviders).mockResolvedValue({ results: [], errors: {} });
+
+    const response = await GET(request(`?q=${name}`));
+
+    expect(response.status).toBe(200);
+    expect(searchFoodProviders).toHaveBeenCalledWith(name, "all", expect.any(AbortSignal));
   });
 
   it("does not report a cancelled provider request as a search failure", async () => {

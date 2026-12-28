@@ -1,7 +1,15 @@
+## 2026-12-29 launch-readiness cross-check
+
+- **Fixed** Removed redundant per-page `connection()` calls from Dashboard, Nutrition, Workouts, Progress, and Calendar; their Supabase cookie reads already make the authenticated route request-time. Added the Next 16 root scroll-behavior attribute to remove the smooth-scroll warning. The nutrition route now accepts the same 160-character food-name limit as AI estimation and rejects longer input.
+- **Harness** Added an authenticated account-export assertion that supplies an unrelated `userId` and checks the signed-in identity, profile, response version, and private-cache headers. It is pending a run with the disposable authenticated app; it does not prove database RLS.
+- **Verified** `node scripts/verify-release.mjs`: lint, typecheck, 478 tests across 94 files, production build, 4/4 disposable-runner guard checks, and 14/14 HTTP smoke checks passed. `node --check tests/e2e/responsive-local.mjs` and `git -c core.whitespace=cr-at-eol diff --check` passed.
+- **Blocked** No local listeners are available on ports 54321–54324 or 3528, and Docker is unavailable. Authenticated browser journeys, logged-food export, and live provider calls were not rerun; no hosted data was accessed.
+- **Next** Restore the loopback-only disposable test environment and run the updated signed-in browser journey with a synthetic account, including nutrition logging/export and workout-to-Progress checks.
+
 ## 2026-12-29 Philippine home-cooked catalog expansion
 
 - Added three additional local-first references: pancit molo (PhilFCT R100, w/ MLP), adobong langka at sitaw with ground chicken, and bangus en tocho with mustasa. Names retain the exact source recipe qualifiers and serving basis; query aliases do not generalize the recipe's nutrient values to other household versions.
-- **Verified** Focused local food/provider tests passed 28/28. The nutrition export regression checks a logged PhilFCT row, owner filter, serialized local source and scaled macros, and an empty second-user mock (11/11 account-export tests). The latest `node scripts/verify-release.mjs` passed lint, TypeScript, 471 tests across 92 files, production build, four disposable-runner guard tests, and 14/14 production HTTP smoke checks.
+- **Verified** Focused local food/provider tests passed 28/28. The nutrition export regression checks a logged PhilFCT row, owner filter, serialized local source and scaled macros, and an empty second-user mock (11/11 account-export tests). The later `node scripts/verify-release.mjs` pass is recorded in the cross-check above.
 - **Verified** The account-export route test now supplies a sentinel server client and asserts it reaches the export loader for account and date-ranged nutrition downloads (7/7 route tests). This covers route wiring only, not Supabase RLS.
 - **Verified** Workout progression data failures now set a separate incomplete-history state while keeping workout logging available. The advice message preserves pain, manual, and invalid-target priorities; query/detail failures and message priorities pass 13/13 focused workout checks.
 - **Verified** Auth callback client initialization and code-exchange rejections now use the existing login error redirect without exposing the underlying error (5/5 focused callback route tests).

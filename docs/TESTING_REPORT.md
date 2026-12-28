@@ -8,7 +8,8 @@
 | Focused local-food/provider tests | Passed 28/28. Alias lookup, exact serving basis, macros, and DOST-FNRI attribution are asserted; local matches remain provider-local. |
 | Local nutrition export regression | Account-export suite passed 11/11, including a logged PhilFCT row, owner filter, local source and scaled macros in the CSV, and an empty second-user mock. This is unit coverage, not a live authenticated export. |
 | Authenticated export route wiring | Route suite passed 7/7; the mocked server client is asserted as the same client passed to the export loader. This does not exercise cookie auth or database RLS. |
-| `node scripts/verify-release.mjs` | Passed lint, TypeScript, 471 tests across 92 files, production build, 4/4 disposable-runner guard tests, and 14/14 production HTTP smoke checks. |
+| Authenticated browser account export | The responsive harness now checks account JSON version, session email, and matching profile identity while adding an irrelevant `userId` query parameter. `node --check` and `git diff --check` passed. The browser/database journey was not rerun because the disposable stack is stopped; this assertion is not yet release evidence. |
+| `node scripts/verify-release.mjs` | Passed lint, TypeScript, 478 tests across 94 files, production build, 4/4 disposable-runner guard tests, and 14/14 production HTTP smoke checks. |
 | Auth callback failure paths | Callback route suite passed 5/5, including client initialization rejection, exchange rejection, returned Supabase error, missing code, and successful safe redirect. |
 | AI cancellation | Route, estimation, and shared OpenAI suites passed 18/18; cancellation signal propagation and timeout composition were verified with mocked fetch. No live provider call was made. |
 | Live providers and browser | Not run. No Open Food Facts request was made; export of a logged local food through a live authenticated app/database session remains open. |
@@ -40,7 +41,7 @@
 | Fresh local migrations | Supabase CLI 3.5.0 applied all 22 migrations on the isolated `athleat-fresh-verify` loopback project. |
 | Two-user local integration | Passed auth, targets, meal logs/plans, workout scheduling and isolation, quota concurrency, plus a 150 g PhilFCT rice dinner log with source attribution, local date and scaled nutrient snapshot. A local favorite could not be read, updated or deleted by the second user. No external food or AI provider was called. |
 | Production HTTP smoke | Passed 14/14 routes and static assets. |
-| Authenticated responsive browser | Passed 189 route/theme/viewport combinations across seven widths and three themes. Check-in dialog focus, Calendar navigation and account export also passed. |
+| Authenticated responsive browser | Passed 189 route/theme/viewport combinations across seven widths and three themes. Check-in dialog focus, Calendar navigation and a signed-in weight CSV response (status, attachment and private-cache headers) also passed. |
 | Infrastructure cleanup | The isolated stack was stopped with its synthetic volume preserved; ports 54321–54324 and 3528 have no listener. The temporary inbound firewall rule was not found in either Windows ActiveStore or PersistentStore at the final check. |
 
 ## 2026-12-29 autonomous product reliability follow-up

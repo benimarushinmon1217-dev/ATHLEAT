@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { connection } from "next/server";
 
 import { AuthenticatedPageBoundary } from "@/components/layout/authenticated-page-boundary";
 import { ProfileLoadError } from "@/features/profile/components/profile-load-error";
@@ -31,7 +30,6 @@ export default function WorkoutsPage(props: WorkoutsPageProps) {
 }
 
 async function WorkoutsContent({ searchParams }: WorkoutsPageProps) {
-  await connection();
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login?next=%2Fworkouts");
 

@@ -99,6 +99,18 @@ try {
     assert.equal(exportResponse.status(), 200, "Signed-in weight export failed");
     assert.match(exportResponse.headers()["content-disposition"], /attachment/);
     assert.equal(exportResponse.headers()["cache-control"], "private, no-store");
+
+    const accountResponse = await context.request.get(new URL("/api/account/export?kind=account&userId=not-the-session-user", base).href);
+    assert.equal(accountResponse.status(), 200, "Signed-in account export failed");
+    assert.equal(accountResponse.headers()["content-type"], "application/json; charset=utf-8");
+    assert.equal(accountResponse.headers()["cache-control"], "private, no-store");
+    const accountExport = await accountResponse.json();
+    assert.equal(accountExport.version, 1);
+    assert.equal(String(accountExport.data.auth_user.email).toLowerCase(), email.toLowerCase());
+    assert.ok(
+      accountExport.data.profiles?.some((profile) => profile.id === accountExport.data.auth_user.id),
+      "Account export did not include the authenticated user's profile",
+    );
   }
   assert.deepEqual(cases, [], "Responsive verification found regressions");
   console.log(`Passed ${paths.length * 21} viewport, theme and route combinations (${email ? "authenticated" : "public"}).`);

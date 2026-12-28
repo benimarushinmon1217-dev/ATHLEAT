@@ -27,6 +27,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       data-theme="blue"
       data-theme-preference="blue"
       className="h-full antialiased"
