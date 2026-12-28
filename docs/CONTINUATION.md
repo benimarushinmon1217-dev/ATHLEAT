@@ -1,3 +1,11 @@
+## 2026-12-29 Progress history pagination
+
+- **Fixed** Progress now pages measurements, meals, targets, workouts, and workout details in 500-row requests. Child exercise/set lookups batch at 100 parent IDs and keep deterministic ordering, avoiding silent truncation at Supabase's 1,000-row API cap.
+- **Tested** The Progress loader regression supplies 1,001 meal logs, 1,001 exercises, and 1,501 workout sets, then asserts complete totals and page counts.
+- **Verified** The focused Progress suite passed 4/4. The full release runner passed lint, typecheck, 481 tests across 94 files, production build, 4/4 disposable-runner guards, and 14/14 HTTP smoke checks.
+- **Blocked** Signed-in browser, database, and external provider journeys remain unavailable because Docker is stopped and the required loopback services have no listeners.
+- **Next** Re-run signed-in meal logging/export and workout-to-Progress journeys when the disposable local Supabase stack is available.
+
 ## 2026-12-29 local launch-readiness follow-up
 
 - **Added** Source-qualified DOST-FNRI Tinolang Manok and Sinigang na Baboy sa Miso references with their official serving components and recipe-specific macros. Generic sinigang results put the pork recipe first, while local matches continue to skip external provider requests. Sources: [Tinolang Manok](https://ddb.gov.ph/images/downloads/healthy_recipes_for_PWUDs.pdf#page=99), [Sinigang na Baboy sa Miso](https://ddb.gov.ph/images/downloads/healthy_recipes_for_PWUDs.pdf#page=112).

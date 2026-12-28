@@ -38,6 +38,7 @@ describe("Progress data access", () => {
           order: vi.fn(() => builder),
           limit: vi.fn(() => builder),
           in: vi.fn(() => builder),
+          range: vi.fn(() => builder),
           maybeSingle: vi.fn(async () => ({
             data: queryData[table],
             error: null,
@@ -105,6 +106,7 @@ describe("Progress data access", () => {
           order: vi.fn(() => builder),
           limit: vi.fn(() => builder),
           in: vi.fn(() => builder),
+          range: vi.fn(() => builder),
           maybeSingle: vi.fn(async () => ({
             data:
               table === "profiles"
@@ -191,6 +193,7 @@ describe("Progress data access", () => {
           order: vi.fn(() => builder),
           limit: vi.fn(() => builder),
           in: vi.fn(() => builder),
+          range: vi.fn(() => builder),
           maybeSingle: vi.fn(async () => ({
             data: table === "profiles"
               ? {
@@ -226,5 +229,145 @@ describe("Progress data access", () => {
       progressPercent: 20,
       currentWeightKg: 78,
     });
+  });
+
+  it("loads nutrition and workout history beyond the Supabase response cap", async () => {
+    const userId = "00000000-0000-4000-8000-000000000001";
+    const today = getLocalDateForTimeZone(new Date(), "UTC");
+    const workoutId = "workout-1";
+    const rows: Record<string, Record<string, unknown>[]> = {
+      profiles: [],
+      goals: [],
+      daily_targets: [],
+      body_measurements: [],
+      food_logs: Array.from({ length: 1001 }, (_, index) => ({
+        id: "food-" + index,
+        user_id: userId,
+        local_date: today,
+        meal_type: "breakfast",
+        calories: 1,
+        protein_g: 1,
+        carbohydrates_g: 1,
+        fat_g: 1,
+        source: "local",
+      })),
+      workouts: [{
+        id: workoutId,
+        user_id: userId,
+        name: "Strength",
+        notes: "",
+        status: "completed",
+        started_at: today + "T08:00:00.000Z",
+        completed_at: today + "T09:00:00.000Z",
+        timezone: "UTC",
+        created_at: today + "T08:00:00.000Z",
+        updated_at: today + "T09:00:00.000Z",
+      }],
+      workout_exercises: Array.from({ length: 1001 }, (_, index) => ({
+        id: "exercise-" + index,
+        user_id: userId,
+        workout_id: workoutId,
+        exercise_library_id: null,
+        custom_exercise_id: null,
+        exercise_name_snapshot: "Squat " + index,
+        primary_muscle_snapshot: "quadriceps",
+        secondary_muscles_snapshot: [],
+        default_measurement_type_snapshot: "reps_load",
+        position: index,
+        planned_rest_seconds: null,
+        created_at: today + "T08:00:00.000Z",
+      })),
+      workout_sets: [
+        ...Array.from({ length: 1001 }, (_, index) => ({
+          id: "set-" + index,
+          user_id: userId,
+          workout_exercise_id: "exercise-" + index,
+          set_number: 1,
+          repetitions: 1,
+          load_lb: 10,
+          set_type: "working",
+          completed: true,
+          notes: "",
+          created_at: today + "T08:00:00.000Z",
+          updated_at: today + "T08:00:00.000Z",
+        })),
+        ...Array.from({ length: 500 }, (_, index) => ({
+          id: "extra-set-" + index,
+          user_id: userId,
+          workout_exercise_id: "exercise-0",
+          set_number: index + 2,
+          repetitions: 1,
+          load_lb: 10,
+          set_type: "working",
+          completed: true,
+          notes: "",
+          created_at: today + "T08:00:00.000Z",
+          updated_at: today + "T08:00:00.000Z",
+        })),
+      ],
+    };
+    const rangeCalls: Record<string, number> = {};
+    const client = {
+      from: vi.fn((table: string) => {
+        let from = 0;
+        let to = Number.MAX_SAFE_INTEGER;
+        let filterColumn: string | null = null;
+        let filterIds: unknown[] | null = null;
+        const builder = {
+          select: vi.fn(() => builder),
+          eq: vi.fn(() => builder),
+          is: vi.fn(() => builder),
+          gte: vi.fn(() => builder),
+          lt: vi.fn(() => builder),
+          or: vi.fn(() => builder),
+          order: vi.fn(() => builder),
+          limit: vi.fn(() => builder),
+          in: vi.fn((column: string, values: unknown[]) => {
+            filterColumn = column;
+            filterIds = values;
+            return builder;
+          }),
+          range: vi.fn((start: number, end: number) => {
+            from = start;
+            to = end;
+            rangeCalls[table] = (rangeCalls[table] ?? 0) + 1;
+            return builder;
+          }),
+          maybeSingle: vi.fn(async () => ({
+            data: table === "profiles"
+              ? {
+                  timezone: "UTC",
+                  preferred_units: "metric",
+                  onboarding_completed_at: today + "T00:00:00.000Z",
+                  age_years: null,
+                  height_cm: null,
+                }
+              : null,
+            error: null,
+          })),
+          then: (
+            resolve: (value: { data: Record<string, unknown>[]; error: null }) => unknown,
+            reject: (reason: unknown) => unknown,
+          ) => {
+            const result = (rows[table] ?? []).filter((row) =>
+              filterColumn && filterIds
+                ? filterIds.includes(row[filterColumn])
+                : true,
+            ).slice(from, to + 1);
+            return Promise.resolve({ data: result, error: null }).then(resolve, reject);
+          },
+        };
+        return builder;
+      }),
+    } as unknown as SupabaseClient<Database>;
+
+    const result = await loadProgressData(client, userId, "7d");
+
+    expect(result.error).toBeNull();
+    expect(result.analytics?.nutrition.days.find((day) => day.date === today)?.calories).toBe(1001);
+    expect(result.analytics?.workouts.sets).toBe(1501);
+    expect(rangeCalls.food_logs).toBe(3);
+    expect(rangeCalls.workout_exercises).toBe(3);
+    expect(rangeCalls.workout_sets).toBe(12);
   });
 });

@@ -1,5 +1,11 @@
 # Development log
 
+## 2026-12-29 Progress history pagination
+
+- Paged user-scoped Progress collections in 500-row windows and batched workout child lookups by 100 IDs. Stable ID tie-breakers keep paged ordering consistent.
+- Added a loader regression with 1,001 meal logs, 1,001 exercises, and 1,501 workout sets; all records contribute to the expected analytics totals.
+- The focused Progress suite passed 4/4. The full release runner passed lint, typecheck, 481 tests across 94 files, build, 4/4 disposable-runner guards, and 14/14 HTTP smoke checks. Signed-in local database and browser journeys remain blocked by unavailable loopback services.
+
 ## 2026-12-29 common home-cooked food coverage
 
 - Added recipe-qualified local matches for DOST-FNRI Tinolang Manok and Sinigang na Baboy sa Miso, preserving the source serving components and macros. Generic sinigang queries show the sourced pork recipe first; all-provider matches continue to avoid Open Food Facts requests.

@@ -20,6 +20,25 @@ import {
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 
+const QUERY_PAGE_SIZE = 500;
+const QUERY_ID_BATCH_SIZE = 100;
+
+async function fetchAllPages<T>(
+  queryPage: (from: number, to: number) => PromiseLike<{
+    data: T[] | null;
+    error: unknown | null;
+  }>,
+) {
+  const rows: T[] = [];
+  for (let from = 0; ; from += QUERY_PAGE_SIZE) {
+    const { data, error } = await queryPage(from, from + QUERY_PAGE_SIZE - 1);
+    if (error) return { data: null, error };
+    const page = data ?? [];
+    rows.push(...page);
+    if (page.length < QUERY_PAGE_SIZE) return { data: rows, error: null };
+  }
+}
+
 export async function loadProgressData(
   supabase: SupabaseClient<Database>,
   userId: string,
@@ -75,18 +94,6 @@ export async function loadProgressData(
     ).start,
     end: getProgressUtcBounds(null, endDate, profile.timezone).end,
   };
-  const measurementQuery = supabase
-    .from("body_measurements")
-    .select(
-      "id,check_in_id,check_in_date,notes,measurement_type,value,unit,measured_at",
-    )
-    .eq("user_id", userId)
-    .order("measured_at", { ascending: true });
-  const foodQuery = supabase
-    .from("food_logs")
-    .select("*")
-    .eq("user_id", userId)
-    .order("local_date", { ascending: true });
   const goalsQuery = supabase
     .from("goals")
     .select("goal_type,current_weight_kg,target_weight_kg,effective_from,activity_level")
@@ -95,41 +102,66 @@ export async function loadProgressData(
     .order("effective_from", { ascending: false })
     .limit(1)
     .maybeSingle();
-  const targetQuery = supabase
-    .from("daily_targets")
-    .select(
-      "calories,protein_g,carbohydrates_g,fat_g,effective_from,effective_to",
-    )
-    .eq("user_id", userId)
-    .lt("effective_from", bounds.end)
-    .order("effective_from", { ascending: true });
-  const workoutQuery = supabase
-    .from("workouts")
-    .select("*")
-    .eq("user_id", userId)
-    .eq("status", "completed")
-    .order("completed_at", { ascending: true });
-
-  const measurementRequest = queryStartDate
-    ? measurementQuery
-        .gte("measured_at", bounds.start!)
-        .lt("measured_at", bounds.end)
-    : measurementQuery.lt("measured_at", bounds.end);
-  const foodLogRequest = queryStartDate
-    ? foodQuery
-        .gte("local_date", queryStartDate)
-        .lt("local_date", endDate)
-    : foodQuery.lt("local_date", endDate);
-  const targetsRequest = queryStartDate
-    ? targetQuery.or(
-        `effective_to.is.null,effective_to.gt.${bounds.start}`,
+  const measurementRequest = (from: number, to: number) => {
+    const query = supabase
+      .from("body_measurements")
+      .select(
+        "id,check_in_id,check_in_date,notes,measurement_type,value,unit,measured_at",
       )
-    : targetQuery;
-  const workoutRequest = queryStartDate
-    ? workoutQuery
-        .gte("completed_at", bounds.start!)
-        .lt("completed_at", bounds.end)
-    : workoutQuery.lt("completed_at", bounds.end);
+      .eq("user_id", userId);
+    const filteredQuery = queryStartDate
+      ? query.gte("measured_at", bounds.start!).lt("measured_at", bounds.end)
+      : query.lt("measured_at", bounds.end);
+    return filteredQuery
+      .order("measured_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to);
+  };
+  const foodLogRequest = (from: number, to: number) => {
+    const query = supabase
+      .from("food_logs")
+      .select("*")
+      .eq("user_id", userId);
+    const filteredQuery = queryStartDate
+      ? query.gte("local_date", queryStartDate).lt("local_date", endDate)
+      : query.lt("local_date", endDate);
+    return filteredQuery
+      .order("local_date", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to);
+  };
+  const targetsRequest = (from: number, to: number) => {
+    let query = supabase
+      .from("daily_targets")
+      .select(
+        "calories,protein_g,carbohydrates_g,fat_g,effective_from,effective_to",
+      )
+      .eq("user_id", userId)
+      .lt("effective_from", bounds.end);
+    if (queryStartDate) {
+      query = query.or(
+        `effective_to.is.null,effective_to.gt.${bounds.start}`,
+      );
+    }
+    return query
+      .order("effective_from", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to);
+  };
+  const workoutRequest = (from: number, to: number) => {
+    const query = supabase
+      .from("workouts")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("status", "completed");
+    const filteredQuery = queryStartDate
+      ? query.gte("completed_at", bounds.start!).lt("completed_at", bounds.end)
+      : query.lt("completed_at", bounds.end);
+    return filteredQuery
+      .order("completed_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to);
+  };
 
   const [
     measurementResult,
@@ -138,11 +170,11 @@ export async function loadProgressData(
     foodLogResult,
     workoutResult,
   ] = await Promise.all([
-    measurementRequest,
+    fetchAllPages(measurementRequest),
     goalsQuery,
-    targetsRequest,
-    foodLogRequest,
-    workoutRequest,
+    fetchAllPages(targetsRequest),
+    fetchAllPages(foodLogRequest),
+    fetchAllPages(workoutRequest),
   ]);
   const error =
     measurementResult.error ??
@@ -164,43 +196,57 @@ export async function loadProgressData(
   const workoutIds = workoutRecords.map((workout) => workout.id);
   let workoutDetails: WorkoutWithExercises[] = [];
   if (workoutIds.length) {
-    const exerciseResult = await supabase
-      .from("workout_exercises")
-      .select("*")
-      .eq("user_id", userId)
-      .in("workout_id", workoutIds)
-      .order("position", { ascending: true });
-    if (exerciseResult.error) {
-      return {
-        error: exerciseResult.error,
-        profile,
-        analytics: null,
-        comparisonAnalytics: null,
-        rangeDates: [],
-      };
+    const exercises: WorkoutExerciseRecord[] = [];
+    for (let index = 0; index < workoutIds.length; index += QUERY_ID_BATCH_SIZE) {
+      const workoutIdBatch = workoutIds.slice(index, index + QUERY_ID_BATCH_SIZE);
+      const exerciseResult = await fetchAllPages((from, to) =>
+        supabase
+          .from("workout_exercises")
+          .select("*")
+          .eq("user_id", userId)
+          .in("workout_id", workoutIdBatch)
+          .order("position", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to),
+      );
+      if (exerciseResult.error) {
+        return {
+          error: exerciseResult.error,
+          profile,
+          analytics: null,
+          comparisonAnalytics: null,
+          rangeDates: [],
+        };
+      }
+      exercises.push(...(exerciseResult.data ?? []) as WorkoutExerciseRecord[]);
     }
-    const exercises = (exerciseResult.data ?? []) as WorkoutExerciseRecord[];
     const exerciseIds = exercises.map((exercise) => exercise.id);
-    const setResult = exerciseIds.length
-      ? await supabase
+    const sets: WorkoutSetRecord[] = [];
+    for (let index = 0; index < exerciseIds.length; index += QUERY_ID_BATCH_SIZE) {
+      const exerciseIdBatch = exerciseIds.slice(index, index + QUERY_ID_BATCH_SIZE);
+      const setResult = await fetchAllPages((from, to) =>
+        supabase
           .from("workout_sets")
           .select(
             "id,user_id,workout_exercise_id,set_number,repetitions,load_lb,set_type,completed,notes,created_at,updated_at",
           )
           .eq("user_id", userId)
-          .in("workout_exercise_id", exerciseIds)
+          .in("workout_exercise_id", exerciseIdBatch)
           .order("set_number", { ascending: true })
-      : { data: [], error: null };
-    if (setResult.error) {
-      return {
-        error: setResult.error,
-        profile,
-        analytics: null,
-        comparisonAnalytics: null,
-        rangeDates: [],
-      };
+          .order("id", { ascending: true })
+          .range(from, to),
+      );
+      if (setResult.error) {
+        return {
+          error: setResult.error,
+          profile,
+          analytics: null,
+          comparisonAnalytics: null,
+          rangeDates: [],
+        };
+      }
+      sets.push(...(setResult.data ?? []) as WorkoutSetRecord[]);
     }
-    const sets = (setResult.data ?? []) as WorkoutSetRecord[];
     workoutDetails = workoutRecords.map((workout) => ({
       ...workout,
       exercises: exercises
