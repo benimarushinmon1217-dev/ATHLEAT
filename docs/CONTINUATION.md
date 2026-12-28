@@ -1,3 +1,11 @@
+## 2026-12-29 Philippine home-cooked catalog expansion
+
+- Added three additional local-first references: pancit molo (PhilFCT R100, w/ MLP), adobong langka at sitaw with ground chicken, and bangus en tocho with mustasa. Names retain the exact source recipe qualifiers and serving basis; query aliases do not generalize the recipe's nutrient values to other household versions.
+- **Verified** Focused local food/provider tests passed 28/28. The nutrition export regression checks a logged PhilFCT row, owner filter, serialized local source and scaled macros, and an empty second-user mock (11/11 account-export tests). `node scripts/verify-release.mjs` passed lint, TypeScript, 456 tests across 90 files, production build, four disposable-runner guard tests, and 14/14 production HTTP smoke checks.
+- No live food provider was called. Existing all-provider behavior still returns sourced local matches without using Open Food Facts.
+- **Still open** Exporting an actually logged local PhilFCT entry through a live authenticated app/database session has not been verified end to end; the previous synthetic database and account-deletion checks remain valid.
+- **Next** Verify a logged local food in the owner's nutrition export and keep it absent from the second synthetic user's results. Then repeat signed-in meal/workout/Progress journeys.
+
 ## 2026-12-29 final reliability pass
 
 - Nutrition search now forwards client cancellation to Open Food Facts. Same-query requests still share one upstream fetch, and the upstream request is cancelled only when every waiting caller has left. The existing eight-second timeout and provider rate-limit handling remain. Route and provider tests cover caller cancellation, response-body cancellation, and shared-search behavior.

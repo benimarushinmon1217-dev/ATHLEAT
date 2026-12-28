@@ -57,6 +57,39 @@ describe("account export", () => {
     expect(favoriteProviders).toEqual(["usda", "open_food_facts", "local", "custom"]);
   });
 
+  it("exports a logged local PhilFCT food only for the requested owner", async () => {
+    const localFoodLog = {
+      id: "local-rice-log",
+      user_id: "owner",
+      local_date: "2026-12-29",
+      timezone: "Asia/Manila",
+      logged_at: "2026-12-29T04:00:00.000Z",
+      meal_type: "dinner",
+      food_name_snapshot: "Cooked white rice",
+      source: "local",
+      quantity: 150,
+      quantity_unit: "g",
+      calories: 193.5,
+      protein_g: 3.15,
+      carbohydrates_g: 44.55,
+      fat_g: 0.3,
+    };
+    const ownerClient = pagedClient([[localFoodLog]]);
+    const ownerData = await loadAccountExport(ownerClient.client, "owner", "nutrition");
+    const csv = serializeExport("nutrition", ownerData);
+
+    expect(ownerClient.filter).toHaveBeenCalledWith("user_id", "eq", "owner");
+    expect(ownerData.food_logs).toEqual([localFoodLog]);
+    expect(csv).toContain("Cooked white rice");
+    expect(csv).toContain('"local"');
+    expect(csv).toContain("193.5,3.15,44.55,0.3");
+
+    const otherClient = pagedClient([[]]);
+    const otherData = await loadAccountExport(otherClient.client, "other", "nutrition");
+    expect(otherClient.filter).toHaveBeenCalledWith("user_id", "eq", "other");
+    expect(serializeExport("nutrition", otherData)).not.toContain("Cooked white rice");
+  });
+
   it("exports only the requested user's weight rows and paginates a short page", async () => {
     const page = [{ id: "first", value: 74, unit: "kg" }];
     const limit = vi.fn();

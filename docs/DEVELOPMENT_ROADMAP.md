@@ -2,11 +2,13 @@
 
 ## Next acceptance gates
 
-1. Re-run the signed-in dev/browser suite after the latest macro layout, React key, and request-boundary fixes. The earlier 189 route/theme/viewport sweep predates these changes; a local Supabase host health request timed out and the containers were stopped again.
-2. Complete the remaining synthetic-account journeys: apply migration `20261206010000` to a disposable database and verify local rice/adobo logging, favorites, saved-meal snapshots, and exports alongside meal-plan copy/conversion, workout set completion, goal review, and date-ranged export. Use the existing [disposable database workflow](LOCAL_MIGRATION_VERIFICATION.md); never use production accounts/data for these checks.
-3. Apply migration `20261206000000` to a fresh disposable stack and verify request, pre-deadline cancellation, deadline rejection, and purge end to end. A rolled-back synthetic upgrade rehearsal has verified the seven-day window, role grants, and FK-safe purge order. Keep account deletion requests disabled until a real scheduler is configured and verified in the target host.
+1. Re-run the signed-in browser suite after the latest food-search cancellation and thumbnail fallback. Verify the meal, workout, and Progress journeys at representative mobile/desktop widths and themes; the previous 189 route/theme/viewport sweep predates these changes.
+2. Verify the logged local PhilFCT food through the authenticated export route against the disposable database, and confirm the second synthetic user cannot see it. The unit path now checks its owner filter and CSV contents. Then complete the remaining visible export, set-completion, timer, goal-review, and date-range journeys using the [disposable database workflow](LOCAL_MIGRATION_VERIFICATION.md); never use production accounts or data.
+3. Migrations 1–22 and the synthetic account-deletion request/cancel/re-request/purge lifecycle have passed on a fresh disposable stack. Rehearse an upgrade through migrations 21–22 on a separate preserved synthetic baseline. Keep deletion requests disabled until a real scheduler is configured and verified on the target host.
 4. Finish public launch material and decisions: privacy/terms content, exact public support contact, open-source license, and deployment environment. Follow [release readiness](RELEASE_READINESS.md) before production.
 5. Leave physical camera, installation, and offline-write recovery checks for a real device; keep unsnapshotted historical workout data and the recorded calorie target unchanged.
+
+The day-by-day table below records the original sprint ordering. Use the acceptance gates above as the current remaining-work list.
 
 | Day | Priority and acceptance criteria |
 | --- | --- |

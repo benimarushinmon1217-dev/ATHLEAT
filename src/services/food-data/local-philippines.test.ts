@@ -88,6 +88,33 @@ describe("Philippine home-cooked food references", () => {
     }]);
   });
 
+  it("keeps home-cooked recipes tied to their sourced serving sizes", () => {
+    expect(searchLocalPhilippineFoods("pancit molo")).toMatchObject([{
+      providerId: "philfct-r100-pancit-molo",
+      name: "Pancit molo, w/ MLP",
+      servingDescription: "100 g edible portion",
+      nutrientBasis: "per_100g",
+      nutrients: { calories: 93, proteinG: 5, carbohydratesG: 6.3, fatG: 5.3 },
+      attribution: expect.stringContaining("Food ID R100"),
+    }]);
+    expect(searchLocalPhilippineFoods("adobong langka")).toMatchObject([{
+      providerId: "fnri-adobong-langka-sitaw",
+      name: "Adobong langka at sitaw with ground chicken",
+      servingDescription: "1⅓ cups (1 recipe serving)",
+      nutrientBasis: "per_serving",
+      nutrients: { calories: 215, proteinG: 18.6, carbohydratesG: 15.2, fatG: 8.9 },
+      attribution: expect.stringContaining("p. 31"),
+    }]);
+    expect(searchLocalPhilippineFoods("bangus en tocho")).toMatchObject([{
+      providerId: "fnri-bangus-en-tocho-mustasa",
+      name: "Bangus en tocho with mustasa",
+      servingDescription: "1 slice bangus + ¾ cup vegetables and sauce",
+      nutrientBasis: "per_serving",
+      nutrients: { calories: 251, proteinG: 21.6, carbohydratesG: 8.2, fatG: 14.6 },
+      attribution: expect.stringContaining("p. 14"),
+    }]);
+  });
+
   it("does not query Open Food Facts when an all-provider search has a local match", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
