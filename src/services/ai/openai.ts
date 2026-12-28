@@ -22,11 +22,13 @@ export async function requestOpenAiStructured({
   schema,
   messages,
   temperature = 0.2,
+  signal,
 }: {
   name: string;
   schema: Record<string, unknown>;
   messages: OpenAiMessage[];
   temperature?: number;
+  signal?: AbortSignal;
 }): Promise<unknown> {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
@@ -36,6 +38,8 @@ export async function requestOpenAiStructured({
     );
   }
 
+  const timeout = AbortSignal.timeout(30_000);
+  const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
   let response: Response;
   try {
     response = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -44,7 +48,7 @@ export async function requestOpenAiStructured({
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
-      signal: AbortSignal.timeout(30_000),
+      signal: requestSignal,
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini",
         temperature,
@@ -59,7 +63,8 @@ export async function requestOpenAiStructured({
         messages,
       }),
     });
-  } catch {
+  } catch (error) {
+    if (signal?.aborted) throw signal.reason ?? error;
     throw new OpenAiServiceError(
       "The AI service could not be reached. Try again shortly.",
       502,
@@ -78,7 +83,8 @@ export async function requestOpenAiStructured({
   let result: unknown;
   try {
     result = await response.json();
-  } catch {
+  } catch (error) {
+    if (signal?.aborted) throw signal.reason ?? error;
     throw new OpenAiServiceError(
       "The AI provider returned an invalid response.",
       502,

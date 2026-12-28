@@ -112,6 +112,29 @@ describe("server-side food estimation", () => {
     expect(verifyFoodEstimateToken(foods[0]!.token).confidence).toBe("low");
   });
 
+  it("aborts the upstream request when the caller disconnects", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "test-server-key");
+    const controller = new AbortController();
+    let upstreamSignal: AbortSignal | null | undefined;
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+      const signal = init?.signal;
+      upstreamSignal = signal;
+      return new Promise<Response>((_resolve, reject) => {
+        signal?.addEventListener("abort", () => reject(signal.reason), { once: true });
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const pending = interpretFoodDescription("100 g rice", controller.signal);
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(upstreamSignal).toBeDefined();
+
+    controller.abort();
+
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    expect(upstreamSignal?.aborted).toBe(true);
+  });
+
   it("rejects invalid provider nutrition instead of returning invented defaults", async () => {
     vi.stubEnv("OPENAI_API_KEY", "test-server-key");
     vi.stubGlobal(

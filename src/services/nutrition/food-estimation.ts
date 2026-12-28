@@ -108,7 +108,10 @@ export function verifyFoodEstimateToken(token: string): FoodEstimatePayload {
   return parsed.data;
 }
 
-export async function interpretFoodDescription(description: string) {
+export async function interpretFoodDescription(
+  description: string,
+  signal?: AbortSignal,
+) {
   getSigningKey();
   let decoded: unknown;
   try {
@@ -168,6 +171,7 @@ export async function interpretFoodDescription(description: string) {
         },
         { role: "user", content: description },
       ],
+      signal,
     });
   } catch (error) {
     if (error instanceof OpenAiServiceError) {

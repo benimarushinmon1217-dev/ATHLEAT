@@ -13,10 +13,11 @@ import { consumeAiQuota } from "@/services/ai/rate-limit";
 import { interpretFoodDescription } from "@/services/nutrition/food-estimation";
 import { POST } from "./route";
 
-function request(description: string) {
+function request(description: string, signal?: AbortSignal) {
   return new Request("http://localhost/api/nutrition/interpret", {
     method: "POST",
     body: JSON.stringify({ description }),
+    signal,
   });
 }
 
@@ -33,6 +34,19 @@ describe("meal interpretation", () => {
 
   it("does not consume a request for invalid input", async () => {
     expect((await POST(request(" "))).status).toBe(400);
+    expect(consumeAiQuota).not.toHaveBeenCalled();
+    expect(interpretFoodDescription).not.toHaveBeenCalled();
+  });
+
+  it("returns an empty cancellation response before authentication or quota work", async () => {
+    const controller = new AbortController();
+    controller.abort();
+
+    const response = await POST(request("100 g oats", controller.signal));
+
+    expect(response.status).toBe(499);
+    expect(response.body).toBeNull();
+    expect(getAuthenticatedUser).not.toHaveBeenCalled();
     expect(consumeAiQuota).not.toHaveBeenCalled();
     expect(interpretFoodDescription).not.toHaveBeenCalled();
   });
@@ -86,10 +100,50 @@ describe("meal interpretation", () => {
     vi.mocked(consumeAiQuota).mockResolvedValue(0);
     vi.mocked(interpretFoodDescription).mockResolvedValue([]);
 
-    const response = await POST(request(" 100 g oats "));
+    const input = request(" 100 g oats ");
+    const response = await POST(input);
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
-    expect(interpretFoodDescription).toHaveBeenCalledWith("100 g oats");
+    expect(interpretFoodDescription).toHaveBeenCalledWith("100 g oats", input.signal);
+  });
+
+  it("does not start estimation when the caller disconnects during quota work", async () => {
+    const controller = new AbortController();
+    let resolveQuotaStarted!: () => void;
+    let resolveQuota!: (value: number | null) => void;
+    const quotaStarted = new Promise<void>((resolve) => {
+      resolveQuotaStarted = resolve;
+    });
+    vi.mocked(consumeAiQuota).mockImplementationOnce(() => {
+      resolveQuotaStarted();
+      return new Promise((resolve) => {
+        resolveQuota = resolve;
+      });
+    });
+
+    const responsePromise = POST(request("100 g oats", controller.signal));
+    await quotaStarted;
+    controller.abort();
+    resolveQuota(0);
+    const response = await responsePromise;
+
+    expect(response.status).toBe(499);
+    expect(response.body).toBeNull();
+    expect(interpretFoodDescription).not.toHaveBeenCalled();
+  });
+
+  it("returns an empty cancellation response when estimation is aborted", async () => {
+    const controller = new AbortController();
+    vi.mocked(consumeAiQuota).mockResolvedValue(0);
+    vi.mocked(interpretFoodDescription).mockImplementationOnce(async (_description, signal) => {
+      controller.abort();
+      throw signal?.reason ?? new Error("aborted");
+    });
+
+    const response = await POST(request("100 g oats", controller.signal));
+
+    expect(response.status).toBe(499);
+    expect(response.body).toBeNull();
   });
 });

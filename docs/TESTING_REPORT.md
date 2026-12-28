@@ -8,8 +8,9 @@
 | Focused local-food/provider tests | Passed 28/28. Alias lookup, exact serving basis, macros, and DOST-FNRI attribution are asserted; local matches remain provider-local. |
 | Local nutrition export regression | Account-export suite passed 11/11, including a logged PhilFCT row, owner filter, local source and scaled macros in the CSV, and an empty second-user mock. This is unit coverage, not a live authenticated export. |
 | Authenticated export route wiring | Route suite passed 7/7; the mocked server client is asserted as the same client passed to the export loader. This does not exercise cookie auth or database RLS. |
-| `node scripts/verify-release.mjs` | Passed lint, TypeScript, 467 tests across 92 files, production build, 4/4 disposable-runner guard tests, and 14/14 production HTTP smoke checks. |
+| `node scripts/verify-release.mjs` | Passed lint, TypeScript, 471 tests across 92 files, production build, 4/4 disposable-runner guard tests, and 14/14 production HTTP smoke checks. |
 | Auth callback failure paths | Callback route suite passed 5/5, including client initialization rejection, exchange rejection, returned Supabase error, missing code, and successful safe redirect. |
+| AI cancellation | Route, estimation, and shared OpenAI suites passed 18/18; cancellation signal propagation and timeout composition were verified with mocked fetch. No live provider call was made. |
 | Live providers and browser | Not run. No Open Food Facts request was made; export of a logged local food through a live authenticated app/database session remains open. |
 | Workout progression failure handling | Focused workout data/layout/message checks passed 13/13. Failed supplemental history list or details now produce an incomplete-data notice without blocking workout logging; pain and manual-mode messages retain priority. |
 
