@@ -1,0 +1,68 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/auth/server", () => ({ getAuthenticatedUser: vi.fn() }));
+vi.mock("@/services/food-data", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/services/food-data")>();
+  return { ...actual, searchFoodProviders: vi.fn() };
+});
+
+import { getAuthenticatedUser } from "@/lib/auth/server";
+import { FoodProviderError, searchFoodProviders } from "@/services/food-data";
+import { GET } from "./route";
+
+function request(query: string) {
+  return new Request(`http://localhost/api/nutrition/search${query}`);
+}
+
+describe("nutrition food search route", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.mocked(getAuthenticatedUser).mockResolvedValue(
+      { id: "nutrition-owner" } as Awaited<ReturnType<typeof getAuthenticatedUser>>,
+    );
+  });
+
+  it("requires authentication before searching providers", async () => {
+    vi.mocked(getAuthenticatedUser).mockResolvedValue(null);
+
+    const response = await GET(request("?q=rice"));
+
+    expect(response.status).toBe(401);
+    expect(searchFoodProviders).not.toHaveBeenCalled();
+  });
+
+  it.each(["?q=r", `?q=${"x".repeat(101)}`, "?q=rice&provider=invalid"])(
+    "rejects invalid search input without calling providers (%s)",
+    async (query) => {
+      const response = await GET(request(query));
+
+      expect(response.status).toBe(400);
+      expect(searchFoodProviders).not.toHaveBeenCalled();
+    },
+  );
+
+  it("trims the query and returns provider results privately", async () => {
+    const results = { results: [], errors: {} };
+    vi.mocked(searchFoodProviders).mockResolvedValue(results);
+
+    const response = await GET(request("?q=%20rice%20"));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+    await expect(response.json()).resolves.toEqual(results);
+    expect(searchFoodProviders).toHaveBeenCalledWith("rice", "all");
+  });
+
+  it("preserves provider rate-limit status and message", async () => {
+    vi.mocked(searchFoodProviders).mockRejectedValue(
+      new FoodProviderError("Open Food Facts is temporarily rate-limiting requests. Try again later.", 429),
+    );
+
+    const response = await GET(request("?q=rice"));
+
+    expect(response.status).toBe(429);
+    await expect(response.json()).resolves.toEqual({
+      error: "Open Food Facts is temporarily rate-limiting requests. Try again later.",
+    });
+  });
+});

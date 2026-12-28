@@ -19,7 +19,8 @@ describe("dashboard nutrition summary", () => {
       targets: { calories: 2200, protein_g: 120, carbohydrates_g: 275, fat_g: 70 },
     }));
 
-    expect(html).toContain("lg:grid-cols-[auto_1fr]");
+    expect(html).toContain("xl:grid-cols-[auto_1fr]");
+    expect(html).not.toContain("lg:grid-cols-[auto_1fr]");
   });
 
   it("shows meal counts and keeps wholly unknown calories unavailable", () => {

@@ -357,6 +357,22 @@ describe("local Philippines food search", () => {
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
+  it("shares one in-flight request for normalized duplicate searches", async () => {
+    let resolveResponse!: (response: Response) => void;
+    const pendingResponse = new Promise<Response>((resolve) => {
+      resolveResponse = resolve;
+    });
+    const fetchMock = vi.fn().mockReturnValue(pendingResponse);
+    vi.stubGlobal("fetch", fetchMock);
+
+    const first = searchOpenFoodFacts("local in-flight cache fixture");
+    const duplicate = searchOpenFoodFacts("  LOCAL  IN-FLIGHT CACHE FIXTURE ");
+    expect(fetchMock).toHaveBeenCalledOnce();
+
+    resolveResponse(json({ products: [] }));
+    await expect(Promise.all([first, duplicate])).resolves.toEqual([[], []]);
+  });
+
   it("does not cache failed provider responses", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(json({ message: "temporary upstream error" }, 500))

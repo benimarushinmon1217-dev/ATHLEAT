@@ -249,7 +249,12 @@ describe("workout server actions", () => {
       ["user_id", userId],
       ["status", "in_progress"],
     ]);
-    expect(mocks.revalidatePath).toHaveBeenCalledWith("/workouts");
+    expect(mocks.revalidatePath.mock.calls.map(([path]) => path)).toEqual([
+      "/workouts",
+      "/",
+      "/progress",
+      "/calendar",
+    ]);
   });
 
   it("keeps the completed-set validation message returned by the database", async () => {
