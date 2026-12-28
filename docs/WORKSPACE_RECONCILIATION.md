@@ -6,6 +6,8 @@ Phase 08A established the first verified commit for this workspace, `9d4d2ac6e72
 
 This checkpoint started from aligned local and GitHub `main` branches at `96d1002` (`feat: improve local nutrition and tracking reliability`). Verified code changes were authored on the dedicated `feature/autonomous-product-deepening` branch, committed as `e94df66`, then fast-forwarded and pushed to `main` without a merge commit. The pre-existing untracked `.serena/` directory was preserved and excluded from the changeset.
 
+The final reliability follow-up was then committed on `main` as `bcecdf1` (`fix: harden nutrition search and deletion verification`) and pushed to `origin/main` after a fresh fetch. The follow-up kept `.serena/` untracked and included only the reviewed source, tests, and progress documents.
+
 Before initialization, the directory was backed up to `D:\Ramoel\BACKUPS\ATHLEAT_20261205_122510_441` with a restricted ACL. Hashes were verified for 308 files, including one private environment file. The environment file was excluded from Git. The first commit represents the reviewed source snapshot. If an older checkout is found, use the comparison procedure below to evaluate its lineage and changes before any reconciliation.
 
 ## Preserve an independent backup
