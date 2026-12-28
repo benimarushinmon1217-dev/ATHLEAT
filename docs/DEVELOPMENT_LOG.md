@@ -1,5 +1,10 @@
 # Development log
 
+## 2026-12-27 instant-navigation follow-up
+
+- Added `src/app/(app)/loading.tsx` so the authenticated route group has an immediate accessible Suspense fallback while request-time data streams in. This addresses the Dashboard `connection()` Instant insight and gives the other authenticated routes the same response state.
+- Added a focused loading UI test. Lint, typecheck, 388 Vitest tests across 83 files, and production build passed. Signed-in development-overlay verification remains open.
+
 ## 2026-12-27 account deletion foundation
 
 - Added migration 21 for owner-scoped deletion requests, the seven-day recovery/cancel window, and a service-role-only purge RPC. The purge removes custom-exercise references in FK-safe order and claims at most 50 due accounts per call.

@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-27 instant-navigation follow-up
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Passed. |
+| `npm run typecheck` | Passed. |
+| `npm test -- --reporter=dot` | Passed 388 tests across 83 files, including the new route-loading UI test. |
+| `npm run build` | Passed. Dashboard and all other authenticated routes retain dynamic rendering; the loading file is included in the route group. |
+| Signed-in dev overlay | Not rechecked. The route-level Suspense fallback follows the installed Next.js `loading.tsx` convention; a signed-in local Supabase session was unavailable. |
+
 ## 2026-12-27 account deletion foundation
 
 | Check | Result |

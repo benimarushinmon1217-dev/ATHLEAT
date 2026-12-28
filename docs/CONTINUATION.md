@@ -1,5 +1,10 @@
 # Continuation
 
+## 2026-12-27 instant-navigation follow-up
+
+- Added the authenticated route-group `loading.tsx`, which gives Next.js a route-level Suspense fallback while uncached page data loads. It covers the Dashboard warning shown in the latest screenshot and supplies the same accessible fallback to other authenticated routes.
+- Lint, typecheck, 388 Vitest tests across 83 files, and production build passed. The authenticated development overlay could not be checked against a signed-in local Supabase session in this session.
+
 ## 2026-12-27 account deletion and release checkpoint
 
 - **Implemented** Added migration `20261206000000_account_deletion.sql`, owner-scoped request and cancel RPCs, the seven-day recovery period, the authenticated cron route, and a Settings panel. Request creation stays fail-closed until the external scheduler acknowledgement and both server credentials are present.

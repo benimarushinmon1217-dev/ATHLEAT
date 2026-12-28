@@ -1,7 +1,7 @@
 # Known issues
 
 - The user-created inbound firewall rule covers Supabase ports 54321–54324 and its reported address ranges exclude loopback. A later local health request to `127.0.0.1:54321` still timed out. The assistant's removal attempt returned Access Denied; rule removal is not confirmed. No local Supabase listener is currently running.
-- The latest run passed lint, TypeScript, 387 tests across 82 files, and production build. Authenticated dev-browser verification of the newest UI remains open because local Supabase loopback timed out and the user is away from the PC.
+- The latest run passed lint, TypeScript, 388 tests across 83 files, and production build. The authenticated route group now has a loading fallback for uncached navigation. Signed-in dev-browser verification of that warning remains open because local Supabase loopback timed out.
 - The latest `npm audit --omit=dev` found zero vulnerabilities. This does not verify provider credentials, hosted grants, or production configuration.
 - The nutrition summary tablet layout and same-date planner/saved-meal key collision were fixed with focused regression assertions. The earlier authenticated 189-combination route/theme/viewport run predates these changes.
 - Live local two-user RLS, schedule, RPC, quota concurrency, and nine-to-20 migration upgrade checks passed. Representative synthetic data survived the upgrade and its test Auth user was removed. Production grants, SMTP/recovery delivery, multi-device behavior, and OpenAI remain unverified. Public Open Food Facts lookup passed live.
