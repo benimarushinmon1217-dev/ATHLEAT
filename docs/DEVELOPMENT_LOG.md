@@ -2,8 +2,8 @@
 
 ## 2026-12-27 instant-navigation follow-up
 
-- Added `src/app/(app)/loading.tsx` so the authenticated route group has an immediate accessible Suspense fallback while request-time data streams in. This addresses the Dashboard `connection()` Instant insight and gives the other authenticated routes the same response state.
-- Added a focused loading UI test. Lint, typecheck, 388 Vitest tests across 83 files, and production build passed. Signed-in development-overlay verification remains open.
+- Added `src/app/(app)/loading.tsx` and explicit shared Suspense boundaries around request-time page content on Dashboard, Nutrition, Workouts, Progress, Calendar, and Settings. This keeps session-scoped data uncached while providing an immediate accessible fallback.
+- Added a focused Suspense fallback test. Lint, typecheck, 389 Vitest tests across 84 files, and production build passed. Signed-in development-overlay verification remains open; the route-group fallback alone did not clear the user's Nutrition insight.
 
 ## 2026-12-27 account deletion foundation
 

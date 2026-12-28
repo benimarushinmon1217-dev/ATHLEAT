@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
+import { AuthenticatedPageBoundary } from "@/components/layout/authenticated-page-boundary";
 import { ProfileLoadError } from "@/features/profile/components/profile-load-error";
 import { WorkoutTracker } from "@/features/workouts/components/workout-tracker";
 import { RoutineBuilder } from "@/features/workouts/components/routine-builder";
@@ -17,11 +18,19 @@ import { addCalendarDays, getLocalDateForTimeZone } from "@/lib/dates/local-date
 import { getAuthenticatedUser } from "@/lib/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export default async function WorkoutsPage({
-  searchParams,
-}: {
+type WorkoutsPageProps = {
   searchParams: Promise<{ period?: string | string[]; scheduleWeek?: string | string[] }>;
-}) {
+};
+
+export default function WorkoutsPage(props: WorkoutsPageProps) {
+  return (
+    <AuthenticatedPageBoundary>
+      <WorkoutsContent {...props} />
+    </AuthenticatedPageBoundary>
+  );
+}
+
+async function WorkoutsContent({ searchParams }: WorkoutsPageProps) {
   await connection();
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login?next=%2Fworkouts");

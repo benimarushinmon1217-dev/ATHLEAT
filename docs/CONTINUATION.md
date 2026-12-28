@@ -2,8 +2,8 @@
 
 ## 2026-12-27 instant-navigation follow-up
 
-- Added the authenticated route-group `loading.tsx`, which gives Next.js a route-level Suspense fallback while uncached page data loads. It covers the Dashboard warning shown in the latest screenshot and supplies the same accessible fallback to other authenticated routes.
-- Lint, typecheck, 388 Vitest tests across 83 files, and production build passed. The authenticated development overlay could not be checked against a signed-in local Supabase session in this session.
+- The first route-group `loading.tsx` did not clear the reported Nutrition insight in the user's browser. Added explicit shared Suspense boundaries around request-time content on Dashboard, Nutrition, Workouts, Progress, Calendar, and Settings, with one theme-aware fallback.
+- Lint, typecheck, 389 Vitest tests across 84 files, and production build passed. The authenticated development overlay could not be rechecked against a signed-in local Supabase session in this session.
 
 ## 2026-12-27 account deletion and release checkpoint
 

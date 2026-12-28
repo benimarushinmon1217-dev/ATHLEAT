@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { CalendarDays, Plus, ScanBarcode, Scale, Utensils } from "lucide-react";
 
+import { AuthenticatedPageBoundary } from "@/components/layout/authenticated-page-boundary";
 import { getRollingWeightTrend } from "@/domain/progress/analytics";
 import { ProfileLoadError } from "@/features/profile/components/profile-load-error";
 import { loadProfileWizardData } from "@/features/profile/data";
@@ -23,7 +24,15 @@ const scheduleLabel = new Intl.DateTimeFormat("en", { weekday: "short", month: "
 const dateAtUtc = (date: string) => new Date(`${date}T12:00:00Z`);
 const linkClass = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring";
 
-export default async function DashboardPage() {
+export default function DashboardPage() {
+  return (
+    <AuthenticatedPageBoundary>
+      <DashboardContent />
+    </AuthenticatedPageBoundary>
+  );
+}
+
+async function DashboardContent() {
   await connection();
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");

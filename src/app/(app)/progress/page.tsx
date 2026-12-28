@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
+import { AuthenticatedPageBoundary } from "@/components/layout/authenticated-page-boundary";
 import { ProgressDashboard } from "@/features/progress/components/progress-dashboard";
 import { ProfileLoadError } from "@/features/profile/components/profile-load-error";
 import { loadProgressData } from "@/features/progress/data";
@@ -8,11 +9,19 @@ import { readProgressSelection } from "@/features/progress/navigation";
 import { getAuthenticatedUser } from "@/lib/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export default async function ProgressPage({
-  searchParams,
-}: {
+type ProgressPageProps = {
   searchParams: Promise<{ view?: string | string[]; range?: string | string[] }>;
-}) {
+};
+
+export default function ProgressPage(props: ProgressPageProps) {
+  return (
+    <AuthenticatedPageBoundary>
+      <ProgressContent {...props} />
+    </AuthenticatedPageBoundary>
+  );
+}
+
+async function ProgressContent({ searchParams }: ProgressPageProps) {
   await connection();
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login?next=%2Fprogress");

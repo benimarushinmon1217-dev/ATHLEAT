@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import AppLoading from "./loading";
+import { AppLoading } from "@/components/layout/app-loading";
 
 describe("authenticated route loading UI", () => {
   it("announces pending content and renders theme-aware placeholders", () => {

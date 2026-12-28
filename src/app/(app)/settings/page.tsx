@@ -1,16 +1,25 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { ChevronRight, Palette, UserRound } from "lucide-react";
+import { AuthenticatedPageBoundary } from "@/components/layout/authenticated-page-boundary";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AccountDeletionPanel } from "@/features/account-deletion/panel";
 import { isAccountDeletionPurgeConfigured } from "@/features/account-deletion/availability";
 import { AccountDownloads } from "@/features/account/downloads";
 
-export default async function SettingsPage({
-  searchParams,
-}: {
+type SettingsPageProps = {
   searchParams: Promise<{ "account-deletion"?: string | string[] }>;
-}) {
+};
+
+export default function SettingsPage(props: SettingsPageProps) {
+  return (
+    <AuthenticatedPageBoundary>
+      <SettingsContent {...props} />
+    </AuthenticatedPageBoundary>
+  );
+}
+
+async function SettingsContent({ searchParams }: SettingsPageProps) {
   await connection();
   const params = await searchParams;
   const rawNotice = params["account-deletion"];

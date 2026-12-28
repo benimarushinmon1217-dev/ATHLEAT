@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { AuthenticatedPageBoundary } from "@/components/layout/authenticated-page-boundary";
 import { getCalendarWindow, getTrainingCalendarHref, groupCalendarActivity, type CalendarActivity, type CalendarView } from "@/features/calendar/calendar-window";
 import { loadWorkoutSchedule } from "@/features/workouts/schedule-data";
 import { getAuthenticatedUser } from "@/lib/auth/server";
@@ -15,9 +16,19 @@ const monthFormatter = new Intl.DateTimeFormat("en", { month: "long", year: "num
 const dateObject = (date: string) => new Date(`${date}T00:00:00.000Z`);
 const calendarHref = (date: string, view: CalendarView) => `/calendar?date=${date}&view=${view}`;
 
-export default async function CalendarPage({ searchParams }: {
+type CalendarPageProps = {
   searchParams: Promise<{ date?: string | string[]; view?: string | string[] }>;
-}) {
+};
+
+export default function CalendarPage(props: CalendarPageProps) {
+  return (
+    <AuthenticatedPageBoundary>
+      <CalendarContent {...props} />
+    </AuthenticatedPageBoundary>
+  );
+}
+
+async function CalendarContent({ searchParams }: CalendarPageProps) {
   await connection();
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login?next=%2Fcalendar");

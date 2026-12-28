@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
+import { AuthenticatedPageBoundary } from "@/components/layout/authenticated-page-boundary";
 import { NutritionTracker } from "@/features/nutrition/components/nutrition-tracker";
 import { loadSavedMeals } from "@/features/nutrition/saved-meals-data";
 import { loadFavoriteFoods } from "@/features/nutrition/favorite-foods-data";
@@ -26,11 +27,19 @@ import {
   logNutritionLoadFailure,
 } from "@/features/nutrition/load-error";
 
-export default async function NutritionPage({
-  searchParams,
-}: {
+type NutritionPageProps = {
   searchParams: Promise<{ date?: string | string[]; planDate?: string | string[] }>;
-}) {
+};
+
+export default function NutritionPage(props: NutritionPageProps) {
+  return (
+    <AuthenticatedPageBoundary>
+      <NutritionContent {...props} />
+    </AuthenticatedPageBoundary>
+  );
+}
+
+async function NutritionContent({ searchParams }: NutritionPageProps) {
   await connection();
   let user;
   try {

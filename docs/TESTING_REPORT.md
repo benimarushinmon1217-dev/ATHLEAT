@@ -6,9 +6,9 @@
 | --- | --- |
 | `npm run lint` | Passed. |
 | `npm run typecheck` | Passed. |
-| `npm test -- --reporter=dot` | Passed 388 tests across 83 files, including the new route-loading UI test. |
-| `npm run build` | Passed. Dashboard and all other authenticated routes retain dynamic rendering; the loading file is included in the route group. |
-| Signed-in dev overlay | Not rechecked. The route-level Suspense fallback follows the installed Next.js `loading.tsx` convention; a signed-in local Supabase session was unavailable. |
+| `npm test -- --reporter=dot` | Passed 389 tests across 84 files, including the Suspense fallback test. |
+| `npm run build` | Passed. Dashboard and all authenticated routes retain dynamic rendering. |
+| Signed-in dev overlay | Not rechecked. Explicit shared Suspense boundaries now wrap request-time content on all six authenticated pages. A signed-in local Supabase session was unavailable. |
 
 ## 2026-12-27 account deletion foundation
 
