@@ -373,6 +373,105 @@ describe("local Philippines food search", () => {
     await expect(Promise.all([first, duplicate])).resolves.toEqual([[], []]);
   });
 
+  it("aborts the upstream search when its caller cancels", async () => {
+    const controller = new AbortController();
+    let upstreamSignal: AbortSignal | undefined;
+    const fetchMock = vi.fn(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          upstreamSignal = init?.signal as AbortSignal;
+          upstreamSignal.addEventListener(
+            "abort",
+            () => reject(upstreamSignal?.reason),
+            { once: true },
+          );
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const search = searchFoodProviders(
+      "local abort fixture",
+      "open_food_facts",
+      controller.signal,
+    );
+    controller.abort();
+
+    await expect(search).rejects.toMatchObject({ name: "AbortError" });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(upstreamSignal?.aborted).toBe(true);
+  });
+
+  it("preserves cancellation while reading the upstream response body", async () => {
+    const controller = new AbortController();
+    let upstreamSignal: AbortSignal | undefined;
+    const fetchMock = vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
+      upstreamSignal = init?.signal as AbortSignal;
+      return Promise.resolve({
+        ok: true,
+        json: () =>
+          new Promise<unknown>((_resolve, reject) => {
+            if (upstreamSignal?.aborted) {
+              reject(upstreamSignal.reason);
+              return;
+            }
+            upstreamSignal?.addEventListener(
+              "abort",
+              () => reject(upstreamSignal?.reason),
+              { once: true },
+            );
+          }),
+      } as Response);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const search = searchFoodProviders(
+      "local body abort fixture",
+      "open_food_facts",
+      controller.signal,
+    );
+    await Promise.resolve();
+    controller.abort();
+
+    await expect(search).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  it("keeps one caller's cancellation from cancelling another search", async () => {
+    const firstController = new AbortController();
+    const secondController = new AbortController();
+    const resolveResponses: Array<(response: Response) => void> = [];
+    let upstreamSignal: AbortSignal | undefined;
+    const fetchMock = vi.fn(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        new Promise<Response>((resolve, reject) => {
+          resolveResponses.push(resolve);
+          const signal = init?.signal as AbortSignal;
+          upstreamSignal = signal;
+          signal.addEventListener("abort", () => reject(signal.reason), {
+            once: true,
+          });
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const first = searchFoodProviders(
+      "local independent abort fixture",
+      "open_food_facts",
+      firstController.signal,
+    );
+    const second = searchFoodProviders(
+      "local independent abort fixture",
+      "open_food_facts",
+      secondController.signal,
+    );
+    firstController.abort();
+
+    await expect(first).rejects.toMatchObject({ name: "AbortError" });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(upstreamSignal?.aborted).toBe(false);
+    resolveResponses[0]?.(json({ products: [] }));
+    await expect(second).resolves.toEqual({ results: [], errors: {} });
+  });
+
   it("does not cache failed provider responses", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(json({ message: "temporary upstream error" }, 500))

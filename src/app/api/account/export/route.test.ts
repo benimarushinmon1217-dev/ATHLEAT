@@ -94,5 +94,5 @@ describe("GET account export", () => {
     expect(response.status).toBe(413);
     expect(response.headers.has("content-disposition")).toBe(false);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
-  });
+  }, 30_000);
 });

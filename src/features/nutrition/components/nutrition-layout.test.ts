@@ -128,4 +128,15 @@ describe("nutrition page section order", () => {
       /preserveLocalResults\s*\? \[\.\.\.previous\.filter\(\(food\) => food\.provider === "local"\), \.\.\.matches\]/,
     );
   });
+
+  it("replaces a failed provider image with a neutral decorative thumbnail", () => {
+    const image = source.slice(
+      source.indexOf("function FoodThumbnail("),
+      source.indexOf("function sourceLabel(", source.indexOf("function FoodThumbnail(")),
+    );
+
+    expect(image).toContain("onError={() => setFailed(true)}");
+    expect(image).toMatch(/if \(failed\)[\s\S]*aria-hidden="true"[\s\S]*<Utensils size=\{18\}/);
+    expect(source).toContain("<FoodThumbnail key={food.imageUrl} src={food.imageUrl} />");
+  });
 });

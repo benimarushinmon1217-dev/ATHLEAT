@@ -11,6 +11,15 @@ function isPublicKey(key) {
   }
 }
 
+function isServiceRoleKey(key) {
+  if (typeof key !== "string" || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(key)) return false;
+  try {
+    return JSON.parse(Buffer.from(key.split(".")[1], "base64url").toString("utf8"))?.role === "service_role";
+  } catch {
+    return false;
+  }
+}
+
 export function requireDisposableSupabase(env = process.env) {
   if (env.ATHLEAT_TEST_DISPOSABLE !== "1") {
     throw new Error("Set ATHLEAT_TEST_DISPOSABLE=1 after confirming the test stack is disposable.");
@@ -23,6 +32,15 @@ export function requireDisposableSupabase(env = process.env) {
     throw new Error("Supply the disposable stack's publishable or legacy anon key.");
   }
   return { url: localUrl, key };
+}
+
+export function requireDisposableServiceRole(env = process.env) {
+  const { url, key } = requireDisposableSupabase(env);
+  const serviceKey = env.ATHLEAT_TEST_SUPABASE_SERVICE_KEY;
+  if (!isServiceRoleKey(serviceKey)) {
+    throw new Error("Supply the loopback disposable stack's service_role JWT for deletion lifecycle verification.");
+  }
+  return { url, key, serviceKey };
 }
 
 export function fetchDisposableSupabase(input, options = {}) {

@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fetchDisposableSupabase, requireDisposableSupabase } from "./disposable-supabase.mjs";
+import {
+  fetchDisposableSupabase,
+  requireDisposableServiceRole,
+  requireDisposableSupabase,
+} from "./disposable-supabase.mjs";
 
 const env = {
   ATHLEAT_TEST_DISPOSABLE: "1",
@@ -21,6 +25,27 @@ test("rejects privileged keys before contacting any service", () => {
     assert.throws(() => requireDisposableSupabase({ ...env, ATHLEAT_TEST_SUPABASE_KEY: key }), /publishable or legacy anon/);
   }
   assert.equal(requireDisposableSupabase({ ...env, ATHLEAT_TEST_SUPABASE_KEY: jwt("anon") }).key, jwt("anon"));
+});
+
+test("requires the explicit disposal opt-in and service_role JWT for deletion verification", () => {
+  assert.throws(() => requireDisposableServiceRole(env), /service_role JWT/);
+  assert.throws(() => requireDisposableServiceRole({
+    ...env,
+    ATHLEAT_TEST_SUPABASE_SERVICE_KEY: jwt("anon"),
+  }), /service_role JWT/);
+  assert.throws(() => requireDisposableServiceRole({
+    ...env,
+    ATHLEAT_TEST_DISPOSABLE: "",
+    ATHLEAT_TEST_SUPABASE_SERVICE_KEY: jwt("service_role"),
+  }), /disposable/);
+  assert.deepEqual(requireDisposableServiceRole({
+    ...env,
+    ATHLEAT_TEST_SUPABASE_SERVICE_KEY: jwt("service_role"),
+  }), {
+    url: env.ATHLEAT_TEST_SUPABASE_URL,
+    key: env.ATHLEAT_TEST_SUPABASE_KEY,
+    serviceKey: jwt("service_role"),
+  });
 });
 
 test("blocks off-origin fetches and disables HTTP redirects", async (context) => {

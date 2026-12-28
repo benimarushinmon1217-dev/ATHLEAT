@@ -18,6 +18,7 @@ import {
 export async function searchFoodProviders(
   query: string,
   provider: FoodSearchProvider,
+  signal?: AbortSignal,
 ): Promise<ProviderSearchResult> {
   if (provider === "usda") {
     throw new FoodProviderConfigurationError(
@@ -26,13 +27,13 @@ export async function searchFoodProviders(
   }
 
   if (provider === "open_food_facts") {
-    return { results: await searchOpenFoodFacts(query), errors: {} };
+    return { results: await searchOpenFoodFacts(query, signal), errors: {} };
   }
 
   const localResults = searchLocalPhilippineFoods(query);
   // shortcut: local hits omit packaged matches, add an on-demand OFF path if users need both.
   if (localResults.length > 0) return { results: localResults, errors: {} };
-  return { results: await searchOpenFoodFacts(query), errors: {} };
+  return { results: await searchOpenFoodFacts(query, signal), errors: {} };
 }
 
 export async function getFoodProviderDetail(

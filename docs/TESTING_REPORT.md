@@ -1,5 +1,19 @@
 # Testing report
 
+## 2026-12-29 final reliability pass
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` and `npm run typecheck` | Passed in the full local release runner. |
+| `npm test` | Passed 454 tests across 90 files after two workload-heavy tests received explicit 30-second per-test timeouts. The global timeout is unchanged. |
+| `npm run build` | Passed on Next.js 16.4.5 in the full local release runner; no runtime source changed after that build. |
+| Disposable runner guard tests | Passed 4/4, including loopback-only and `service_role` checks. |
+| Production HTTP smoke | Passed 14/14 routes and assets; protected pages redirected and private APIs returned 401 without a session. |
+| Live account deletion lifecycle | Passed against the loopback-only disposable Supabase project with synthetic users: seven-day deadline, cancellation and re-request, owner isolation, ordinary-user purge denial, and service-role purge/removal. |
+| Combined live runner | The first run stopped at two five-second test timeouts. After increasing only those tests' local limits, the full suite and database lifecycle passed separately; the combined `--live` runner was not rerun as a single command. |
+| External providers and browser | No new Open Food Facts or OpenAI call, and no new browser image-failure simulation. Earlier authenticated responsive browser checks remain documented below. |
+| Disposable cleanup | The local stack was stopped, its volume retained, and no listener remains on ports 54321–54324 or 3528. The temporary firewall rule is not present. |
+
 ## 2026-12-29 full-stack local verification
 
 | Check | Result |

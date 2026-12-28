@@ -10,8 +10,8 @@ import { getAuthenticatedUser } from "@/lib/auth/server";
 import { FoodProviderError, searchFoodProviders } from "@/services/food-data";
 import { GET } from "./route";
 
-function request(query: string) {
-  return new Request(`http://localhost/api/nutrition/search${query}`);
+function request(query: string, signal?: AbortSignal) {
+  return new Request(`http://localhost/api/nutrition/search${query}`, { signal });
 }
 
 describe("nutrition food search route", () => {
@@ -44,13 +44,32 @@ describe("nutrition food search route", () => {
   it("trims the query and returns provider results privately", async () => {
     const results = { results: [], errors: {} };
     vi.mocked(searchFoodProviders).mockResolvedValue(results);
+    const searchRequest = request("?q=%20rice%20");
 
-    const response = await GET(request("?q=%20rice%20"));
+    const response = await GET(searchRequest);
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
     await expect(response.json()).resolves.toEqual(results);
-    expect(searchFoodProviders).toHaveBeenCalledWith("rice", "all");
+    expect(searchFoodProviders).toHaveBeenCalledWith(
+      "rice",
+      "all",
+      searchRequest.signal,
+    );
+  });
+
+  it("does not report a cancelled provider request as a search failure", async () => {
+    const controller = new AbortController();
+    const searchRequest = request("?q=rice", controller.signal);
+    vi.mocked(searchFoodProviders).mockImplementation(async (_query, _provider, signal) => {
+      controller.abort();
+      throw signal?.reason;
+    });
+
+    const response = await GET(searchRequest);
+
+    expect(response.status).toBe(499);
+    await expect(response.text()).resolves.toBe("");
   });
 
   it("preserves provider rate-limit status and message", async () => {

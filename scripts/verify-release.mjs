@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { fetchDisposableSupabase, requireDisposableSupabase } from "../tests/integration/disposable-supabase.mjs";
+import { fetchDisposableSupabase, requireDisposableServiceRole } from "../tests/integration/disposable-supabase.mjs";
 
 const workspace = fileURLToPath(new URL("../", import.meta.url));
 const args = process.argv.slice(2);
@@ -27,7 +27,7 @@ const npmCommand = (script) => {
 
 if (live) {
   try {
-    const { url, key } = requireDisposableSupabase();
+    const { url, key } = requireDisposableServiceRole();
     const response = await fetchDisposableSupabase(`${url}/auth/v1/health`, { headers: { apikey: key } }).catch(() => null);
     if (!response?.ok) throw new Error("Disposable Supabase Auth is unreachable or rejected the local key.");
     await response.body?.cancel();

@@ -27,11 +27,82 @@ const SEARCH_CACHE_TTL_MS = 5 * 60_000;
 const SEARCH_CACHE_LIMIT = 64;
 const SEARCH_RATE_LIMIT_COOLDOWN_MS = 60_000;
 // shortcut: process-local cache only; use shared storage if this runs on multiple app instances.
+type PendingSearch = {
+  controller: AbortController;
+  request: Promise<FoodReference[]>;
+  subscribers: number;
+  settled: boolean;
+};
 const searchCache = new Map<
   string,
-  { expiresAt: number; request: Promise<FoodReference[]> }
+  { expiresAt: number; results: FoodReference[] }
 >();
+const pendingSearches = new Map<string, PendingSearch>();
 let searchRateLimitedUntil = 0;
+
+function rememberSearch(key: string, results: FoodReference[]) {
+  searchCache.delete(key);
+  searchCache.set(key, {
+    expiresAt: Date.now() + SEARCH_CACHE_TTL_MS,
+    results,
+  });
+  while (searchCache.size > SEARCH_CACHE_LIMIT) {
+    const oldestKey = searchCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    searchCache.delete(oldestKey);
+  }
+}
+
+function waitForSearch(
+  key: string,
+  entry: PendingSearch,
+  signal?: AbortSignal,
+) {
+  if (signal?.aborted) {
+    return Promise.reject(
+      signal.reason ?? new DOMException("The operation was aborted.", "AbortError"),
+    );
+  }
+
+  entry.subscribers += 1;
+  return new Promise<FoodReference[]>((resolve, reject) => {
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      signal?.removeEventListener("abort", abort);
+      entry.subscribers -= 1;
+      if (entry.subscribers === 0 && !entry.settled) {
+        if (pendingSearches.get(key) === entry) pendingSearches.delete(key);
+        entry.controller.abort(signal?.reason);
+      }
+    };
+    const abort = () => {
+      release();
+      reject(
+        signal?.reason ?? new DOMException("The operation was aborted.", "AbortError"),
+      );
+    };
+
+    signal?.addEventListener("abort", abort, { once: true });
+    if (signal?.aborted) {
+      abort();
+      return;
+    }
+    entry.request.then(
+      (results) => {
+        if (released) return;
+        release();
+        resolve(results);
+      },
+      (error) => {
+        if (released) return;
+        release();
+        reject(error);
+      },
+    );
+  });
+}
 
 function optionalNumber(...values: unknown[]) {
   return firstNumber(...values.map(asNonNegativeNumber));
@@ -205,12 +276,18 @@ function normalizeProduct(value: unknown): FoodReference | null {
 const missingBarcode = "No Open Food Facts product matched that barcode.";
 const unexpectedResponse = "Open Food Facts returned an unexpected response. Try again later.";
 
-async function fetchOpenFoodFacts(url: URL, notFoundMessage?: string) {
+async function fetchOpenFoodFacts(
+  url: URL,
+  notFoundMessage?: string,
+  signal?: AbortSignal,
+) {
   let response: Response;
   try {
     response = await fetch(url, {
       cache: "no-store",
-      signal: AbortSignal.timeout(8000),
+      signal: signal
+        ? AbortSignal.any([signal, AbortSignal.timeout(8000)])
+        : AbortSignal.timeout(8000),
       headers: {
         Accept: "application/json",
         "User-Agent": OPEN_FOOD_FACTS_CONTACT
@@ -218,7 +295,8 @@ async function fetchOpenFoodFacts(url: URL, notFoundMessage?: string) {
           : "ATHLEAT/0.1.0",
       },
     });
-  } catch {
+  } catch (error) {
+    if (signal?.aborted) throw signal.reason ?? error;
     throw new FoodProviderError(
       "Open Food Facts could not be reached. Try again shortly.",
     );
@@ -237,14 +315,18 @@ async function fetchOpenFoodFacts(url: URL, notFoundMessage?: string) {
   }
   try {
     return await response.json();
-  } catch {
+  } catch (error) {
+    if (signal?.aborted) throw signal.reason ?? error;
     throw new FoodProviderError(
       "Open Food Facts returned an unreadable response. Try again later.",
     );
   }
 }
 
-async function fetchOpenFoodFactsSearch(query: string) {
+async function fetchOpenFoodFactsSearch(
+  query: string,
+  signal?: AbortSignal,
+) {
   const url = new URL(`${OPEN_FOOD_FACTS_BASE}/cgi/search.pl`);
   url.searchParams.set("search_terms", query);
   url.searchParams.set("search_simple", "1");
@@ -253,7 +335,7 @@ async function fetchOpenFoodFactsSearch(query: string) {
   url.searchParams.set("page_size", "10");
   url.searchParams.set("fields", FIELDS);
 
-  const result = asRecord(await fetchOpenFoodFacts(url));
+  const result = asRecord(await fetchOpenFoodFacts(url, undefined, signal));
   if (!Array.isArray(result?.products)) {
     throw new FoodProviderError(unexpectedResponse);
   }
@@ -262,15 +344,23 @@ async function fetchOpenFoodFactsSearch(query: string) {
     .filter((food): food is FoodReference => !!food);
 }
 
-export async function searchOpenFoodFacts(query: string) {
+export async function searchOpenFoodFacts(
+  query: string,
+  signal?: AbortSignal,
+) {
   const key = query.trim().replace(/\s+/g, " ").toLowerCase();
+  if (signal?.aborted) {
+    throw signal.reason ?? new DOMException("The operation was aborted.", "AbortError");
+  }
   const cached = searchCache.get(key);
   if (cached && cached.expiresAt > Date.now()) {
     searchCache.delete(key);
     searchCache.set(key, cached);
-    return cached.request;
+    return cached.results;
   }
   if (cached) searchCache.delete(key);
+  const pending = pendingSearches.get(key);
+  if (pending) return waitForSearch(key, pending, signal);
   if (searchRateLimitedUntil > Date.now()) {
     throw new FoodProviderError(
       "Open Food Facts is temporarily rate-limiting requests. Try again later.",
@@ -278,29 +368,33 @@ export async function searchOpenFoodFacts(query: string) {
     );
   }
 
-  const entry = {
-    expiresAt: Date.now() + SEARCH_CACHE_TTL_MS,
-    request: fetchOpenFoodFactsSearch(query),
+  const controller = new AbortController();
+  const request = fetchOpenFoodFactsSearch(query, controller.signal);
+  const entry: PendingSearch = {
+    controller,
+    request,
+    subscribers: 0,
+    settled: false,
   };
-  searchCache.set(key, entry);
-  while (searchCache.size > SEARCH_CACHE_LIMIT) {
-    const oldestKey = searchCache.keys().next().value;
-    if (oldestKey === undefined) break;
-    searchCache.delete(oldestKey);
-  }
-
-  try {
-    return await entry.request;
-  } catch (error) {
-    if (searchCache.get(key) === entry) searchCache.delete(key);
-    if (
-      error instanceof FoodProviderError &&
-      (error.status === 429 || error.message.includes("temporarily rate-limiting requests"))
-    ) {
-      searchRateLimitedUntil = Date.now() + SEARCH_RATE_LIMIT_COOLDOWN_MS;
-    }
-    throw error;
-  }
+  pendingSearches.set(key, entry);
+  void request.then(
+    (results) => {
+      entry.settled = true;
+      if (pendingSearches.get(key) === entry) pendingSearches.delete(key);
+      if (!controller.signal.aborted) rememberSearch(key, results);
+    },
+    (error) => {
+      entry.settled = true;
+      if (pendingSearches.get(key) === entry) pendingSearches.delete(key);
+      if (
+        error instanceof FoodProviderError &&
+        (error.status === 429 || error.message.includes("temporarily rate-limiting requests"))
+      ) {
+        searchRateLimitedUntil = Date.now() + SEARCH_RATE_LIMIT_COOLDOWN_MS;
+      }
+    },
+  );
+  return waitForSearch(key, entry, signal);
 }
 
 export async function getOpenFoodFactsProduct(barcode: string) {

@@ -29,11 +29,17 @@ export async function GET(request: Request) {
   }
 
   try {
-    return NextResponse.json(
-      await searchFoodProviders(parsed.data.q, parsed.data.provider),
-      { headers: { "Cache-Control": "private, no-store" } },
+    const result = await searchFoodProviders(
+      parsed.data.q,
+      parsed.data.provider,
+      request.signal,
     );
+    if (request.signal.aborted) return new Response(null, { status: 499 });
+    return NextResponse.json(result, {
+      headers: { "Cache-Control": "private, no-store" },
+    });
   } catch (error) {
+    if (request.signal.aborted) return new Response(null, { status: 499 });
     if (error instanceof FoodProviderError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowDown, Plus, Search, Trash2, Utensils } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -97,6 +97,33 @@ function formatNutrient(value: number | null, unit: string) {
 
 function formatCalories(value: number | null) {
   return value === null ? "Unavailable" : `${Number(value.toFixed(0))} kcal`;
+}
+
+function FoodThumbnail({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <span
+        aria-hidden="true"
+        className="grid size-13 shrink-0 place-items-center rounded-lg border border-blue-50 bg-ice text-muted-foreground"
+      >
+        <Utensils size={18} />
+      </span>
+    );
+  }
+
+  return (
+    <Image
+      src={src}
+      alt=""
+      width={52}
+      height={52}
+      unoptimized
+      onError={() => setFailed(true)}
+      className="size-13 shrink-0 rounded-lg border border-blue-50 object-cover"
+    />
+  );
 }
 
 function sourceLabel(source: FoodReference["provider"]) {
@@ -897,14 +924,7 @@ export function NutritionTracker({
               >
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   {food.imageUrl && (
-                    <Image
-                      src={food.imageUrl}
-                      alt=""
-                      width={52}
-                      height={52}
-                      unoptimized
-                      className="size-13 shrink-0 rounded-lg border border-blue-50 object-cover"
-                    />
+                    <FoodThumbnail key={food.imageUrl} src={food.imageUrl} />
                   )}
                   <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-midnight">

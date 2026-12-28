@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { createClient } from "@supabase/supabase-js";
-import { fetchDisposableSupabase, requireDisposableSupabase } from "./disposable-supabase.mjs";
+import { fetchDisposableSupabase, requireDisposableServiceRole } from "./disposable-supabase.mjs";
 
-const { url, key } = requireDisposableSupabase();
+const { url, key, serviceKey } = requireDisposableServiceRole();
 const quotaWindow = Number(process.env.ATHLEAT_TEST_QUOTA_WINDOW_SECONDS ?? "600");
 if (quotaWindow !== 600 && (!Number.isInteger(quotaWindow) || quotaWindow < 10 || quotaWindow > 30)) {
   throw new Error("Use the default 600-second quota window or a matching disposable reset window of 10–30 seconds.");
 }
 
-const client = () => createClient(url, key, {
+const client = (apiKey = key) => createClient(url, apiKey, {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   global: { fetch: fetchDisposableSupabase },
 });
@@ -18,6 +18,14 @@ const client = () => createClient(url, key, {
 function must(result, operation) {
   if (result.error) throw new Error(`${operation} failed (${result.error.code ?? result.error.status ?? "unknown"})`);
   return result.data;
+}
+
+function assertDeniedOrNoRows(result, operation) {
+  assert.ok(
+    result.error?.code === "42501" ||
+      (!result.error && Array.isArray(result.data) && result.data.length === 0),
+    operation,
+  );
 }
 
 async function createSyntheticUser() {
@@ -41,6 +49,7 @@ const owner = await createSyntheticUser();
 const other = await createSyntheticUser();
 const anonymous = client();
 const db = owner.connection;
+const serviceDb = client(serviceKey);
 const profile = must(await db.from("profiles").select("id,timezone").eq("id", owner.id).single(), "signup profile");
 const profileInput = {
   p_display_name: "Synthetic user", p_age_years: 30, p_height_cm: 175,
@@ -344,11 +353,70 @@ if (quotaWindow !== 600) {
   assert.equal(must(await db.rpc("consume_ai_quota"), "consume after reset"), 0);
 }
 
-for (const actor of [owner, other]) {
-  const signOut = await actor.connection.auth.signOut();
-  assert.ifError(signOut.error);
-  const session = must(await actor.connection.auth.getSession(), "signed-out session");
-  assert.equal(session.session, null);
+for (const requester of [db, other.connection, anonymous]) {
+  assert.ok((await requester.rpc("purge_due_account_deletions")).error,
+    "Only the service role may execute the purge RPC");
 }
+assert.ok((await anonymous.rpc("request_account_deletion")).error,
+  "Anonymous callers cannot request account deletion");
 
-console.log("Passed two-user auth and targets, favorites, meal copying and conversion, workout scheduling, record isolation and concurrent AI quota checks.");
+const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+const initialDeletion = must(await db.rpc("request_account_deletion"), "request account deletion");
+assert.equal(initialDeletion.length, 1);
+assert.equal(Date.parse(initialDeletion[0].delete_after) - Date.parse(initialDeletion[0].requested_at), sevenDaysMs);
+assert.deepEqual(must(await other.connection.from("account_deletion_requests")
+  .select("user_id").eq("user_id", owner.id), "deletion request isolation"), []);
+const unauthorizedRequestUpdate = await other.connection.from("account_deletion_requests")
+  .update({ delete_after: new Date(0).toISOString() }).eq("user_id", owner.id).select("user_id");
+assertDeniedOrNoRows(unauthorizedRequestUpdate, "Another user cannot change the owner's deletion deadline");
+const unauthorizedRequestDelete = await other.connection.from("account_deletion_requests")
+  .delete().eq("user_id", owner.id).select("user_id");
+assertDeniedOrNoRows(unauthorizedRequestDelete, "Another user cannot remove the owner's deletion request");
+const requestAfterIsolation = must(await serviceDb.from("account_deletion_requests")
+  .select("requested_at,delete_after").eq("user_id", owner.id).single(), "verify protected deletion request");
+assert.equal(Date.parse(requestAfterIsolation.requested_at), Date.parse(initialDeletion[0].requested_at));
+assert.equal(Date.parse(requestAfterIsolation.delete_after), Date.parse(initialDeletion[0].delete_after));
+
+assert.equal(must(await db.rpc("cancel_account_deletion"), "cancel account deletion"), true);
+assert.deepEqual(must(await serviceDb.from("account_deletion_requests").select("user_id")
+  .eq("user_id", owner.id), "verify cancellation"), []);
+assert.equal(must(await db.from("profiles").select("id").eq("id", owner.id).single(),
+  "profile remains after cancellation").id, owner.id);
+assert.equal(must(await db.auth.getUser(), "auth remains after cancellation").user.id, owner.id);
+
+const finalDeletion = must(await db.rpc("request_account_deletion"), "re-request account deletion");
+assert.equal(finalDeletion.length, 1);
+assert.equal(Date.parse(finalDeletion[0].delete_after) - Date.parse(finalDeletion[0].requested_at), sevenDaysMs);
+const dueBefore = must(await serviceDb.from("account_deletion_requests").select("user_id")
+  .lte("delete_after", new Date().toISOString()), "check for unrelated due deletion requests");
+assert.deepEqual(dueBefore, [], "Refuse to purge when an unrelated deletion request is already due");
+const forcedDueDate = new Date(Date.now() - 60_000).toISOString();
+const forcedRequestedAt = new Date(Date.parse(forcedDueDate) - sevenDaysMs).toISOString();
+const forcedDue = must(await serviceDb.from("account_deletion_requests")
+  .update({ requested_at: forcedRequestedAt, delete_after: forcedDueDate }).eq("user_id", owner.id)
+  .select("user_id,requested_at,delete_after").single(), "force only synthetic request due on loopback");
+assert.equal(forcedDue.user_id, owner.id);
+assert.ok(Date.parse(forcedDue.delete_after) <= Date.now());
+assert.equal(Date.parse(forcedDue.delete_after) - Date.parse(forcedDue.requested_at), sevenDaysMs);
+const dueForPurge = must(await serviceDb.from("account_deletion_requests").select("user_id")
+  .lte("delete_after", new Date().toISOString()), "verify due deletion isolation");
+assert.deepEqual(dueForPurge, [{ user_id: owner.id }], "Purge only the synthetic owner request");
+assert.equal(must(await serviceDb.rpc("purge_due_account_deletions"), "purge due synthetic account"), 1);
+const removedAuth = await serviceDb.auth.admin.getUserById(owner.id);
+assert.ok(removedAuth.error?.status === 404 || (!removedAuth.error && removedAuth.data?.user === null),
+  "The synthetic Auth user is permanently removed after purge");
+assert.deepEqual(must(await serviceDb.from("profiles").select("id").eq("id", owner.id),
+  "verify profile cascade after purge"), []);
+assert.deepEqual(must(await serviceDb.from("account_deletion_requests").select("user_id")
+  .eq("user_id", owner.id), "verify deletion request cleanup"), []);
+assert.equal(must(await other.connection.auth.getUser(), "other account survives purge").user.id, other.id);
+assert.equal(must(await serviceDb.from("profiles").select("id").eq("id", other.id).single(),
+  "other profile survives purge").id, other.id);
+
+const signOut = await other.connection.auth.signOut();
+assert.ifError(signOut.error);
+const session = must(await other.connection.auth.getSession(), "signed-out session");
+assert.equal(session.session, null);
+must(await serviceDb.auth.admin.deleteUser(other.id), "remove remaining synthetic integration user");
+
+console.log("Passed two-user auth and targets, local food, meal copying and conversion, workout scheduling, record isolation, concurrent AI quota checks, and account deletion lifecycle.");

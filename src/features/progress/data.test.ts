@@ -155,7 +155,7 @@ describe("Progress data access", () => {
       maintenance: { status: "unstable_weight" },
     });
     expect(result.profileMaintenanceCalories).toBe(2542);
-  });
+  }, 30_000);
 
   it("includes a goal that became active on the first day of a completed report", async () => {
     const userId = "00000000-0000-4000-8000-000000000001";

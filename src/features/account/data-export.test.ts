@@ -137,7 +137,7 @@ describe("account export", () => {
   });
 
   it("treats full-width formula prefixes as text even after invisible characters", () => {
-    for (const prefix of ["＝", "＋", "－", "＠", "\u200b＝", "\u2060＋", "\u200e＠"]) {
+    for (const prefix of ["＝", "＋", "－", "＠", "\u200b＝", "\u2060＋", "\u200e＠", "\uFEFF="]) {
       const csv = serializeExport("workouts", { workouts: [{ name: `${prefix}text` }] });
       expect(csv).toContain(`"'${prefix}text"`);
     }

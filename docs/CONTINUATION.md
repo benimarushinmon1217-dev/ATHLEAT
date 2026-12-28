@@ -1,4 +1,15 @@
-## 2026-12-29 expanded verification and final review
+## 2026-12-29 final reliability pass
+
+- Nutrition search now forwards client cancellation to Open Food Facts. Same-query requests still share one upstream fetch, and the upstream request is cancelled only when every waiting caller has left. The existing eight-second timeout and provider rate-limit handling remain. Route and provider tests cover caller cancellation, response-body cancellation, and shared-search behavior.
+- Failed food thumbnails now fall back to a neutral utensil tile. Account export regression coverage includes the UTF-8 BOM formula prefix. These changes have focused source-wiring and serialization tests.
+- The guarded disposable integration now covers account deletion end to end: exact seven-day deadline, owner cancellation, re-request, cross-account isolation, denial of ordinary-user purge, and service-role purge of only the synthetic account. Live verification passed on the loopback-only project.
+- A loaded-host run exposed two five-second timeout flakes in the 12-month Progress calculation and the 9 MiB export-size fixture. Those two cases now have 30-second per-test limits; the global test timeout is unchanged. The full suite then passed all 454 tests across 90 files.
+- **Verified** `npm run lint`, `npm run typecheck`, `npm test` (454/454), `npm run build`, four disposable-runner guard tests, 14/14 production HTTP smoke checks, and the guarded local Supabase lifecycle. The full local runner passed before the test-only timeout change; the full suite and live lifecycle passed separately afterward.
+- **Cleanup** The disposable Supabase stack was stopped with its volume preserved. No listener remains on ports 54321–54324 or 3528; the temporary firewall rule is not present. `.serena/` remains untracked and untouched.
+- **Still open** Production scheduling and account-deletion operations, hosted Auth callbacks and SMTP/recovery delivery, OpenAI and provider live calls, an upgrade rehearsal through migrations 21–22, and owner decisions for public support contact, privacy/terms, license, and hosting. No hosted project or production data was accessed.
+- **Next** Rehearse the migration upgrade through versions 21–22 on a separate disposable database, then verify hosted operational configuration only after those owner and infrastructure decisions are available.
+
+## 2026-12-29 expanded verification and final review (prior checkpoint)
 
 - Training progression now uses the latest 50 completed workouts while visible period statistics and working-set history remain scoped to the selected week or month. Failures in the supplemental progression fetch do not block the Training page. A regression test confirms that three older comparable sessions can produce advice.
 - Account-deletion availability now matches the purge route's exact `ATHLEAT_ACCOUNT_PURGE_SCHEDULED=true` check. Progress chart points are announced as dated graphics rather than inactive buttons.
@@ -6,7 +17,7 @@
 - **Verified** Lint, TypeScript, 449 tests across 90 files, production build, 14/14 unauthenticated HTTP smoke routes, and `npm audit --audit-level=low` (zero advisories) passed. The local PhilFCT integration was rerun after aligning its data-type snapshot with the application action.
 - **Cleanup and boundaries** The new disposable stack was stopped and its synthetic volume preserved; pre-existing local volumes were untouched. Ports 54321–54324 and 3528 have no listener. Windows initially denied removal of `ATHLEAT_LocalSupabase_Inbound_Block`, but the final read-only check found no matching rule in ActiveStore or PersistentStore. No hosted Supabase or production data was accessed, and no live food-provider or OpenAI request was made.
 - **Source control** Commit `e94df66` was fast-forwarded to local `main` and pushed to GitHub `origin/main`. The unrelated `.serena/` directory remains untracked and preserved.
-- **Still open** Account-deletion request/cancel/purge needs live integration coverage; the external scheduler, hosted callbacks, SMTP/recovery delivery, and OpenAI remain unverified. Public support contact, privacy/terms, license, hosting and launch configuration need owner decisions.
+- **At this checkpoint** Account-deletion request/cancel/purge still needed live coverage. The later result is recorded in the final reliability pass above; the external scheduler, hosted callbacks, SMTP/recovery delivery, and OpenAI remain unverified. Public support contact, privacy/terms, license, hosting and launch configuration need owner decisions.
 
 ## 2026-12-29 autonomous product reliability follow-up
 
