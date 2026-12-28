@@ -354,6 +354,7 @@ export function NutritionTracker({
   ) {
     setDetailPending(true);
     setFeedback("");
+    setSelectedFood(null);
     setSelectedCustomFood(null);
     try {
       const response = await fetch(

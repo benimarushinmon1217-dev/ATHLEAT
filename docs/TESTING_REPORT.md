@@ -1,5 +1,17 @@
 # Testing report
 
+## 2026-12-28 nutrition and training workflow verification
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Passed with no diagnostics. |
+| `npm run typecheck` | Passed. |
+| `npm test` | Passed 401 tests across 84 files. |
+| `npm run build` | Passed on Next.js 16.4.5; authenticated application routes and APIs build as dynamic routes. |
+| `node tests/integration/production-http-smoke.mjs` | Passed all 14 loopback HTTP checks, including anonymous redirects and API 401 responses. This does not test authenticated writes. |
+| Nutrition, AI, and workout actions | Focused suites passed: nutrition component source-wiring checks 8/8, AI quota/interpretation coverage 14 across 3 files, workout action coverage 18/18. No UI click simulation was run. |
+| Authenticated and provider flows | Not run. Local ports 3000 and 54321–54324 were unreachable; hosted Supabase health was unavailable. The local environment has no USDA or OpenAI key. No hosted data or live provider calls were used. |
+
 ## 2026-12-27 instant-navigation follow-up
 
 | Check | Result |

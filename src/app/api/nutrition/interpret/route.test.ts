@@ -53,6 +53,19 @@ describe("meal interpretation", () => {
     expect(interpretFoodDescription).not.toHaveBeenCalled();
   });
 
+  it("returns a service error when quota storage is unavailable without contacting the provider", async () => {
+    vi.mocked(consumeAiQuota).mockResolvedValue(null);
+
+    const response = await POST(request("100 g oats"));
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toEqual({
+      error: "AI usage limits are temporarily unavailable. You can still use food search.",
+    });
+    expect(consumeAiQuota).toHaveBeenCalledOnce();
+    expect(interpretFoodDescription).not.toHaveBeenCalled();
+  });
+
   it("returns private results when the user has quota", async () => {
     vi.mocked(consumeAiQuota).mockResolvedValue(0);
     vi.mocked(interpretFoodDescription).mockResolvedValue([]);

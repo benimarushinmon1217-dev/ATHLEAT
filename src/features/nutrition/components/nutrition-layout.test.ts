@@ -46,6 +46,64 @@ describe("nutrition page section order", () => {
     expect(source).toMatch(/id="barcode-tools"[\s\S]{0,190}lookupBarcode\(barcode\)/);
   });
 
+  it("clears the previous food before loading a newly selected food", () => {
+    const selectFood = source.slice(
+      source.indexOf("async function selectFood("),
+      source.indexOf("function chooseCustomFood(", source.indexOf("async function selectFood(")),
+    );
+
+    expect(selectFood).toMatch(
+      /setSelectedFood\(null\);\s*setSelectedCustomFood\(null\);\s*try\s*\{/,
+    );
+  });
+
+  it("wires search submissions and result selection through the food APIs", () => {
+    expect(source).toMatch(
+      /event\.preventDefault\(\);\s*setDescribedFood\(null\);\s*void searchFoods\(query\.trim\(\), provider\);/,
+    );
+    expect(source).toMatch(
+      /new URLSearchParams\(\{\s*q: searchTerm,\s*provider: selectedProvider,/,
+    );
+    expect(source).toMatch(
+      /fetch\(`\/api\/nutrition\/search\?\$\{params\}`,\s*\{\s*signal: controller\.signal,/,
+    );
+    expect(source).toMatch(
+      /onClick=\{\(\) => void selectFood\(food,[\s\S]{0,260}\)\}/,
+    );
+    expect(source).toMatch(
+      /fetch\(\s*`\/api\/nutrition\/foods\/\$\{food\.provider\}\/\$\{encodeURIComponent\(food\.providerId\)\}`/,
+    );
+  });
+
+  it("passes the chosen portion, meal category, and viewed date into the save action", () => {
+    const submitFoodLog = source.slice(
+      source.indexOf("function submitFoodLog("),
+      source.indexOf("function submitCustomFood(", source.indexOf("function submitFoodLog(")),
+    );
+
+    expect(source).toMatch(/type="date"\s+name="date"[\s\S]{0,80}defaultValue=\{localDate\}/);
+    expect(source).toMatch(/type="number"[\s\S]{0,180}value=\{quantity\}[\s\S]{0,100}setQuantity\(event\.target\.value\)/);
+    expect(source).toMatch(/<select\s+value=\{mealType\}[\s\S]{0,130}setMealType\(event\.target\.value as MealType\)/);
+    expect(submitFoodLog).toMatch(
+      /logFood\(\{[\s\S]*?quantity,[\s\S]*?quantityUnit: selectedDetails\.basisUnit,[\s\S]*?mealType,[\s\S]*?localDate,\s*\}\)/,
+    );
+  });
+
+  it("shows save failures without refreshing and refreshes nutrition totals after success", () => {
+    const submitFoodLog = source.slice(
+      source.indexOf("function submitFoodLog("),
+      source.indexOf("function submitCustomFood(", source.indexOf("function submitFoodLog(")),
+    );
+    const failure = submitFoodLog.indexOf("if (!result.ok)");
+    const refresh = submitFoodLog.indexOf("router.refresh()");
+
+    expect(submitFoodLog).toContain("setFeedback(result.error);");
+    expect(failure).toBeGreaterThan(-1);
+    expect(refresh).toBeGreaterThan(failure);
+    expect(submitFoodLog.slice(failure, refresh)).toContain("return;");
+    expect(submitFoodLog).toContain('setFeedback("Food added to your meal.");');
+  });
+
   it("keeps the planner and saved-meal reset keys distinct when their dates match", () => {
     expect(source).toContain('key={`meal-planner-${planDate}`}');
     expect(source).toContain('key={`saved-meals-${localDate}`}');

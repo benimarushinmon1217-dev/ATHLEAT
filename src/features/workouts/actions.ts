@@ -504,9 +504,15 @@ export async function finishWorkout(
     .eq("status", "in_progress")
     .select("id")
     .maybeSingle();
-  if (error || !data) {
-    return failure("Complete at least one set before finishing this workout.");
+  if (error) {
+    if (
+      error.message.includes("Complete at least one set before finishing a workout")
+    ) {
+      return failure("Complete at least one set before finishing this workout.");
+    }
+    return failure("The workout could not be finished. Refresh and try again.");
   }
+  if (!data) return failure("The active workout could not be found. Refresh and try again.");
   revalidateWorkouts();
   return { ok: true };
 }

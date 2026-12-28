@@ -8,11 +8,20 @@ const mocks = vi.hoisted(() => ({
   insertedExercise: vi.fn(),
   updatedSet: vi.fn(),
   insertedSet: vi.fn(),
+  deletedSet: vi.fn(),
+  deletedExercise: vi.fn(),
+  setLookupFilter: vi.fn(),
+  workoutExerciseFilter: vi.fn(),
   setFilter: vi.fn(),
   setUpdateResult: vi.fn(),
+  setLookupResult: vi.fn(),
+  setDeleteResult: vi.fn(),
+  workoutMutationResult: vi.fn(),
+  workoutLookupResult: vi.fn(),
   setReadResult: vi.fn(),
   updatedWorkout: vi.fn(),
   deletedWorkout: vi.fn(),
+  workoutLookupFilter: vi.fn(),
   workoutFilter: vi.fn(),
   rpc: vi.fn(),
 }));
@@ -37,6 +46,9 @@ import {
   renameWorkout,
   saveWorkoutSet,
   startWorkout,
+  finishWorkout,
+  deleteWorkoutSet,
+  removeWorkoutExercise,
 } from "@/features/workouts/actions";
 
 const userId = "00000000-0000-4000-8000-000000000001";
@@ -69,13 +81,20 @@ function createSupabaseMock() {
   };
   const workoutExerciseQuery = {
     select: vi.fn(() => workoutExerciseQuery),
-    eq: vi.fn(() => workoutExerciseQuery),
+    eq: vi.fn((column, value) => {
+      mocks.workoutExerciseFilter(column, value);
+      return workoutExerciseQuery;
+    }),
     order: vi.fn(() => workoutExerciseQuery),
     limit: vi.fn(async () => ({ data: [], error: null })),
     maybeSingle: vi.fn(async () => ({
-      data: { workout_id: workoutId },
+      data: { id: exerciseId, workout_id: workoutId },
       error: null,
     })),
+    delete: vi.fn(() => {
+      mocks.deletedExercise();
+      return workoutExerciseQuery;
+    }),
     insert: vi.fn((row) => {
       mocks.insertedExercise(row);
       return Promise.resolve({ error: null });
@@ -83,8 +102,11 @@ function createSupabaseMock() {
   };
   const workoutsLookup = {
     select: vi.fn(() => workoutsLookup),
-    eq: vi.fn(() => workoutsLookup),
-    maybeSingle: vi.fn(async () => ({ data: { id: workoutId }, error: null })),
+    eq: vi.fn((column, value) => {
+      mocks.workoutLookupFilter(column, value);
+      return workoutsLookup;
+    }),
+    maybeSingle: vi.fn(async () => mocks.workoutLookupResult()),
     update: vi.fn((row) => {
       mocks.updatedWorkout(row);
       return workoutMutation;
@@ -111,19 +133,25 @@ function createSupabaseMock() {
       return workoutMutation;
     }),
     select: vi.fn(() => workoutMutation),
-    maybeSingle: vi.fn(async () => ({
-      data: { id: workoutId },
-      error: null,
-    })),
+    maybeSingle: vi.fn(async () => mocks.workoutMutationResult()),
   };
   const setLookup = {
     select: vi.fn(() => setLookup),
-    eq: vi.fn(() => setLookup),
-    maybeSingle: vi.fn(async () => ({
-      data: { workout_exercise_id: exerciseId, completed: false, updated_at: setUpdatedAt },
-      error: null,
-    })),
-    then: (resolve: (result: unknown) => unknown) => Promise.resolve(mocks.setReadResult()).then(resolve),
+    eq: vi.fn((column, value) => {
+      mocks.setLookupFilter(column, value);
+      return setLookup;
+    }),
+    maybeSingle: vi.fn(async () => mocks.setLookupResult()),
+    then: (resolve: (result: unknown) => unknown) =>
+      Promise.resolve(mocks.setReadResult()).then(resolve),
+  };
+  const setDelete = {
+    eq: vi.fn((column, value) => {
+      mocks.setFilter(column, value);
+      return setDelete;
+    }),
+    select: vi.fn(() => setDelete),
+    maybeSingle: vi.fn(async () => mocks.setDeleteResult()),
   };
   const setUpdate = {
     update: vi.fn((row) => {
@@ -136,6 +164,10 @@ function createSupabaseMock() {
     }),
     select: vi.fn(() => setUpdate),
     maybeSingle: vi.fn(async () => mocks.setUpdateResult()),
+    delete: vi.fn(() => {
+      mocks.deletedSet();
+      return setDelete;
+    }),
     insert: vi.fn(async (row) => {
       mocks.insertedSet(row);
       return { error: null };
@@ -163,6 +195,13 @@ describe("workout server actions", () => {
     mocks.getAuthenticatedUser.mockResolvedValue({ id: userId });
     mocks.rpc.mockResolvedValue({ data: true, error: null });
     mocks.setUpdateResult.mockReturnValue({ data: { id: setId }, error: null });
+    mocks.setLookupResult.mockReturnValue({
+      data: { id: setId, workout_exercise_id: exerciseId, completed: false, updated_at: setUpdatedAt },
+      error: null,
+    });
+    mocks.setDeleteResult.mockReturnValue({ data: { id: setId }, error: null });
+    mocks.workoutMutationResult.mockReturnValue({ data: { id: workoutId }, error: null });
+    mocks.workoutLookupResult.mockReturnValue({ data: { id: workoutId }, error: null });
     mocks.setReadResult.mockReturnValue({ data: [], error: null });
     const { supabase } = createSupabaseMock();
     mocks.createSupabaseServerClient.mockResolvedValue(supabase);
@@ -198,6 +237,108 @@ describe("workout server actions", () => {
       name: "Upper body",
       timezone: "Asia/Manila",
     });
+  });
+
+  it("finishes an active workout for its authenticated owner and refreshes history", async () => {
+    const result = await finishWorkout({ workoutId });
+
+    expect(result).toEqual({ ok: true });
+    expect(mocks.updatedWorkout).toHaveBeenCalledWith({ status: "completed" });
+    expect(mocks.workoutFilter.mock.calls).toEqual([
+      ["id", workoutId],
+      ["user_id", userId],
+      ["status", "in_progress"],
+    ]);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/workouts");
+  });
+
+  it("keeps the completed-set validation message returned by the database", async () => {
+    mocks.workoutMutationResult.mockReturnValue({
+      data: null,
+      error: {
+        code: "P0001",
+        message: "Complete at least one set before finishing a workout",
+      },
+    });
+
+    const result = await finishWorkout({ workoutId });
+
+    expect(result).toEqual({
+      ok: false,
+      error: "Complete at least one set before finishing this workout.",
+    });
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("reports a database failure separately from missing completed sets", async () => {
+    mocks.workoutMutationResult.mockReturnValue({
+      data: null,
+      error: { code: "08006", message: "Connection refused" },
+    });
+
+    const result = await finishWorkout({ workoutId });
+
+    expect(result).toEqual({
+      ok: false,
+      error: "The workout could not be finished. Refresh and try again.",
+    });
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("reports a missing active workout without implying that its sets are incomplete", async () => {
+    mocks.workoutMutationResult.mockReturnValue({ data: null, error: null });
+
+    const result = await finishWorkout({ workoutId });
+
+    expect(result).toEqual({
+      ok: false,
+      error: "The active workout could not be found. Refresh and try again.",
+    });
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("deletes a set only after an owner-scoped lookup and refreshes workout history", async () => {
+    const result = await deleteWorkoutSet({ id: setId });
+
+    expect(result).toEqual({ ok: true });
+    expect(mocks.setLookupFilter.mock.calls).toEqual([
+      ["id", setId],
+      ["user_id", userId],
+    ]);
+    expect(mocks.deletedSet).toHaveBeenCalledOnce();
+    expect(mocks.setFilter.mock.calls).toEqual([
+      ["id", setId],
+      ["user_id", userId],
+    ]);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/workouts");
+  });
+
+  it("does not delete or refresh when the requested set is unavailable", async () => {
+    mocks.setLookupResult.mockReturnValue({ data: null, error: null });
+
+    const result = await deleteWorkoutSet({ id: setId });
+
+    expect(result).toMatchObject({ ok: false, error: "That set could not be found." });
+    expect(mocks.deletedSet).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("removes an exercise only from the owner's active workout", async () => {
+    const result = await removeWorkoutExercise({ workoutId, workoutExerciseId: exerciseId });
+
+    expect(result).toEqual({ ok: true });
+    expect(mocks.workoutLookupFilter.mock.calls).toEqual([
+      ["id", workoutId],
+      ["user_id", userId],
+      ["status", "in_progress"],
+    ]);
+    expect(mocks.deletedExercise).toHaveBeenCalledOnce();
+    expect(mocks.workoutExerciseFilter.mock.calls).toEqual([
+      ["id", exerciseId],
+      ["workout_id", workoutId],
+      ["user_id", userId],
+    ]);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/workouts");
   });
 
   it("stores a newly entered 100 lbs as 100 lbs", async () => {

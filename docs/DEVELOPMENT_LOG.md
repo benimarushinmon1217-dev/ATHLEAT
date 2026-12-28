@@ -1,5 +1,13 @@
 # Development log
 
+## 2026-12-28 nutrition and training workflow verification
+
+- Prevented a failed provider detail lookup from leaving the previously selected food available to log. Added regression coverage for search-to-detail wiring, quantity, meal category, selected local date, save feedback, and refresh after a successful save. These component checks verify source wiring; the repository has no installed DOM/browser interaction runner.
+- Added coverage for the meal-interpretation 503 quota-unavailable path, confirming the OpenAI estimator is not called when durable quota storage cannot be checked. The screenshot's Open Food Facts 502 is provider-specific; `provider=all` can return partial results with HTTP 200.
+- `finishWorkout` now reports the database's no-completed-set validation separately from a database failure and a missing active workout. Added action coverage for finish, set deletion, and exercise removal.
+- Passed lint, TypeScript, 401 Vitest tests across 84 files, production build, and all 14 checks in `tests/integration/production-http-smoke.mjs`.
+- Authenticated persistence and live provider checks remain blocked: localhost ports 3000 and 54321–54324 were unreachable, the hosted Supabase health request was unavailable, and no USDA or OpenAI key is configured. No hosted data or live provider was called.
+
 ## 2026-12-27 instant-navigation follow-up
 
 - Added `src/app/(app)/loading.tsx` and explicit shared Suspense boundaries around request-time page content on Dashboard, Nutrition, Workouts, Progress, Calendar, and Settings. This keeps session-scoped data uncached while providing an immediate accessible fallback.

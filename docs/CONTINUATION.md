@@ -1,5 +1,11 @@
 # Continuation
 
+## 2026-12-28 nutrition and training follow-up
+
+- **Completed locally** Prevented a failed food detail lookup from retaining the previous selection; added tests for food search/detail/save wiring and AI quota-storage failure. Workout completion now separates database validation, outage, and missing-active-session messages; action tests cover finish, set delete, and exercise removal.
+- **Checks** Lint, typecheck, 401 tests across 84 files, production build, and 14 unauthenticated HTTP smoke checks passed. The nutrition component checks are source-wiring assertions, not browser interactions.
+- **Still blocked** Real signed-in meal persistence, workout-to-Progress UI verification, and provider calls were not run. No local Supabase ports or localhost:3000 listener were reachable; hosted health was unavailable; USDA/OpenAI keys are not configured. Use a disposable database and synthetic account for the next authenticated pass.
+
 ## 2026-12-27 instant-navigation follow-up
 
 - The first route-group `loading.tsx` did not clear the reported Nutrition insight in the user's browser. Added explicit shared Suspense boundaries around request-time content on Dashboard, Nutrition, Workouts, Progress, Calendar, and Settings, with one theme-aware fallback.

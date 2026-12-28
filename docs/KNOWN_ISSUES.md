@@ -1,5 +1,6 @@
 # Known issues
 
+- The 2026-12-28 workflow pass verified mocked meal/workout actions and unauthenticated HTTP behavior only. Authenticated saves and progress updates remain unverified because localhost ports 3000 and 54321–54324 were unreachable and hosted Supabase health could not be reached from this session. USDA and OpenAI credentials are absent; the source-wiring tests do not simulate UI clicks.
 - The user-created inbound firewall rule covers Supabase ports 54321–54324 and its reported address ranges exclude loopback. A later local health request to `127.0.0.1:54321` still timed out. The assistant's removal attempt returned Access Denied; rule removal is not confirmed. No local Supabase listener is currently running.
 - The latest run passed lint, TypeScript, 389 tests across 84 files, and production build. The six authenticated pages that explicitly wait for request time now place that work behind a shared Suspense boundary. Signed-in dev-browser verification of the Next.js insight remains open because local Supabase loopback timed out.
 - The latest `npm audit --omit=dev` found zero vulnerabilities. This does not verify provider credentials, hosted grants, or production configuration.
