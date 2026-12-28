@@ -87,6 +87,7 @@ async function WorkoutsContent({ searchParams }: WorkoutsPageProps) {
         activeWorkout={data.activeWorkout}
         history={data.history}
         progressionSessions={data.progressionSessions}
+        progressionHistoryIncomplete={data.progressionHistoryIncomplete}
         period={period}
         weightUnit={weightUnit}
       />

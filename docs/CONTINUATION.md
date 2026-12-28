@@ -1,10 +1,11 @@
 ## 2026-12-29 Philippine home-cooked catalog expansion
 
 - Added three additional local-first references: pancit molo (PhilFCT R100, w/ MLP), adobong langka at sitaw with ground chicken, and bangus en tocho with mustasa. Names retain the exact source recipe qualifiers and serving basis; query aliases do not generalize the recipe's nutrient values to other household versions.
-- **Verified** Focused local food/provider tests passed 28/28. The nutrition export regression checks a logged PhilFCT row, owner filter, serialized local source and scaled macros, and an empty second-user mock (11/11 account-export tests). `node scripts/verify-release.mjs` passed lint, TypeScript, 456 tests across 90 files, production build, four disposable-runner guard tests, and 14/14 production HTTP smoke checks.
+- **Verified** Focused local food/provider tests passed 28/28. The nutrition export regression checks a logged PhilFCT row, owner filter, serialized local source and scaled macros, and an empty second-user mock (11/11 account-export tests). The latest `node scripts/verify-release.mjs` passed lint, TypeScript, 462 tests across 91 files, production build, four disposable-runner guard tests, and 14/14 production HTTP smoke checks.
 - **Verified** The account-export route test now supplies a sentinel server client and asserts it reaches the export loader for account and date-ranged nutrition downloads (7/7 route tests). This covers route wiring only, not Supabase RLS.
+- **Verified** Workout progression data failures now set a separate incomplete-history state while keeping workout logging available. The advice message preserves pain, manual, and invalid-target priorities; query/detail failures and message priorities pass 13/13 focused workout checks.
 - No live food provider was called. Existing all-provider behavior still returns sourced local matches without using Open Food Facts.
-- **Still open** Exporting an actually logged local PhilFCT entry through a live authenticated app/database session has not been verified end to end; the previous synthetic database and account-deletion checks remain valid.
+- **Blocked** Exporting an actually logged local PhilFCT entry through the authenticated disposable app/database remains unverified. The firewall rule is absent, Windows returned Access Denied when this session tried to recreate it, and Docker is unavailable; no local stack was started.
 - **Next** Verify a logged local food in the owner's nutrition export and keep it absent from the second synthetic user's results. Then repeat signed-in meal/workout/Progress journeys.
 
 ## 2026-12-29 final reliability pass

@@ -29,4 +29,12 @@ describe("training page layout", () => {
     expect(routines).toContain("startWorkoutRoutine(routine.id)");
     expect(routines).toContain("saveWorkoutRoutine({ id: editingId");
   });
+
+  it("explains when progression history could not be loaded", () => {
+    const tracker = readSource("workout-tracker.tsx");
+    const advice = readSource("progression-advice.tsx");
+
+    expect(tracker).toContain("historyIncomplete={progressionHistoryIncomplete}");
+    expect(advice).toContain("getProgressionAdviceMessage");
+  });
 });

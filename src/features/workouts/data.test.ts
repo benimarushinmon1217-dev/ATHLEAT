@@ -176,6 +176,7 @@ describe("workout data reads", () => {
     expect(result.error).toBeNull();
     expect(result.history).toEqual([]);
     expect(result.progressionSessions).toHaveLength(1);
+    expect(result.progressionHistoryIncomplete).toBe(false);
     const [, recentSessions] = result.progressionSessions[0];
     expect(recentSessions).toHaveLength(3);
     expect(
@@ -216,6 +217,44 @@ describe("workout data reads", () => {
       activeWorkout: null,
       history: [],
       progressionSessions: [],
+      progressionHistoryIncomplete: true,
+      error: null,
+    });
+  });
+
+  it("warns when supplemental progression details fail without blocking workout logging", async () => {
+    const userId = "00000000-0000-4000-8000-000000000001";
+    const result = await loadWorkoutPageData(
+      createWorkoutPageSupabaseMock([], {
+        exercise_library: [{ data: [], error: null }],
+        custom_exercises: [{ data: [], error: null }],
+        workouts: [
+          { data: null, error: null },
+          { data: [], error: null },
+          {
+            data: [{
+              id: "older",
+              user_id: userId,
+              status: "completed",
+              completed_at: "2026-10-01T12:00:00.000Z",
+              timezone: "Asia/Manila",
+            }],
+            error: null,
+          },
+        ],
+        workout_exercises: [{ data: null, error: { message: "network unavailable" } }],
+      }),
+      userId,
+      "2026-12-28",
+      "Asia/Manila",
+      "week",
+    );
+
+    expect(result).toMatchObject({
+      activeWorkout: null,
+      history: [],
+      progressionSessions: [],
+      progressionHistoryIncomplete: true,
       error: null,
     });
   });

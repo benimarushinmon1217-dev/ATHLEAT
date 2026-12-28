@@ -14,7 +14,10 @@ const messages: Record<ReturnType<typeof evaluateProgression>, string> = {
   consider_load: "You met the rep target across three comparable sessions. If the sets still feel manageable and your technique is steady, consider the smallest available load increase.",
 };
 
-export function ProgressionAdvice({ sessions }: { sessions: WorkingSession[] }) {
+export function ProgressionAdvice({ sessions, historyIncomplete }: {
+  sessions: WorkingSession[];
+  historyIncomplete: boolean;
+}) {
   const [strategy, setStrategy] = useState<ProgressionStrategy>("double");
   const [target, setTarget] = useState("12");
   const [minimum, setMinimum] = useState("8");
@@ -23,6 +26,13 @@ export function ProgressionAdvice({ sessions }: { sessions: WorkingSession[] }) 
   const validTarget = Number.isInteger(Number(target)) && Number(target) >= 1 && Number(target) <= 30 &&
     (strategy !== "double" || (Number.isInteger(Number(minimum)) && Number(minimum) >= 1 && Number(minimum) < Number(target)));
   const fieldClass = "min-h-11 rounded-lg border border-input bg-background px-2 text-foreground";
+  const message = getProgressionAdviceMessage({
+    strategy,
+    pain,
+    validTarget,
+    historyIncomplete,
+    result,
+  });
 
   return (
     <details className="mt-4 border-t border-border pt-3 text-sm">
@@ -61,8 +71,28 @@ export function ProgressionAdvice({ sessions }: { sessions: WorkingSession[] }) 
         )}
       </div>
       <p className="mt-3 text-foreground" aria-live="polite">
-        {strategy === "manual" ? messages.manual : pain === "present" ? "Progression suggestions are paused for this exercise." : !validTarget ? "Enter valid repetition targets." : messages[result]}
+        {message}
       </p>
     </details>
   );
+}
+
+export function getProgressionAdviceMessage({
+  strategy,
+  pain,
+  validTarget,
+  historyIncomplete,
+  result,
+}: {
+  strategy: ProgressionStrategy;
+  pain: "unknown" | "absent" | "present";
+  validTarget: boolean;
+  historyIncomplete: boolean;
+  result: ReturnType<typeof evaluateProgression>;
+}) {
+  if (pain === "present") return "Progression suggestions are paused for this exercise.";
+  if (strategy === "manual") return messages.manual;
+  if (!validTarget) return "Enter valid repetition targets.";
+  if (historyIncomplete) return "Historical progression data could not be fully verified. This suggestion may be incomplete.";
+  return messages[result];
 }

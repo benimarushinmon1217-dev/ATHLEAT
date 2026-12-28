@@ -149,6 +149,7 @@ export function WorkoutTracker({
   activeWorkout,
   history,
   progressionSessions,
+  progressionHistoryIncomplete,
   period,
   weightUnit,
 }: {
@@ -157,6 +158,7 @@ export function WorkoutTracker({
   activeWorkout: WorkoutWithExercises | null;
   history: WorkoutWithExercises[];
   progressionSessions: Array<[string, WorkingSession[]]>;
+  progressionHistoryIncomplete: boolean;
   period: WorkoutPeriod;
   weightUnit: WeightUnit;
 }) {
@@ -506,6 +508,7 @@ export function WorkoutTracker({
                   <WorkingPerformanceHistory sessions={exerciseWorkingSessions} unit={selectedWeightUnit} />
                   <ProgressionAdvice
                     sessions={progressionByExercise.get(latest.key) ?? []}
+                    historyIncomplete={progressionHistoryIncomplete}
                   />
                 </article>
               );

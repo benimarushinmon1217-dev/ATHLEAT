@@ -143,6 +143,7 @@ export async function loadWorkoutPageData(
       activeWorkout: null,
       history: [] as WorkoutWithExercises[],
       progressionSessions: [],
+      progressionHistoryIncomplete: false,
       error,
     };
   }
@@ -186,6 +187,9 @@ export async function loadWorkoutPageData(
     history: historyDetails.workouts,
     progressionSessions: Array.from(
       collectWorkingSessions(progressionHistory).entries(),
+    ),
+    progressionHistoryIncomplete: Boolean(
+      progressionResult.error || progressionDetails.error,
     ),
     error: activeDetails.error ?? historyDetails.error,
   };
