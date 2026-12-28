@@ -19,25 +19,7 @@ import {
 } from "@/lib/dates/local-date";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
-
-const QUERY_PAGE_SIZE = 500;
-const QUERY_ID_BATCH_SIZE = 100;
-
-async function fetchAllPages<T>(
-  queryPage: (from: number, to: number) => PromiseLike<{
-    data: T[] | null;
-    error: unknown | null;
-  }>,
-) {
-  const rows: T[] = [];
-  for (let from = 0; ; from += QUERY_PAGE_SIZE) {
-    const { data, error } = await queryPage(from, from + QUERY_PAGE_SIZE - 1);
-    if (error) return { data: null, error };
-    const page = data ?? [];
-    rows.push(...page);
-    if (page.length < QUERY_PAGE_SIZE) return { data: rows, error: null };
-  }
-}
+import { fetchAllInIdBatches, fetchAllPages } from "@/lib/supabase/paginated-read";
 
 export async function loadProgressData(
   supabase: SupabaseClient<Database>,
@@ -196,10 +178,9 @@ export async function loadProgressData(
   const workoutIds = workoutRecords.map((workout) => workout.id);
   let workoutDetails: WorkoutWithExercises[] = [];
   if (workoutIds.length) {
-    const exercises: WorkoutExerciseRecord[] = [];
-    for (let index = 0; index < workoutIds.length; index += QUERY_ID_BATCH_SIZE) {
-      const workoutIdBatch = workoutIds.slice(index, index + QUERY_ID_BATCH_SIZE);
-      const exerciseResult = await fetchAllPages((from, to) =>
+    const exerciseResult = await fetchAllInIdBatches(
+      workoutIds,
+      (workoutIdBatch, from, to) =>
         supabase
           .from("workout_exercises")
           .select("*")
@@ -208,23 +189,21 @@ export async function loadProgressData(
           .order("position", { ascending: true })
           .order("id", { ascending: true })
           .range(from, to),
-      );
-      if (exerciseResult.error) {
-        return {
-          error: exerciseResult.error,
-          profile,
-          analytics: null,
-          comparisonAnalytics: null,
-          rangeDates: [],
-        };
-      }
-      exercises.push(...(exerciseResult.data ?? []) as WorkoutExerciseRecord[]);
+    );
+    if (exerciseResult.error) {
+      return {
+        error: exerciseResult.error,
+        profile,
+        analytics: null,
+        comparisonAnalytics: null,
+        rangeDates: [],
+      };
     }
+    const exercises = (exerciseResult.data ?? []) as WorkoutExerciseRecord[];
     const exerciseIds = exercises.map((exercise) => exercise.id);
-    const sets: WorkoutSetRecord[] = [];
-    for (let index = 0; index < exerciseIds.length; index += QUERY_ID_BATCH_SIZE) {
-      const exerciseIdBatch = exerciseIds.slice(index, index + QUERY_ID_BATCH_SIZE);
-      const setResult = await fetchAllPages((from, to) =>
+    const setResult = await fetchAllInIdBatches(
+      exerciseIds,
+      (exerciseIdBatch, from, to) =>
         supabase
           .from("workout_sets")
           .select(
@@ -235,18 +214,17 @@ export async function loadProgressData(
           .order("set_number", { ascending: true })
           .order("id", { ascending: true })
           .range(from, to),
-      );
-      if (setResult.error) {
-        return {
-          error: setResult.error,
-          profile,
-          analytics: null,
-          comparisonAnalytics: null,
-          rangeDates: [],
-        };
-      }
-      sets.push(...(setResult.data ?? []) as WorkoutSetRecord[]);
+    );
+    if (setResult.error) {
+      return {
+        error: setResult.error,
+        profile,
+        analytics: null,
+        comparisonAnalytics: null,
+        rangeDates: [],
+      };
     }
+    const sets = (setResult.data ?? []) as WorkoutSetRecord[];
     workoutDetails = workoutRecords.map((workout) => ({
       ...workout,
       exercises: exercises

@@ -43,6 +43,10 @@ function createSupabaseMock(calls: string[]) {
         calls.push(`in:${table}:${column}:${values.join(",")}`);
         return query;
       }),
+      range: vi.fn((from: number, to: number) => {
+        calls.push(`range:${table}:${from}:${to}`);
+        return Promise.resolve({ data: [], error: null });
+      }),
       order: vi.fn((column: string) => {
         calls.push(`order:${table}:${column}`);
         return query;
@@ -96,6 +100,10 @@ function createWorkoutPageSupabaseMock(
         }),
         order: vi.fn((column: string, options?: { ascending?: boolean }) => {
           calls.push(`order:${table}:${column}:${options?.ascending ?? true}`);
+          return query;
+        }),
+        range: vi.fn((from: number, to: number) => {
+          calls.push(`range:${table}:${from}:${to}`);
           return query;
         }),
         limit: vi.fn((value: number) => {
@@ -194,6 +202,114 @@ describe("workout data reads", () => {
     expect(recentQuery).toContain("eq:workouts:status:completed");
     expect(recentQuery).toContain("order:workouts:completed_at:false");
     expect(recentQuery).toContain("limit:workouts:50");
+  });
+
+  it("loads custom exercises and workout details beyond the Supabase response cap", async () => {
+    const userId = "00000000-0000-4000-8000-000000000001";
+    const workout = {
+      id: "workout-large",
+      user_id: userId,
+      name: "High volume",
+      notes: "",
+      status: "completed",
+      started_at: "2026-12-28T08:00:00.000Z",
+      completed_at: "2026-12-28T09:00:00.000Z",
+      timezone: "Asia/Manila",
+      created_at: "2026-12-28T08:00:00.000Z",
+      updated_at: "2026-12-28T09:00:00.000Z",
+    };
+    const exercises = Array.from({ length: 501 }, (_, index) => ({
+      id: "exercise-" + index,
+      user_id: userId,
+      workout_id: workout.id,
+      exercise_library_id: "library-exercise",
+      custom_exercise_id: null,
+      exercise_name_snapshot: "Squat " + index,
+      primary_muscle_snapshot: "quadriceps",
+      secondary_muscles_snapshot: [],
+      default_measurement_type_snapshot: "reps_load",
+      position: index,
+    }));
+    const sets = Array.from({ length: 1001 }, (_, index) => ({
+      id: "set-" + index,
+      user_id: userId,
+      workout_exercise_id: "exercise-0",
+      set_number: index + 1,
+      repetitions: 5,
+      load_lb: 100,
+      set_type: "working",
+      completed: true,
+      notes: "",
+      created_at: "2026-12-28T08:00:00.000Z",
+      updated_at: "2026-12-28T08:00:00.000Z",
+    }));
+    const customExercises = Array.from({ length: 1001 }, (_, index) => ({
+      id: "custom-exercise-" + index,
+      user_id: userId,
+      name: "Custom " + index,
+    }));
+    const calls: string[] = [];
+    const result = await loadWorkoutPageData(
+      createWorkoutPageSupabaseMock(calls, {
+        exercise_library: [{ data: [], error: null }],
+        custom_exercises: [
+          { data: customExercises.slice(0, 500), error: null },
+          { data: customExercises.slice(500, 1000), error: null },
+          { data: customExercises.slice(1000), error: null },
+        ],
+        workouts: [
+          { data: null, error: null },
+          { data: [workout], error: null },
+          { data: [workout], error: null },
+        ],
+        workout_exercises: [
+          { data: exercises.slice(0, 500), error: null },
+          { data: exercises.slice(500), error: null },
+        ],
+        workout_sets: [
+          { data: sets.slice(0, 500), error: null },
+          { data: sets.slice(500, 1000), error: null },
+          { data: sets.slice(1000), error: null },
+          { data: [], error: null },
+          { data: [], error: null },
+          { data: [], error: null },
+          { data: [], error: null },
+          { data: [], error: null },
+        ],
+      }),
+      userId,
+      "2026-12-28",
+      "Asia/Manila",
+      "week",
+    );
+
+    expect(result.error).toBeNull();
+    expect(result.customExercises).toHaveLength(1001);
+    expect(result.history[0]?.exercises).toHaveLength(501);
+    expect(result.history[0]?.exercises[0]?.sets).toHaveLength(1001);
+    expect(result.history[0]?.exercises[0]?.sets.at(-1)?.id).toBe("set-1000");
+    expect(calls.filter((call) => call.startsWith("range:workout_exercises:"))).toEqual([
+      "range:workout_exercises:0:499",
+      "range:workout_exercises:500:999",
+    ]);
+    expect(calls.filter((call) => call.startsWith("range:custom_exercises:"))).toEqual([
+      "range:custom_exercises:0:499",
+      "range:custom_exercises:500:999",
+      "range:custom_exercises:1000:1499",
+    ]);
+    expect(calls.filter((call) => call.startsWith("range:workout_sets:"))).toEqual([
+      "range:workout_sets:0:499",
+      "range:workout_sets:500:999",
+      "range:workout_sets:1000:1499",
+      "range:workout_sets:0:499",
+      "range:workout_sets:0:499",
+      "range:workout_sets:0:499",
+      "range:workout_sets:0:499",
+      "range:workout_sets:0:499",
+    ]);
+    expect(calls).toContain(`eq:workout_exercises:user_id:${userId}`);
+    expect(calls).toContain(`eq:workout_sets:user_id:${userId}`);
+    expect(calls).toContain(`in:workout_exercises:workout_id:${workout.id}`);
   });
 
   it("keeps workout logging available when the supplemental progression query fails", async () => {

@@ -198,6 +198,7 @@ export function NutritionTracker({
   const [feedback, setFeedback] = useState("");
   const [isPending, startTransition] = useTransition();
   const requestId = useRef(0);
+  const detailRequestId = useRef(0);
   const activeSearch = useRef<AbortController | null>(null);
   const foodToolsRef = useRef<HTMLDetailsElement>(null);
 
@@ -289,6 +290,8 @@ export function NutritionTracker({
     provider: "all" | "open_food_facts" = "all",
     preserveLocalResults = false,
   ) => {
+    detailRequestId.current += 1;
+    setDetailPending(false);
     activeSearch.current?.abort();
     const currentRequest = ++requestId.current;
     if (searchTerm.trim().length < 2) {
@@ -372,6 +375,8 @@ export function NutritionTracker({
       setFeedback("Enter a product barcode containing 8 to 14 digits.");
       return;
     }
+    detailRequestId.current += 1;
+    setDetailPending(false);
     setSearchPending(true);
     setDescribedFood(null);
     setFeedback("");
@@ -411,6 +416,7 @@ export function NutritionTracker({
     food: Pick<FoodReference, "provider" | "providerId">,
     previous?: Pick<DiscoveryFood, "quantity" | "unit">,
   ) {
+    const currentRequest = ++detailRequestId.current;
     setDetailPending(true);
     setFeedback("");
     setSelectedFood(null);
@@ -420,6 +426,7 @@ export function NutritionTracker({
         `/api/nutrition/foods/${food.provider}/${encodeURIComponent(food.providerId)}`,
       );
       const body: unknown = await response.json();
+      if (currentRequest !== detailRequestId.current) return;
       if (!response.ok) {
         const parsed = apiErrorSchema.safeParse(body);
         throw new Error(parsed.success ? parsed.data.error : "Food details failed.");
@@ -441,15 +448,19 @@ export function NutritionTracker({
             : String(detail.basisQuantity),
       );
     } catch (error) {
-      setFeedback(
-        error instanceof Error ? error.message : "Food details could not load.",
-      );
+      if (currentRequest === detailRequestId.current) {
+        setFeedback(
+          error instanceof Error ? error.message : "Food details could not load.",
+        );
+      }
     } finally {
-      setDetailPending(false);
+      if (currentRequest === detailRequestId.current) setDetailPending(false);
     }
   }
 
   function chooseCustomFood(food: CustomFood, previousQuantity = 1) {
+    detailRequestId.current += 1;
+    setDetailPending(false);
     setSelectedFood(null);
     setSelectedCustomFood(food);
     setQuantity(String(previousQuantity));
@@ -768,6 +779,8 @@ export function NutritionTracker({
                 setQuery(event.target.value);
                 setDescribedFood(null);
                 setPackagedSearchAttempted(false);
+                detailRequestId.current += 1;
+                setDetailPending(false);
                 activeSearch.current?.abort();
                 requestId.current += 1;
                 setSearchPending(false);

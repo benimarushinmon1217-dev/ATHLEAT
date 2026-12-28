@@ -1,5 +1,11 @@
 # Development log
 
+## 2026-12-29 local history completeness and food selection
+
+- Reused a shared paginated Supabase reader across Nutrition, Workouts, and Progress. Custom foods, one-day food logs, full 30-day discovery ranking, workout history, and workout child details now page in 500-row requests; parent IDs are batched by 100.
+- Added a latest-request guard so a delayed provider detail response cannot replace a newer barcode, search, or custom-food selection.
+- Focused suites passed 27/27. The full release runner passed lint, typecheck, 485 tests across 94 files, production build, 4/4 guard tests, and 14/14 HTTP smoke routes. Authenticated live journeys remain blocked by unavailable local Supabase services.
+
 ## 2026-12-29 Progress history pagination
 
 - Paged user-scoped Progress collections in 500-row windows and batched workout child lookups by 100 IDs. Stable ID tie-breakers keep paged ordering consistent.

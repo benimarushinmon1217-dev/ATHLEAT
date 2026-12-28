@@ -68,6 +68,23 @@ describe("nutrition page section order", () => {
     );
   });
 
+  it("ignores a stale provider response after selecting a custom food", () => {
+    const selectFood = source.slice(
+      source.indexOf("async function selectFood("),
+      source.indexOf("function chooseCustomFood(", source.indexOf("async function selectFood(")),
+    );
+    const chooseCustomFood = source.slice(
+      source.indexOf("function chooseCustomFood("),
+      source.indexOf("function selectDiscoveredFood(", source.indexOf("function chooseCustomFood(")),
+    );
+
+    expect(source).toMatch(/const detailRequestId = useRef\(0\);/);
+    expect(selectFood).toMatch(/const currentRequest = \+\+detailRequestId\.current;/);
+    expect(selectFood).toMatch(/if \(currentRequest !== detailRequestId\.current\) return;/);
+    expect(selectFood).toMatch(/if \(currentRequest === detailRequestId\.current\) setDetailPending\(false\);/);
+    expect(chooseCustomFood).toMatch(/detailRequestId\.current \+= 1;\s*setDetailPending\(false\);/);
+  });
+
   it("wires search submissions and result selection through the food APIs", () => {
     expect(source).toMatch(
       /event\.preventDefault\(\);\s*setDescribedFood\(null\);\s*void searchFoods\(query\.trim\(\)\);/,

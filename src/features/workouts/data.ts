@@ -10,6 +10,7 @@ import type {
 } from "@/domain/workouts/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
+import { fetchAllInIdBatches, fetchAllPages } from "@/lib/supabase/paginated-read";
 
 export function hasValidWorkoutSetData(sets: readonly WorkoutSetRecord[]) {
   return !sets.some(
@@ -28,26 +29,36 @@ async function loadWorkoutDetails(
 ) {
   if (!workouts.length) return { workouts: [], error: null };
   const workoutIds = workouts.map((workout) => workout.id);
-  const exerciseResult = await supabase
-    .from("workout_exercises")
-    .select("*")
-    .eq("user_id", userId)
-    .in("workout_id", workoutIds)
-    .order("position", { ascending: true });
+  const exerciseResult = await fetchAllInIdBatches(
+    workoutIds,
+    (ids, from, to) =>
+      supabase
+        .from("workout_exercises")
+        .select("*")
+        .eq("user_id", userId)
+        .in("workout_id", [...ids])
+        .order("position", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to),
+  );
   if (exerciseResult.error) return { workouts: [], error: exerciseResult.error };
 
   const exercises = (exerciseResult.data ?? []) as WorkoutExerciseRecord[];
   const exerciseIds = exercises.map((exercise) => exercise.id);
-  const setResult = exerciseIds.length
-    ? await supabase
+  const setResult = await fetchAllInIdBatches(
+    exerciseIds,
+    (ids, from, to) =>
+      supabase
         .from("workout_sets")
         .select(
           "id,user_id,workout_exercise_id,set_number,repetitions,load_lb,set_type,completed,notes,created_at,updated_at",
         )
         .eq("user_id", userId)
-        .in("workout_exercise_id", exerciseIds)
+        .in("workout_exercise_id", [...ids])
         .order("set_number", { ascending: true })
-    : { data: [], error: null };
+        .order("id", { ascending: true })
+        .range(from, to),
+  );
   if (setResult.error) return { workouts: [], error: setResult.error };
   const sets = (setResult.data ?? []) as WorkoutSetRecord[];
   if (!hasValidWorkoutSetData(sets)) {
@@ -98,29 +109,41 @@ export async function loadWorkoutPageData(
   const bounds = getWorkoutPeriodBounds(localDate, timeZone, period);
   const [libraryResult, customResult, activeResult, historyResult, progressionResult] =
     await Promise.all([
-      supabase
-        .from("exercise_library")
-        .select("*")
-        .order("name", { ascending: true }),
-      supabase
-        .from("custom_exercises")
-        .select("*")
-        .eq("user_id", userId)
-        .order("name", { ascending: true }),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("exercise_library")
+          .select("*")
+          .order("name", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("custom_exercises")
+          .select("*")
+          .eq("user_id", userId)
+          .order("name", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
       supabase
         .from("workouts")
         .select("*")
         .eq("user_id", userId)
         .eq("status", "in_progress")
         .maybeSingle(),
-      supabase
-        .from("workouts")
-        .select("*")
-        .eq("user_id", userId)
-        .eq("status", "completed")
-        .gte("completed_at", bounds.start.toISOString())
-        .lt("completed_at", bounds.end.toISOString())
-        .order("completed_at", { ascending: false }),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("workouts")
+          .select("*")
+          .eq("user_id", userId)
+          .eq("status", "completed")
+          .gte("completed_at", bounds.start.toISOString())
+          .lt("completed_at", bounds.end.toISOString())
+          .order("completed_at", { ascending: false })
+          .order("id", { ascending: false })
+          .range(from, to),
+      ),
       // shortcut: latest 50 completed workouts, increase only if sparse exercise histories need older sessions.
       supabase
         .from("workouts")
@@ -203,13 +226,18 @@ export async function loadWorkoutDashboardData(
 ) {
   const week = getWorkoutPeriodBounds(localDate, timeZone, "week");
   const [weekResult, recentResult, activeResult] = await Promise.all([
-    supabase
-      .from("workouts")
-      .select("*")
-      .eq("user_id", userId)
-      .eq("status", "completed")
-      .gte("completed_at", week.start.toISOString())
-      .lt("completed_at", week.end.toISOString()),
+    fetchAllPages((from, to) =>
+      supabase
+        .from("workouts")
+        .select("*")
+        .eq("user_id", userId)
+        .eq("status", "completed")
+        .gte("completed_at", week.start.toISOString())
+        .lt("completed_at", week.end.toISOString())
+        .order("completed_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to),
+    ),
     supabase
       .from("workouts")
       .select("*")

@@ -307,6 +307,8 @@ describe("Progress data access", () => {
       ],
     };
     const rangeCalls: Record<string, number> = {};
+    const ownerFilters: string[] = [];
+    const orderCalls: string[] = [];
     const client = {
       from: vi.fn((table: string) => {
         let from = 0;
@@ -315,12 +317,18 @@ describe("Progress data access", () => {
         let filterIds: unknown[] | null = null;
         const builder = {
           select: vi.fn(() => builder),
-          eq: vi.fn(() => builder),
+          eq: vi.fn((column: string, value: string) => {
+            if (column === "user_id") ownerFilters.push(`${table}:${value}`);
+            return builder;
+          }),
           is: vi.fn(() => builder),
           gte: vi.fn(() => builder),
           lt: vi.fn(() => builder),
           or: vi.fn(() => builder),
-          order: vi.fn(() => builder),
+          order: vi.fn((column: string) => {
+            orderCalls.push(`${table}:${column}`);
+            return builder;
+          }),
           limit: vi.fn(() => builder),
           in: vi.fn((column: string, values: unknown[]) => {
             filterColumn = column;
@@ -369,5 +377,9 @@ describe("Progress data access", () => {
     expect(rangeCalls.food_logs).toBe(3);
     expect(rangeCalls.workout_exercises).toBe(3);
     expect(rangeCalls.workout_sets).toBe(12);
+    expect(ownerFilters).toContain(`workout_exercises:${userId}`);
+    expect(ownerFilters).toContain(`workout_sets:${userId}`);
+    expect(orderCalls).toContain("workout_exercises:id");
+    expect(orderCalls).toContain("workout_sets:id");
   });
 });

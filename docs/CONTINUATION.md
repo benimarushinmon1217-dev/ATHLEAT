@@ -1,3 +1,13 @@
+## 2026-12-29 local history completeness and food selection
+
+- **Fixed** Added a shared 500-row Supabase reader with 100-ID batches for child lookups. Nutrition custom-food/day-log lists, complete 30-day discovery ranking, workout exercise/set details and history, and Progress history now keep loading past the API's 1,000-row response cap with deterministic ordering and owner filters.
+- **Fixed** Late provider-detail responses are ignored after a newer food search, barcode lookup, or custom-food selection.
+- **Tested** Focused data and Nutrition component suites passed 27/27. Regressions cover 1,001-row nutrition/custom-food reads, 501-row discovery, 501 workout exercises, and 1,001+ workout sets; the Progress overflow test checks 1,001 meals/exercises and 1,501 sets.
+- **Verified** `npm run verify:release` passed lint, typecheck, 485 tests across 94 files, production build, 4/4 disposable-runner guards, and 14/14 HTTP smoke checks.
+- **Scheduled** An hourly local readiness check is active through 10:00 Asia/Manila on 2026-12-30; each run checks available usage and retries later if quota is unavailable. No credits will be purchased.
+- **Blocked** Live authenticated browser, local database, and provider checks remain unavailable because the local Supabase/Docker services are stopped.
+- **Next** Re-run the signed-in meal-selection/logging and workout-to-Progress journeys when the disposable local Supabase stack is available.
+
 ## 2026-12-29 Progress history pagination
 
 - **Fixed** Progress now pages measurements, meals, targets, workouts, and workout details in 500-row requests. Child exercise/set lookups batch at 100 parent IDs and keep deterministic ordering, avoiding silent truncation at Supabase's 1,000-row API cap.
