@@ -5,7 +5,8 @@
 - **Implemented on `feature/local-first-ph-food-search`** Added DOST-FNRI home-cooked references for chicken adobo with egg (268 kcal, P 28 g, C 11.8 g, F 12.1 g per 180 g serving) and pork monggo made with white kidney beans (264 kcal, P 19.4 g, C 16.6 g, F 13.4 g per 255 g serving). See the [DOST-FNRI recipe booklet](https://ddb.gov.ph/wp-content/uploads/2023/01/healthy_recipes_for_PWUDs-min.pdf), printed pages 122 and 92. Existing white rice and pork adobo entries remain.
 - The Nutrition screen now uses all-provider search. Matching local foods bypass Open Food Facts and show no packaged alternatives; unmatched searches and API requests that explicitly select Open Food Facts still reach the provider. This reduces provider usage for the local catalog, not the provider's cap on distinct unmatched searches.
 - Focused nutrient and provider-routing tests were added. Lint, TypeScript, all 419 tests across 87 files, and production build passed. The final local-food test also asserts the kidney-bean detail.
-- **Next** Commit and synchronize the verified changes to `main`. Authenticated database verification still requires the existing disposable Supabase workflow; do not use production data.
+- **Published** Commit `6d00558` is on local `main` and `origin/main`.
+- **Next** Apply migration `20261206010000` on a fresh disposable Supabase stack and verify signed-in food logging, favorites, saved meals, and export. Do not use production data.
 
 ## 2026-12-28 Philippine home-cooked food references
 
