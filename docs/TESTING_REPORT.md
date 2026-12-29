@@ -11,6 +11,7 @@
 | Local services | `supabase status` could not run because the Supabase CLI is missing; Docker had no running containers. Authenticated local end-to-end checks therefore remain blocked. The temporary inbound firewall rule still requires elevated PowerShell cleanup. |
 | Security review | Supabase reported leaked-password protection disabled and security-definer routine grant warnings. Two inspected definitions are trigger routines; effective deployed grants still need review. No hosted Auth setting or grant was changed. |
 | Release gate | `npm run verify:release` passed lint, typecheck, 516 tests across 101 files, production build, 4/4 disposable-runner guards, and 17/17 HTTP smoke routes. It skipped live Supabase and authenticated browser/provider checks. |
+| GitHub Actions | Release verification run [52519901079](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52519901079) passed on security commit `b2cd9bc`. |
 | Dependency audit | `npm audit` could not resolve `registry.npmjs.org` because DNS lookup failed. The dependency advisory report is unavailable; no dependencies were changed. |
 
 ## 2026-12-29 ATHLEAT favicon and local development recovery
