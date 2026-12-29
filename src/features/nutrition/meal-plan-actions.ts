@@ -105,9 +105,10 @@ export async function removeMealPlan(input: unknown): Promise<NutritionActionRes
   const user = await getAuthenticatedUser();
   if (!user) return { ok: false, error: "Sign in to remove meal plans." };
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.from("meal_plans").delete()
-    .eq("id", parsed.data).eq("user_id", user.id);
+  const { data, error } = await supabase.from("meal_plans").delete()
+    .eq("id", parsed.data).eq("user_id", user.id).select("id").maybeSingle();
   if (error) return { ok: false, error: "The plan could not be removed." };
+  if (!data) return { ok: false, error: "This plan is no longer available. Refresh the planner." };
   refreshPlans();
   return { ok: true };
 }

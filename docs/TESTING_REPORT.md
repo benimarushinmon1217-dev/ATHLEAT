@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-30 meal plan removal confirmation
+
+| Check | Result |
+| --- | --- |
+| Regression | Before the fix, a delete that matched no rows returned success. The action now checks for the deleted plan ID and returns refresh guidance when the plan is unavailable. |
+| Focused tests | All three passed, covering an owner-scoped deletion, a zero-row deletion, and a database error. Only a confirmed deletion revalidates the nutrition, calendar, and dashboard pages. |
+| `npm run verify:release` | Passed lint, typecheck, 534 tests across 103 files, the production build, 4/4 disposable-runner guards, and 25/25 HTTP smoke checks with synthetic loopback Supabase settings. |
+| Scope | The disposable Auth endpoint was unreachable from this session. Live database behavior and the authenticated two-tab flow remain unverified. |
+
 ## 2026-12-30 workout set deletion version check
 
 | Check | Result |

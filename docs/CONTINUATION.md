@@ -1,3 +1,9 @@
+# 2026-12-30 meal plan removal confirmation
+
+- The meal planner confirms removal only when the signed-in user's plan was deleted. If another tab already logged or removed the plan, the planner reports that it is unavailable and asks the user to refresh.
+- The three focused removal tests passed. `npm run verify:release` passed lint, typecheck, 534 tests, the production build, 4/4 disposable-runner guards, and 25/25 HTTP smoke checks.
+- The disposable Auth endpoint was unreachable from this session. Verify the authenticated two-tab flow when the disposable stack is reachable. Hosted schema reconciliation and backup/restore remain release gates.
+
 # 2026-12-30 workout set deletion version check
 
 - Active workout set deletion now requires the edit timestamp shown in the workout. The server deletes only that version of the owned set and asks the user to refresh if a more recent edit prevents deletion.
