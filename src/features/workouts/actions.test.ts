@@ -328,6 +328,24 @@ describe("workout server actions", () => {
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 
+  it("does not delete a set after its workout is completed", async () => {
+    mocks.workoutLookupResult.mockReturnValue({ data: null, error: null });
+
+    const result = await deleteWorkoutSet({ id: setId });
+
+    expect(result).toMatchObject({
+      ok: false,
+      error: "Sets can only be changed during an active workout.",
+    });
+    expect(mocks.workoutLookupFilter.mock.calls).toEqual([
+      ["id", workoutId],
+      ["user_id", userId],
+      ["status", "in_progress"],
+    ]);
+    expect(mocks.deletedSet).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
   it("removes an exercise only from the owner's active workout", async () => {
     const result = await removeWorkoutExercise({ workoutId, workoutExerciseId: exerciseId });
 
@@ -364,6 +382,27 @@ describe("workout server actions", () => {
       notes: "",
       completed: true,
     });
+  });
+
+  it("does not edit a set after its workout is completed", async () => {
+    mocks.workoutLookupResult.mockReturnValue({ data: null, error: null });
+
+    const result = await saveWorkoutSet({
+      id: setId,
+      repetitions: "10",
+      load: "100",
+      unit: "lb",
+      setType: "working",
+      notes: "",
+      completed: true,
+    });
+
+    expect(result).toMatchObject({
+      ok: false,
+      error: "Sets can only be changed during an active workout.",
+    });
+    expect(mocks.updatedSet).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 
   it("converts metric input to canonical pounds before saving a set", async () => {

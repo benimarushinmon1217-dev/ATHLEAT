@@ -276,6 +276,8 @@ assert.deepEqual(sets, Array.from({ length: 16 }, (_, index) => ({
 })));
 const set = must(await db.from("workout_sets").select("id").eq("workout_exercise_id", startedExercise.id)
   .eq("set_number", 1).single(), "first workout set");
+const secondSet = must(await db.from("workout_sets").select("id").eq("workout_exercise_id", startedExercise.id)
+  .eq("set_number", 2).single(), "second workout set");
 const goal = must(await db.from("goals").select("id").eq("user_id", owner.id)
   .is("effective_to", null).single(), "active goal");
 const checkin = must(await db.rpc("create_body_progress_checkin", {
@@ -320,12 +322,25 @@ assert.deepEqual(foreignInserts.map(({ error }) => error?.code), ["42501", "4250
 
 must(await db.from("workout_sets").update({ completed: true }).eq("id", set.id)
   .select("id").single(), "save completed set");
+must(await db.from("workout_sets").update({ completed: true }).eq("id", secondSet.id)
+  .select("id").single(), "save second completed set");
 const completedAt = new Date().toISOString();
 const completions = await Promise.all(Array.from({ length: 2 }, () => db.from("workouts")
   .update({ status: "completed", completed_at: completedAt }).eq("id", workoutId)
   .eq("status", "in_progress").select("id")));
 assert.equal(completions.map((result) => must(result, "competing workout finish")).flat().length, 1);
 assert.equal(must(await db.from("workouts").select("status").eq("id", workoutId).single(), "verify finished workout").status, "completed");
+const completedSetUpdate = await db.from("workout_sets").update({ repetitions: 10 })
+  .eq("id", set.id).select("id");
+assert.ok(completedSetUpdate.error?.code === "42501" || completedSetUpdate.data?.length === 0,
+  "completed workout set update was allowed");
+const completedSetDelete = await db.from("workout_sets").delete().eq("id", set.id).select("id");
+assert.ok(completedSetDelete.error?.code === "42501" || completedSetDelete.data?.length === 0,
+  "completed workout set delete was allowed");
+const retainedCompletedSets = must(await db.from("workout_sets").select("id,completed")
+  .eq("workout_exercise_id", startedExercise.id).in("id", [set.id, secondSet.id]), "verify completed workout history");
+assert.deepEqual(retainedCompletedSets.map(({ id }) => id).sort(), [set.id, secondSet.id].sort());
+assert.ok(retainedCompletedSets.every(({ completed }) => completed));
 const routineStarts = await Promise.all([
   db.rpc("start_workout_routine", { p_id: routineId }),
   db.rpc("start_workout_routine", { p_id: duplicateId }),

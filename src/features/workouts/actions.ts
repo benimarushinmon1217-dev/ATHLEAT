@@ -166,27 +166,6 @@ async function getActiveWorkoutForExercise(
   return error || !workout ? null : workout.id;
 }
 
-async function getWorkoutForExercise(
-  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
-  userId: string,
-  workoutExerciseId: string,
-) {
-  const { data: exercise, error: exerciseError } = await supabase
-    .from("workout_exercises")
-    .select("workout_id")
-    .eq("id", workoutExerciseId)
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (exerciseError || !exercise) return null;
-  const { data: workout, error } = await supabase
-    .from("workouts")
-    .select("id")
-    .eq("id", exercise.workout_id)
-    .eq("user_id", userId)
-    .maybeSingle();
-  return error || !workout ? null : workout.id;
-}
-
 export async function startWorkout(
   input: unknown,
 ): Promise<WorkoutActionResult<{ id: string }>> {
@@ -381,8 +360,8 @@ export async function saveWorkoutSet(
     .eq("user_id", user.id)
     .maybeSingle();
   if (setError || !set) return failure("That set could not be found.");
-  if (!(await getWorkoutForExercise(supabase, user.id, set.workout_exercise_id))) {
-    return failure("That workout is no longer available.");
+  if (!(await getActiveWorkoutForExercise(supabase, user.id, set.workout_exercise_id))) {
+    return failure("Sets can only be changed during an active workout.");
   }
 
   const { data: updated, error } = await supabase
@@ -424,11 +403,14 @@ export async function deleteWorkoutSet(
   const supabase = await createSupabaseServerClient();
   const { data: set, error: setError } = await supabase
     .from("workout_sets")
-    .select("id")
+    .select("workout_exercise_id")
     .eq("id", parsed.data.id)
     .eq("user_id", user.id)
     .maybeSingle();
   if (setError || !set) return failure("That set could not be found.");
+  if (!(await getActiveWorkoutForExercise(supabase, user.id, set.workout_exercise_id))) {
+    return failure("Sets can only be changed during an active workout.");
+  }
   const { data, error } = await supabase
     .from("workout_sets")
     .delete()

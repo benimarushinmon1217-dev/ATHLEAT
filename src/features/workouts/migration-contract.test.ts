@@ -56,6 +56,15 @@ const childForeignKeyIndexes = readFileSync(
   ),
   "utf8",
 );
+const activeWorkoutSetMigration = readFileSync(
+  join(
+    process.cwd(),
+    "supabase",
+    "migrations",
+    "20261230100000_restrict_completed_workout_set_changes.sql",
+  ),
+  "utf8",
+);
 const workoutData = readFileSync(
   join(process.cwd(), "src", "features", "workouts", "data.ts"),
   "utf8",
@@ -199,5 +208,28 @@ describe("workout migration security contract", () => {
     expect(childForeignKeyIndexes).toContain(
       "on public.workout_sets (workout_exercise_id, user_id)",
     );
+  });
+
+  it("restricts workout set updates and deletes to owner-owned active workouts", () => {
+    expect(activeWorkoutSetMigration).toContain(
+      'drop policy if exists "Users can update their own workout sets"',
+    );
+    expect(activeWorkoutSetMigration).toContain(
+      'drop policy if exists "Users can delete their own workout sets"',
+    );
+
+    for (const policyName of [
+      'create policy "Users can update their own active workout sets"',
+      'create policy "Users can delete their own active workout sets"',
+    ]) {
+      const policy = activeWorkoutSetMigration.match(
+        new RegExp(`${policyName}[\\s\\S]*?;`, "i"),
+      )?.[0] ?? "";
+      expect(policy).toContain("(select auth.uid()) = user_id");
+      expect(policy).toContain("w.status = 'in_progress'");
+      expect(policy).toContain("we.id = workout_exercise_id");
+    }
+    expect(activeWorkoutSetMigration).toMatch(/for update[\s\S]*?with check/i);
+    expect(activeWorkoutSetMigration).toMatch(/for delete[\s\S]*?using/i);
   });
 });

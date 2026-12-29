@@ -1,3 +1,12 @@
+# 2026-12-30 completed workout history integrity
+
+- **Finding** Completed workouts still allowed owned workout sets to be updated or deleted. That could rewrite historical training records and alter later progress summaries.
+- **Change** Workout set actions now require an active workout. A new additive migration limits update/delete RLS policies to sets belonging to the authenticated user's active workout; focused action, migration-contract, and two-user integration checks cover the boundary.
+- **Verification** `npm run verify:release -- --live` passed lint, typecheck, 525 tests across 102 files, production build, 4/4 disposable-runner guards, 21/21 HTTP smoke checks, and the two-user disposable Supabase integration suite, including completed-set history checks.
+- **Local-only scope** Migration `20261230100000` was applied and recorded in the disposable local Supabase ledger. Its 12 containers were stopped without removing volumes. No hosted database or production data was changed.
+- **Hourly task and usage** The local ATHLEAT hourly readiness task is active through 6:00 PM Asia/Manila on 2026-12-30. At this checkpoint ordinary usage was allowed, the five-hour window was at 0% used, weekly usage was 40%, and no paid credits were available.
+- **Next** Authenticated visual browser flows still need a fresh run. Hosted schema reconciliation and a verified protected backup/restore remain release blockers; keep this work local until those gates are addressed.
+
 # 2026-12-30 ATHLEAT favicon cache refresh
 
 - **Finding** The checked-in `src/app/favicon.ico`, the 192/512 PNGs, and the web manifest all use ATHLEAT assets. The user's screenshot showed Next.js 16.4.5 while the updated repository uses 16.5.3; the local check found no active listener on ports 3000, 3001, 3002, 3011, or 3528. This points to a stale cached icon or old/conflicting dev server, rather than an MLN asset in the current source.
