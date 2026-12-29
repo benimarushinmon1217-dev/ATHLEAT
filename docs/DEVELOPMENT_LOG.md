@@ -1,5 +1,12 @@
 # Development log
 
+## 2026-12-29 cross-review reliability fixes
+
+- Fixed a timezone mismatch between Training and Progress. Analytics and the exercise progression chart now attribute a workout to its saved local date, and both Progress and AI context widen database timestamp bounds enough to retain workouts at timezone-shifted date boundaries.
+- Prevented a rapid double activation from skipping an onboarding review step, added a polite step announcement, and hid primary destinations during setup.
+- Made account-deletion availability require the same nonblank URL, schedule flag, secret, and service key as the worker; the cron route trims values consistently. Aligned local Supabase Auth's password minimum with the eight-character registration and recovery forms.
+- Independent review covered the date boundaries, affected callers, UI state and auth/deletion configuration. `npm run verify:release` passed lint, typecheck, 492 tests across 96 files, production build, 4/4 disposable-runner guards, and 14/14 HTTP smoke checks. Live Supabase/browser/provider checks remain unrun.
+
 ## 2026-12-29 local history completeness and food selection
 
 - Reused a shared paginated Supabase reader across Nutrition, Workouts, and Progress. Custom foods, one-day food logs, full 30-day discovery ranking, workout history, and workout child details now page in 500-row requests; parent IDs are batched by 100.

@@ -7,6 +7,7 @@ import {
   getProgressDates,
   getProgressRangeStart,
   getProgressUtcBounds,
+  getProgressWorkoutUtcBounds,
   type ProgressGoal,
   type ProgressMeasurement,
   type ProgressRange,
@@ -76,6 +77,11 @@ export async function loadProgressData(
     ).start,
     end: getProgressUtcBounds(null, endDate, profile.timezone).end,
   };
+  const workoutBounds = getProgressWorkoutUtcBounds(
+    queryStartDate,
+    endDate,
+    profile.timezone,
+  );
   const goalsQuery = supabase
     .from("goals")
     .select("goal_type,current_weight_kg,target_weight_kg,effective_from,activity_level")
@@ -137,8 +143,10 @@ export async function loadProgressData(
       .eq("user_id", userId)
       .eq("status", "completed");
     const filteredQuery = queryStartDate
-      ? query.gte("completed_at", bounds.start!).lt("completed_at", bounds.end)
-      : query.lt("completed_at", bounds.end);
+      ? query
+          .gte("completed_at", workoutBounds.start!)
+          .lt("completed_at", workoutBounds.end)
+      : query.lt("completed_at", workoutBounds.end);
     return filteredQuery
       .order("completed_at", { ascending: true })
       .order("id", { ascending: true })
@@ -256,7 +264,7 @@ export async function loadProgressData(
     ...workoutDetails.map((workout) =>
       getLocalDateForTimeZone(
         new Date(workout.completed_at!),
-        profile.timezone,
+        workout.timezone || profile.timezone,
       ),
     ),
   ].sort()[0];

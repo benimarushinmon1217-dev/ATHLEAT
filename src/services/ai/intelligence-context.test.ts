@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 vi.mock("server-only", () => ({}));
 
 import { loadIntelligenceContext } from "@/services/ai/intelligence-context";
+import { getProgressWorkoutUtcBounds } from "@/domain/progress/analytics";
 import type { FoodLog } from "@/domain/nutrition/types";
 import type { Database } from "@/types/database";
 
@@ -103,6 +104,8 @@ function mockSupabase(
           if (method === "eq") {
             calls.push(`${table}.${column}=${value}`);
             equalityFilters.push([column ?? "", value]);
+          } else if (method === "gte" || method === "lt") {
+            calls.push(`${table}.${method}(${column}=${value})`);
           }
           return builder;
         });
@@ -166,6 +169,17 @@ describe("ATHLEAT Intelligence context preparation", () => {
       expect(calls).toContain(`${table}.user_id=authenticated-user`);
     }
     expect(calls).toContain("profiles.id=authenticated-user");
+    const workoutBounds = getProgressWorkoutUtcBounds(
+      "2026-10-08",
+      "2026-11-07",
+      "UTC",
+    );
+    expect(calls).toContain(
+      `workouts.gte(completed_at=${workoutBounds.start})`,
+    );
+    expect(calls).toContain(
+      `workouts.lt(completed_at=${workoutBounds.end})`,
+    );
   });
 
   it("uses the previous complete local Monday-to-Sunday week for reports", async () => {

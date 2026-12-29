@@ -5,6 +5,7 @@ import {
   getProgressDates,
   getProgressRangeStart,
   getProgressUtcBounds,
+  getProgressWorkoutUtcBounds,
   getRollingWeightTrend,
 } from "@/domain/progress/analytics";
 import type { FoodLog } from "@/domain/nutrition/types";
@@ -100,6 +101,57 @@ const foodLog = (overrides: Partial<FoodLog> = {}): FoodLog =>
   }) as FoodLog;
 
 describe("progress analytics", () => {
+  it("attributes workout days by the timezone saved with each workout", () => {
+    const result = buildProgressAnalytics({
+      dates: ["2026-03-09"],
+      timeZone: "UTC",
+      measurements: [],
+      goal: null,
+      targets: [],
+      foodLogs: [],
+      workouts: [
+        workout("manila-workout", {
+          completed_at: "2026-03-08T16:30:00.000Z",
+          timezone: "Asia/Manila",
+        }),
+      ],
+    });
+
+    expect(result.workouts.completed).toBe(1);
+    expect(result.workouts.weeklyCounts).toEqual([
+      { weekStart: "2026-03-09", count: 1 },
+    ]);
+    expect(result.workouts.muscleTraining[0]?.sessions[0]?.date).toBe(
+      "2026-03-09",
+    );
+    expect(result.workouts.progression[0]?.date).toBe("2026-03-09");
+  });
+
+  it("widens workout reads enough to cover saved timezones across date boundaries", () => {
+    for (const [queryTimezone, savedTimezone] of [
+      ["Pacific/Kiritimati", "Etc/GMT+12"],
+      ["Etc/GMT+12", "Pacific/Kiritimati"],
+    ]) {
+      const queryBounds = getProgressWorkoutUtcBounds(
+        "2026-03-08",
+        "2026-03-09",
+        queryTimezone,
+      );
+      const savedDateBounds = getProgressUtcBounds(
+        "2026-03-08",
+        "2026-03-09",
+        savedTimezone,
+      );
+
+      expect(Date.parse(queryBounds.start!)).toBeLessThanOrEqual(
+        Date.parse(savedDateBounds.start!),
+      );
+      expect(Date.parse(queryBounds.end)).toBeGreaterThanOrEqual(
+        Date.parse(savedDateBounds.end),
+      );
+    }
+  });
+
   it("marks days containing estimated calorie entries without dropping their logged totals", () => {
     const result = buildProgressAnalytics({
       dates: ["2026-03-08"],
@@ -438,7 +490,7 @@ describe("progress analytics", () => {
         {
           key: "bench-press",
           name: "Bench press",
-          date: "2026-03-08T11:00:00.000Z",
+          date: "2026-03-08",
           bestLoadLb: 100,
           volumeLbReps: 1000,
           repetitions: 10,

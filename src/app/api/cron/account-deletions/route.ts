@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
+import { isAccountDeletionPurgeConfigured } from "@/features/account-deletion/availability";
 import type { Database } from "@/types/database";
 
 const privateHeaders = {
@@ -19,11 +20,15 @@ function hasValidBearer(request: Request, secret: string) {
 }
 
 export async function POST(request: Request) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const cronSecret = process.env.ATHLEAT_ACCOUNT_PURGE_SECRET;
-  const scheduled = process.env.ATHLEAT_ACCOUNT_PURGE_SCHEDULED === "true";
-  if (!url || !serviceKey || !cronSecret || !scheduled) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const cronSecret = process.env.ATHLEAT_ACCOUNT_PURGE_SECRET?.trim();
+  if (
+    !isAccountDeletionPurgeConfigured() ||
+    !url ||
+    !serviceKey ||
+    !cronSecret
+  ) {
     return NextResponse.json(
       { error: "Account cleanup is unavailable." },
       { status: 503, headers: privateHeaders },

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -46,5 +48,15 @@ describe("authentication form schemas", () => {
         confirmPassword: "different-pass",
       }).success,
     ).toBe(false);
+  });
+
+  it("keeps local Supabase Auth at least as strict as the password forms", () => {
+    const config = readFileSync(
+      join(process.cwd(), "supabase", "config.jsonc"),
+      "utf8",
+    );
+    const configuredMinimum = config.match(/"minimum_password_length"\s*:\s*(\d+)/)?.[1];
+
+    expect(Number(configuredMinimum)).toBeGreaterThanOrEqual(8);
   });
 });

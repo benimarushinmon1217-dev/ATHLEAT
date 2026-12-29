@@ -72,7 +72,19 @@ describe("account deletion actions", () => {
     expect(signedInClient.rpc).not.toHaveBeenCalled();
   });
 
+  it("fails closed when the purge URL is missing", async () => {
+    vi.stubEnv("ATHLEAT_ACCOUNT_PURGE_SCHEDULED", "true");
+    vi.stubEnv("ATHLEAT_ACCOUNT_PURGE_SECRET", "secret");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "service-key");
+
+    await expect(requestAccountDeletion(confirmation("DELETE"))).rejects.toThrow(
+      "redirect:/settings?account-deletion=unavailable",
+    );
+    expect(signedInClient.rpc).not.toHaveBeenCalled();
+  });
+
   it("keeps an overdue idempotent request out of the recovery state", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
     vi.stubEnv("ATHLEAT_ACCOUNT_PURGE_SCHEDULED", "true");
     vi.stubEnv("ATHLEAT_ACCOUNT_PURGE_SECRET", "secret");
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "service-key");

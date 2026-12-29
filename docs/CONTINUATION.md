@@ -1,3 +1,13 @@
+## 2026-12-29 cross-review reliability fixes
+
+- **Fixed** Workout counts, volume, muscle sessions, and exercise progression now use each workout's saved timezone. Progress and AI context widen their timestamp reads to include boundary workouts from saved zones before filtering them back to local dates.
+- **Fixed** Onboarding prevents repeated Continue activations while async validation runs, announces the current step to assistive technology, and hides app destinations until profile setup is complete. Brand and logout remain available.
+- **Fixed** Account deletion readiness now requires the Supabase URL as well as the scheduler acknowledgement and server credentials; the cron route trims environment values before use. Local Supabase Auth now rejects passwords shorter than the forms' eight-character minimum.
+- **Cross-checked** Independent reviews covered timezone boundaries, onboarding validation/accessibility, and deletion/auth configuration. Tests cover UTC−12/UTC+14 bounds, Progress and AI caller predicates, deletion missing/padded values, local Auth policy, and onboarding wiring.
+- **Verified** `npm run verify:release` passed lint, typecheck, 492 tests across 96 files, production build, 4/4 disposable-runner guards, and 14/14 HTTP smoke checks.
+- **Not verified** The release runner skipped live Supabase and authenticated browser/provider checks; onboarding rapid interaction was not browser-tested. Hosted Auth policy, email confirmation/SMTP, the scheduler, and deployment configuration remain open gates.
+- **Next** Re-run authenticated onboarding, food and workout journeys against the disposable local stack, then verify the hosted Auth and deletion scheduler settings before release.
+
 ## 2026-12-29 local history completeness and food selection
 
 - **Fixed** Added a shared 500-row Supabase reader with 100-ID batches for child lookups. Nutrition custom-food/day-log lists, complete 30-day discovery ranking, workout exercise/set details and history, and Progress history now keep loading past the API's 1,000-row response cap with deterministic ordering and owner filters.

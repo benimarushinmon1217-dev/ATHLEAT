@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import {
@@ -126,6 +126,8 @@ export function ProfileWizard({
   const router = useRouter();
   const [step, setStep] = useState(startAtTargets ? 4 : 0);
   const [feedback, setFeedback] = useState("");
+  const [isContinuing, setIsContinuing] = useState(false);
+  const continueLock = useRef(false);
   const [isPending, startTransition] = useTransition();
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileOnboardingSchema, undefined, { raw: true }),
@@ -178,14 +180,22 @@ export function ProfileWizard({
   }
 
   async function continueStep() {
-    const valid = await form.trigger(stepFields[step], { shouldFocus: true });
-    if (!valid) return;
+    if (continueLock.current) return;
+    continueLock.current = true;
+    setIsContinuing(true);
+    try {
+      const valid = await form.trigger(stepFields[step], { shouldFocus: true });
+      if (!valid) return;
 
-    if (step === 3 && values.targetSource === "estimated") {
-      applyEstimate();
+      if (step === 3 && values.targetSource === "estimated") {
+        applyEstimate();
+      }
+      setFeedback("");
+      setStep((current) => Math.min(current + 1, steps.length - 1));
+    } finally {
+      continueLock.current = false;
+      setIsContinuing(false);
     }
-    setFeedback("");
-    setStep((current) => Math.min(current + 1, steps.length - 1));
   }
 
   function changeMeasurementSystem(nextUnit: "metric" | "imperial") {
@@ -284,7 +294,11 @@ export function ProfileWizard({
               style={{ width: `${((step + 1) / steps.length) * 100}%` }}
             />
           </div>
-          <h2 className="mt-5 text-xl font-semibold text-midnight">
+          <h2
+            aria-live="polite"
+            aria-atomic="true"
+            className="mt-5 text-xl font-semibold text-midnight"
+          >
             {steps[step].title}
           </h2>
           <p className="mt-1 text-sm leading-6 text-slate-600">
@@ -657,7 +671,12 @@ export function ProfileWizard({
           <div className="mt-8 flex items-center justify-between gap-3 border-t border-blue-50 pt-5">
             <button
               type="button"
-              disabled={step === 0 || isPending || form.formState.isSubmitting}
+              disabled={
+                step === 0 ||
+                isContinuing ||
+                isPending ||
+                form.formState.isSubmitting
+              }
               onClick={() => {
                 setFeedback("");
                 setStep((current) => Math.max(0, current - 1));
@@ -672,9 +691,10 @@ export function ProfileWizard({
               <button
                 type="button"
                 onClick={continueStep}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-electric px-5 text-sm font-semibold text-white shadow-md shadow-electric/15 outline-none transition hover:bg-blue-600 focus-visible:ring-4 focus-visible:ring-electric/25"
+                disabled={isContinuing || isPending || form.formState.isSubmitting}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-electric px-5 text-sm font-semibold text-white shadow-md shadow-electric/15 outline-none transition hover:bg-blue-600 focus-visible:ring-4 focus-visible:ring-electric/25 disabled:cursor-wait disabled:opacity-70"
               >
-                Continue
+                {isContinuing ? "Checking…" : "Continue"}
                 <ArrowRight aria-hidden="true" size={17} />
               </button>
             ) : (

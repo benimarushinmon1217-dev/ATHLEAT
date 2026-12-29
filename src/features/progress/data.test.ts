@@ -2,6 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { loadProgressData } from "@/features/progress/data";
+import {
+  getProgressRangeStart,
+  getProgressWorkoutUtcBounds,
+} from "@/domain/progress/analytics";
 import { getCompletedReportBounds } from "@/domain/progress/period-report";
 import { addCalendarDays, getLocalDateForTimeZone } from "@/lib/dates/local-date";
 import type { Database } from "@/types/database";
@@ -9,6 +13,7 @@ import type { Database } from "@/types/database";
 describe("Progress data access", () => {
   it("scopes every user-owned analytics query to the authenticated user", async () => {
     const calls: string[] = [];
+    const workoutDateFilters: string[] = [];
     const userId = "00000000-0000-4000-8000-000000000001";
     const profile = {
       timezone: "Asia/Manila",
@@ -32,8 +37,14 @@ describe("Progress data access", () => {
             return builder;
           }),
           is: vi.fn(() => builder),
-          gte: vi.fn(() => builder),
-          lt: vi.fn(() => builder),
+          gte: vi.fn((column: string, value: string) => {
+            if (table === "workouts") workoutDateFilters.push(`gte:${column}:${value}`);
+            return builder;
+          }),
+          lt: vi.fn((column: string, value: string) => {
+            if (table === "workouts") workoutDateFilters.push(`lt:${column}:${value}`);
+            return builder;
+          }),
           or: vi.fn(() => builder),
           order: vi.fn(() => builder),
           limit: vi.fn(() => builder),
@@ -67,6 +78,27 @@ describe("Progress data access", () => {
       periodDays: 7,
       nutrition: { loggedDays: 0, calorieAverage: null },
     });
+    const today = getLocalDateForTimeZone(new Date(), profile.timezone);
+    const endDate = addCalendarDays(today, 1);
+    const requestedStart = getProgressRangeStart(today, "7d")!;
+    const selectedDays = (Date.parse(`${endDate}T00:00:00Z`) -
+      Date.parse(`${requestedStart}T00:00:00Z`)) / 86_400_000;
+    const comparisonStart = addCalendarDays(requestedStart, -selectedDays);
+    const queryStart = [
+      comparisonStart,
+      ...getCompletedReportBounds(today).map((period) => period.start),
+    ].sort()[0]!;
+    const expectedWorkoutBounds = getProgressWorkoutUtcBounds(
+      queryStart,
+      endDate,
+      profile.timezone,
+    );
+    expect(workoutDateFilters).toContain(
+      `gte:completed_at:${expectedWorkoutBounds.start}`,
+    );
+    expect(workoutDateFilters).toContain(
+      `lt:completed_at:${expectedWorkoutBounds.end}`,
+    );
     for (const table of [
       "profiles",
       "body_measurements",

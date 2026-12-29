@@ -60,6 +60,9 @@ function Navigation({ mobile = false }: { mobile?: boolean }) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const isOnboarding = pathname === "/onboarding";
+
   return (
     <div className="app-shell-frame min-h-screen bg-background text-foreground lg:pl-60">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3 focus:text-foreground">
@@ -67,7 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar px-4 py-6 text-sidebar-foreground shadow-[8px_0_28px_-24px_rgba(0,0,0,0.5)] lg:flex">
         <div className="px-2"><Brand /></div>
-        <Navigation />
+        {!isOnboarding && <Navigation />}
         <div className="mt-auto border-t border-sidebar-border pt-2">
           <LogoutButton />
         </div>
@@ -80,7 +83,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <Navigation mobile />
+      {!isOnboarding && <Navigation mobile />}
 
       <main id="main-content" tabIndex={-1} className="min-h-screen pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
         <NetworkStatus />

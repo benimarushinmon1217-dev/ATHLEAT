@@ -5,6 +5,7 @@ import {
   buildProgressAnalytics,
   getProgressDates,
   getProgressUtcBounds,
+  getProgressWorkoutUtcBounds,
   type ProgressGoal,
   type ProgressFoodLog,
   type ProgressMeasurement,
@@ -285,6 +286,7 @@ export async function loadIntelligenceContext(
     : addCalendarDays(today, -(dateRange === "90d" ? 89 : 29));
   const dates = getProgressDates(startDate, endDate);
   const bounds = getProgressUtcBounds(startDate, endDate, timeZone);
+  const workoutBounds = getProgressWorkoutUtcBounds(startDate, endDate, timeZone);
   const goalsPromise = supabase
     .from("goals")
     .select(
@@ -338,8 +340,8 @@ export async function loadIntelligenceContext(
     .select("id,user_id,status,started_at,completed_at,timezone")
     .eq("user_id", userId)
     .eq("status", "completed")
-    .gte("completed_at", bounds.start!)
-    .lt("completed_at", bounds.end)
+    .gte("completed_at", workoutBounds.start!)
+    .lt("completed_at", workoutBounds.end)
     .order("completed_at", { ascending: true })
     .limit(500);
   const inProgressWorkoutsPromise = supabase

@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-29 cross-review reliability fixes
+
+| Check | Result |
+| --- | --- |
+| `npm run verify:release` | Passed lint, typecheck, 492 tests across 96 files, production build, 4/4 disposable-runner guard tests, and 14/14 HTTP smoke checks. |
+| Workout timezone regressions | Passed analytics, Progress loader, and AI context tests. A workout near midnight remains on its saved local day across both UTC−12/UTC+14 boundary directions; counts, muscle sessions, and exercise progression use that date. |
+| Account deletion readiness | Passed availability/action/cron tests for missing Supabase URL and whitespace-padded environment values. The cron route continues to fail closed and trims values before client creation. |
+| Password policy | Passed a config guard that checks local Supabase Auth rejects passwords below the app's eight-character registration/recovery minimum. A live Auth API rejection test was not run. |
+| Onboarding | Source-level regressions cover double-activation locking, Back/Continue pending states, step announcement, and hidden destination navigation. No authenticated browser interaction was run. |
+| Live services | The runner skipped live Supabase and authenticated browser/provider checks. The disposable stack was not started and no hosted service was contacted. |
+
 ## 2026-12-29 Philippine home-cooked catalog expansion
 
 | Check | Result |

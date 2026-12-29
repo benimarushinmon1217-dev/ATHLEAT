@@ -378,7 +378,7 @@ export function buildProgressAnalytics({
   const workoutsInRange = validWorkouts(workouts).filter((workout) => {
     const date = getLocalDateForTimeZone(
       new Date(workout.completed_at!),
-      timeZone,
+      workout.timezone || timeZone,
     );
     return date >= (firstDate ?? date) && date <= (lastDate ?? date);
   });
@@ -466,7 +466,7 @@ export function buildProgressAnalytics({
   for (const workout of workoutsInRange) {
     const date = getLocalDateForTimeZone(
       new Date(workout.completed_at!),
-      timeZone,
+      workout.timezone || timeZone,
     );
     workoutCountByDate.set(date, (workoutCountByDate.get(date) ?? 0) + 1);
     const volume = summarizeWorkouts([workout]).externalLoadVolumeLb;
@@ -529,7 +529,7 @@ export function buildProgressAnalytics({
       const progress = workingProgressByWorkoutAndExercise.get(progressKey) ?? {
         key,
         name: exercise.exercise_name_snapshot,
-        date: workout.completed_at!,
+        date,
         loadsLb: [],
         volumeLbReps: 0,
         repetitions: 0,
@@ -778,4 +778,17 @@ export function getProgressUtcBounds(
       : null,
     end: getStartOfLocalDateUtc(endDate, timeZone).toISOString(),
   };
+}
+
+export function getProgressWorkoutUtcBounds(
+  startDate: string | null,
+  endDate: string,
+  timeZone: string,
+) {
+  // Saved workout zones can differ from the current profile zone by 26 hours.
+  return getProgressUtcBounds(
+    startDate ? addCalendarDays(startDate, -2) : null,
+    addCalendarDays(endDate, 2),
+    timeZone,
+  );
 }

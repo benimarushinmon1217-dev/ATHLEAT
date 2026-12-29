@@ -72,6 +72,25 @@ describe("account deletion cron route", () => {
     expect(rpc).toHaveBeenCalledWith("purge_due_account_deletions");
   });
 
+  it("trims environment values before contacting Supabase", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", " https://project.supabase.co ");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", " server-only-key ");
+    vi.stubEnv("ATHLEAT_ACCOUNT_PURGE_SECRET", " cron-secret ");
+    rpc.mockResolvedValue({ data: 0, error: null });
+
+    const response = await POST(new Request("http://localhost/api/cron/account-deletions", {
+      method: "POST",
+      headers: { authorization: "Bearer cron-secret" },
+    }));
+
+    expect(response.status).toBe(200);
+    expect(createClient).toHaveBeenCalledWith(
+      "https://project.supabase.co",
+      "server-only-key",
+      expect.any(Object),
+    );
+  });
+
   it("hides database errors and transport details", async () => {
     rpc.mockRejectedValue(new Error("sensitive database detail"));
     const response = await POST(new Request("http://localhost/api/cron/account-deletions", {
