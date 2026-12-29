@@ -77,7 +77,7 @@ describe("profileRecordsToFormValues", () => {
     });
 
     expect(values.timezone).toBe("Asia/Manila");
-    expect(values.preferredUnits).toBe("imperial");
+    expect(values.preferredUnits).toBe("metric");
     expect(values.displayName).toBe("");
     expect(values.currentWeight).toBe("");
   });

@@ -12,6 +12,7 @@ import {
   type GoalType,
 } from "@/domain/goals/nutrition-targets";
 import { saveProfileAndGoals } from "@/features/profile/actions";
+import { getEmptyProfileFormValues } from "@/features/profile/defaults";
 import type { ProfileFormValues } from "@/features/profile/form-types";
 import { profileOnboardingSchema } from "@/features/profile/schemas";
 import { MacroPercentages } from "./macro-percentages";
@@ -75,25 +76,7 @@ const stepFields: (keyof ProfileFormValues)[][] = [
 ];
 
 function getDefaultValues(initialValues?: ProfileFormValues): ProfileFormValues {
-  return (
-    initialValues ?? {
-      displayName: "",
-      ageYears: "",
-      timezone: "Asia/Manila",
-      preferredUnits: "imperial",
-      height: "",
-      currentWeight: "",
-      goalType: "maintain",
-      targetWeight: "",
-      pacePercentPerWeek: "0.5",
-      activityLevel: "moderately_active",
-      calories: "2000",
-      proteinG: "100",
-      carbohydratesG: "200",
-      fatG: "67",
-      targetSource: "estimated",
-    }
-  );
+  return initialValues ?? getEmptyProfileFormValues();
 }
 
 function fieldInputClass(error?: string) {

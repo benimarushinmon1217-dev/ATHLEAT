@@ -38,6 +38,15 @@ const profileUnitsMigration = readFileSync(
   ),
   "utf8",
 );
+const metricProfileUnitsMigration = readFileSync(
+  join(
+    process.cwd(),
+    "supabase",
+    "migrations",
+    "20261229150000_default_metric_profile_units.sql",
+  ),
+  "utf8",
+);
 const childForeignKeyIndexes = readFileSync(
   join(
     process.cwd(),
@@ -159,6 +168,15 @@ describe("workout migration security contract", () => {
       "alter column preferred_units set default 'imperial'",
     );
     expect(profileUnitsMigration).not.toMatch(/\bupdate\s+public\.profiles\b/i);
+  });
+
+  it("uses metric for new profiles without rewriting saved user preferences", () => {
+    expect(metricProfileUnitsMigration).toContain(
+      "alter column preferred_units set default 'metric'",
+    );
+    expect(metricProfileUnitsMigration).not.toMatch(
+      /\bupdate\s+public\.profiles\b/i,
+    );
   });
 
   it("queries the canonical load_lb column explicitly to fail clearly on an unapplied migration", () => {

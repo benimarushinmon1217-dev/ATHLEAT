@@ -17,7 +17,7 @@ export function getEmptyProfileFormValues(
     displayName: "",
     ageYears: "",
     timezone,
-    preferredUnits: "imperial",
+    preferredUnits: "metric",
     height: "",
     currentWeight: "",
     goalType: "maintain",

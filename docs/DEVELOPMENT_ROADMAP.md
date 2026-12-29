@@ -5,9 +5,10 @@
 1. Reconcile the hosted database before applying migrations. The connected project has no recorded migration versions, only the 11 core public app tables, none of the seven later repository tables, and no tables in `athleat_private`; food/workout tables contain records. Capture the complete public/private schema and effective grants, verify a backup/restore path, compare it with the full local migration chain on a disposable copy, and prepare an ordered alignment plan. Do not replay the local migration set blindly.
 2. Complete the remaining authenticated browser journeys—meal-plan copy/conversion, set editing/reopening, rest-timer refresh, target review, and reports—using the [disposable database workflow](LOCAL_MIGRATION_VERIFICATION.md); never use hosted accounts or data for fixtures. The earlier signed-in run passed 216 route/theme/viewport combinations, query replacement, local pork adobo ranking, all four meal categories, mocked AI retry/save, workout completion, Progress updates, and session-scoped nutrition export.
 3. **Passed locally:** all 24 migrations and the two-user integration, including signup after the trigger-grant migration, passed on a fresh PostgreSQL 17 loopback project. A seeded migration-20 baseline upgraded through 21–23 with representative records preserved. Keep hosted deletion requests disabled until the target schema and real scheduler are verified.
-4. Verify hosted Auth settings, redirect URLs, SMTP/recovery delivery, and the production deletion scheduler when the deployment configuration is known.
-5. Finish launch decisions and material: privacy/terms content, public support contact, open-source license, and deployment environment. Follow [release readiness](RELEASE_READINESS.md) before production.
-6. Verify HTTPS installation, camera permission, and the static offline navigation fallback on a real device.
+4. **Current verification:** migrations 25–26 add composite-FK indexes and align the new-profile unit default to metric. Source checks pass, but those migrations need a disposable PostgreSQL rehearsal; the current shell has no working Docker access or Supabase CLI.
+5. Verify hosted Auth settings, redirect URLs, SMTP/recovery delivery, and the production deletion scheduler when the deployment configuration is known.
+6. Finish launch decisions and material: privacy/terms content, public support contact, open-source license, and deployment environment. Follow [release readiness](RELEASE_READINESS.md) before production.
+7. Verify HTTPS installation, camera permission, and the static offline navigation fallback on a real device.
 
 The day-by-day table below records the original sprint ordering. Use the acceptance gates above as the current remaining-work list.
 

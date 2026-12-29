@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-29 metric profile default
+
+| Check | Result |
+| --- | --- |
+| Profile defaults and migration contract | Passed 12/12 focused tests. A saved imperial profile remains imperial; the new additive migration changes only the database default to metric. |
+| `npm run verify:release` | Passed lint, typecheck, 518 tests across 101 files, production build, 4/4 disposable-runner guards, and 18/18 HTTP smoke requests. |
+| PostgreSQL and hosted database | Not run. Docker API access is denied and the Supabase CLI is unavailable. No hosted schema or data was changed. |
+| Authenticated browser and providers | Not run by the standard release gate; signed-in meal/workout journeys and live external providers remain separate checks. |
+
 ## 2026-12-29 account deletion scheduler preflight
 
 | Check | Result |
