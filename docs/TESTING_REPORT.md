@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-30 Philippines-only nutrition search boundary
+
+| Check | Result |
+| --- | --- |
+| USDA search request | `provider=usda` now returns `400` at the authenticated API boundary and never calls the food provider. The service-level no-USDA guard remains as defense in depth. |
+| Historical records | No saved USDA nutrition snapshots or the legacy provider-detail route were changed. |
+| Focused checks | Passed route and provider tests, 28/28. |
+| `npm run verify:release` | Passed lint, TypeScript, 520 tests across 102 files, production build, 4/4 disposable-runner guard tests, and 18/18 production HTTP smoke checks. Live Supabase, signed-in browser, and external provider checks were skipped by this standard gate. |
+
 ## 2026-12-29 hosted auto-RLS event-trigger grant hardening
 
 | Check | Result |

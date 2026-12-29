@@ -1,3 +1,10 @@
+# 2026-12-30 reject USDA search at the API boundary
+
+- **Finding** The nutrition UI offered only Philippines-local and Open Food Facts search, and the provider service already refused USDA searches without making a USDA request. However, the authenticated HTTP route still accepted `provider=usda` and returned a provider configuration error instead of rejecting the unsupported provider.
+- **Change** Removed USDA from the route's accepted search-provider values and added a regression case proving `provider=usda` returns `400` without calling the provider. The service-level guard remains; historical USDA snapshots and the legacy detail route are unchanged.
+- **Verification** Focused route/provider tests passed 28/28. `npm run verify:release` passed lint, typecheck, 520 tests across 102 files, production build, 4/4 disposable-runner guards, and 18/18 HTTP smoke checks. Live Supabase and authenticated browser/provider checks remain separate gates.
+- **Next** Continue the protected hosted schema reconciliation; local search behavior no longer exposes USDA search at the HTTP boundary.
+
 # 2026-12-29 hosted auto-RLS event-trigger grant hardening
 
 - **Finding** Hosted security checks warned that the platform-owned `public.rls_auto_enable()` SECURITY DEFINER function was executable by `anon` and `authenticated`. Catalog metadata confirmed it is an `event_trigger` callback, pinned to `pg_catalog`, attached to the enabled `ensure_rls` event trigger.

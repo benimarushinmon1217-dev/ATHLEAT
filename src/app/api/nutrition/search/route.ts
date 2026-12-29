@@ -9,7 +9,7 @@ import {
 
 const searchQuerySchema = z.object({
   q: z.string().trim().min(2).max(160),
-  provider: z.enum(["usda", "open_food_facts", "all"]).default("all"),
+  provider: z.enum(["open_food_facts", "all"]).default("all"),
 });
 
 export async function GET(request: Request) {

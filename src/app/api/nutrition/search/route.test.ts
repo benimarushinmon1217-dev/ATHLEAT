@@ -31,7 +31,7 @@ describe("nutrition food search route", () => {
     expect(searchFoodProviders).not.toHaveBeenCalled();
   });
 
-  it.each(["?q=r", `?q=${"x".repeat(161)}`, "?q=rice&provider=invalid"])(
+  it.each(["?q=r", `?q=${"x".repeat(161)}`, "?q=rice&provider=invalid", "?q=rice&provider=usda"])(
     "rejects invalid search input without calling providers (%s)",
     async (query) => {
       const response = await GET(request(query));
