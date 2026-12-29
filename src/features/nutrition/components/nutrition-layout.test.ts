@@ -198,6 +198,15 @@ describe("nutrition page section order", () => {
     );
   });
 
+  it("allows a retry after packaged search errors without removing local foods", () => {
+    expect(source).toMatch(
+      /if \(preserveLocalResults && warnings\.length > 0\) \{\s*setPackagedSearchAttempted\(false\);\s*\}/,
+    );
+    expect(source).toMatch(
+      /if \(preserveLocalResults\) \{\s*setPackagedSearchAttempted\(false\);\s*setResults\(\(previous\) => previous\.filter\(\(food\) => food\.provider === "local"\)\)/,
+    );
+  });
+
   it("replaces a failed provider image with a neutral decorative thumbnail", () => {
     const image = source.slice(
       source.indexOf("function FoodThumbnail("),

@@ -201,7 +201,43 @@ describe("workout data reads", () => {
     expect(recentQuery).toContain(`eq:workouts:user_id:${userId}`);
     expect(recentQuery).toContain("eq:workouts:status:completed");
     expect(recentQuery).toContain("order:workouts:completed_at:false");
-    expect(recentQuery).toContain("limit:workouts:50");
+    expect(recentQuery).toContain("limit:workouts:51");
+  });
+
+  it("marks progression advice incomplete when more than 50 workouts exist", async () => {
+    const userId = "00000000-0000-4000-8000-000000000001";
+    const workouts = Array.from({ length: 51 }, (_, index) => ({
+      id: `workout-${index}`,
+      user_id: userId,
+      status: "completed",
+      completed_at: new Date(Date.UTC(2026, 0, index + 1)).toISOString(),
+      timezone: "Asia/Manila",
+    }));
+    const calls: string[] = [];
+    const result = await loadWorkoutPageData(
+      createWorkoutPageSupabaseMock(calls, {
+        exercise_library: [{ data: [], error: null }],
+        custom_exercises: [{ data: [], error: null }],
+        workouts: [
+          { data: null, error: null },
+          { data: [], error: null },
+          { data: workouts, error: null },
+        ],
+        workout_exercises: [{ data: [], error: null }],
+      }),
+      userId,
+      "2026-12-28",
+      "Asia/Manila",
+      "week",
+    );
+
+    expect(result.progressionHistoryIncomplete).toBe(true);
+    expect(calls).toContain("limit:workouts:51");
+    const detailWorkoutIds = calls
+      .find((call) => call.startsWith("in:workout_exercises:workout_id:"))
+      ?.slice("in:workout_exercises:workout_id:".length)
+      .split(",");
+    expect(detailWorkoutIds).toHaveLength(50);
   });
 
   it("loads custom exercises and workout details beyond the Supabase response cap", async () => {

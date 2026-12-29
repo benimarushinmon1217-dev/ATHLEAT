@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-29 reliability follow-up
+
+| Check | Result |
+| --- | --- |
+| Workout progression history cap | Passed. A 51-row result sets `progressionHistoryIncomplete` and only 50 workouts are sent to detail loading; existing sparse-history behavior remains unchanged. |
+| Nutrition packaged-search retry | Passed focused component source-contract coverage (16/16). Provider warnings and request errors restore the retry action without removing local results. |
+| Root route error boundary | Passed focused render test and production build. The fallback provides a retry control and does not render private server error text. A direct browser request against a down local Supabase probe was not completed because this process-isolated runner could not connect to its local app server. |
+| `npm run verify:release` | Passed lint, typecheck, 511 tests across 99 files, production build, 4/4 disposable-runner guards, and 14/14 production HTTP smoke routes. Live Supabase, authenticated browser, and external provider gates were skipped. |
+
 ## 2026-12-29 authenticated nutrition export follow-up
 
 | Check | Result |

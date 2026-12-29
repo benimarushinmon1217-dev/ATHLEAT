@@ -1,3 +1,12 @@
+## 2026-12-29 bounded-history, provider-retry, and runtime-error follow-up
+
+- **Fixed** Workout progression now fetches one sentinel row beyond its 50-workout advice window and marks suggestions incomplete when older history was omitted; detail loading remains capped at 50.
+- **Fixed** Failed or warning-bearing packaged-food searches restore the retry action while keeping local food results available. Added a root route error boundary with a safe retry message and no server error details.
+- **Cross-checked** Independent reviews found no additional auth/account-deletion issue. The source reviews confirmed the remaining scheduler, hosted Auth/SMTP, hosting, and owner policy/license choices still need external configuration or decisions.
+- **Verified** Focused workout and route-error tests passed 9/9; the nutrition retry suite passed 16/16. The combined release gate passed lint, typecheck, 511 tests across 99 files, production build, 4/4 disposable-runner guards, and 14/14 HTTP smoke routes.
+- **Limits** No live provider or hosted Supabase call was made. The production error fallback passed its render test and build, but a direct browser request to the local probe server could not connect from this process-isolated runner; the down-provider browser scenario remains unverified.
+- **Next** Verify the fallback against the local Supabase service when this environment can reach its server, then complete hosted operational and owner-decision gates. `.serena/` remains untracked and untouched.
+
 ## 2026-12-29 authenticated meal, workout, export, and request-time verification
 
 - **Fixed** Deferred the shared authenticated user check and profile-editor reads behind the existing request-time Suspense boundary, keeping the auth redirect in place while preventing prerendered `Date.now()` warnings. Progress report ranges now use two stable, explicit dates instead of locale-dependent `formatRange()` spacing; a regression checks the rendered label.

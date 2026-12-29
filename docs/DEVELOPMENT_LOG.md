@@ -1,5 +1,13 @@
 # Development log
 
+## 2026-12-29 reliability follow-up
+
+- Workout progression fetches a 51st sentinel row to detect when its bounded 50-workout advice history omits older records. The UI now receives the incomplete-history flag, with a loader regression confirming details remain capped at 50.
+- Failed or warning-bearing packaged-food requests restore the “Search packaged foods too” retry action without discarding local food results.
+- Added a root route error boundary that presents a generic, accessible retry state and never renders server error details.
+- Independent auth/account-deletion review found no additional local security or data-loss defect. Focused tests passed 9/9 for workout/error behavior and 16/16 for Nutrition; the full release gate passed lint, typecheck, 511 tests across 99 files, production build, 4/4 guards, and 14/14 HTTP smoke routes.
+- Hosted Supabase, real provider, scheduler, email delivery, and owner-policy checks remain outside this verification. The error fallback was render-tested and built, but the process-isolated local browser probe could not connect to the app server.
+
 ## 2026-12-29 authenticated release follow-up
 
 - Deferred the shared authenticated-user guard and profile-editor request-time reads behind the existing Suspense boundary, preserving redirects while avoiding unstable-time prerendering. Replaced locale-dependent report date-range formatting with two explicit dates and added a regression assertion.

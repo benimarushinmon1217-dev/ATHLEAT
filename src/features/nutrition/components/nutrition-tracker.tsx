@@ -342,6 +342,9 @@ export function NutritionTracker({
         (message): message is string => !!message,
       );
       setProviderErrors(warnings);
+      if (preserveLocalResults && warnings.length > 0) {
+        setPackagedSearchAttempted(false);
+      }
       if (parsed.data.results.length === 0) {
         setFeedback(warnings.length > 0
           ? preserveLocalResults
@@ -355,6 +358,7 @@ export function NutritionTracker({
       if (error instanceof DOMException && error.name === "AbortError") return;
       if (currentRequest === requestId.current) {
         if (preserveLocalResults) {
+          setPackagedSearchAttempted(false);
           setResults((previous) => previous.filter((food) => food.provider === "local"));
         } else {
           setResults([]);

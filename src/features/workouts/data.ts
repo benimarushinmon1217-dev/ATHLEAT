@@ -12,6 +12,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import { fetchAllInIdBatches, fetchAllPages } from "@/lib/supabase/paginated-read";
 
+const PROGRESSION_WORKOUT_LIMIT = 50;
+
 export function hasValidWorkoutSetData(sets: readonly WorkoutSetRecord[]) {
   return !sets.some(
     (set) =>
@@ -144,14 +146,14 @@ export async function loadWorkoutPageData(
           .order("id", { ascending: false })
           .range(from, to),
       ),
-      // shortcut: latest 50 completed workouts, increase only if sparse exercise histories need older sessions.
+      // The extra row reveals whether the bounded advice history was truncated.
       supabase
         .from("workouts")
         .select("*")
         .eq("user_id", userId)
         .eq("status", "completed")
         .order("completed_at", { ascending: false })
-        .limit(50),
+        .limit(PROGRESSION_WORKOUT_LIMIT + 1),
     ]);
 
   const error =
@@ -172,7 +174,13 @@ export async function loadWorkoutPageData(
   }
 
   const historyWorkouts = (historyResult.data ?? []) as WorkoutRecord[];
-  const progressionWorkouts = (progressionResult.data ?? []) as WorkoutRecord[];
+  const progressionCandidates = (progressionResult.data ?? []) as WorkoutRecord[];
+  const progressionHistoryTruncated =
+    progressionCandidates.length > PROGRESSION_WORKOUT_LIMIT;
+  const progressionWorkouts = progressionCandidates.slice(
+    0,
+    PROGRESSION_WORKOUT_LIMIT,
+  );
   const historyIds = new Set(historyWorkouts.map((workout) => workout.id));
   const olderProgressionWorkouts = progressionWorkouts.filter(
     (workout) => !historyIds.has(workout.id),
@@ -211,9 +219,9 @@ export async function loadWorkoutPageData(
     progressionSessions: Array.from(
       collectWorkingSessions(progressionHistory).entries(),
     ),
-    progressionHistoryIncomplete: Boolean(
-      progressionResult.error || progressionDetails.error,
-    ),
+    progressionHistoryIncomplete:
+      progressionHistoryTruncated ||
+      Boolean(progressionResult.error || progressionDetails.error),
     error: activeDetails.error ?? historyDetails.error,
   };
 }
