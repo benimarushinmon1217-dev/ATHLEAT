@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-29 meal reliability and hosted CI
+
+| Check | Result |
+| --- | --- |
+| `npm run verify:release` with CI placeholders | Passed lint, typecheck, 499 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 HTTP smoke routes. The public Supabase values were fake loopback CI placeholders; no live provider was called. |
+| GitHub Actions | First hosted run for commit `01da3f6` passed after clean `npm ci` and the complete release gate. The workflow uses read-only repository permission and a standard runner. |
+| Nutrition save failures | Focused retry and layout checks passed 27/27 for the initial fix and 17/17 for the edit follow-up. Food, custom-food, edit/delete, and AI estimate save failures retain state and show feedback. |
+| Routine set range | Application validation and UI accept the existing 1–16 range; migration 23 widens the table check. Static contract tests pass, but disposable database and 16-set save/start verification remain pending. |
+| Live services | Docker is unavailable. Live Supabase, authenticated browser, and external provider checks were skipped. |
+
 ## 2026-12-29 cross-review reliability fixes
 
 | Check | Result |

@@ -4,7 +4,7 @@ ATHLEAT remains a release candidate. The latest local source, database, and auth
 
 | Priority | Gate | Evidence or next action |
 | --- | --- | --- |
-| Passed | Establish private source control and backup | Verified code commit `e94df66` is on local and GitHub `main`, fast-forwarded from a dedicated branch. Phase 08A separately verified a hash-checked workspace backup. `.serena/` remains untracked and excluded. [Workspace reconciliation](WORKSPACE_RECONCILIATION.md) |
+| Passed | Establish source control and backup | Verified code commit `e94df66` is on local and GitHub `main`, fast-forwarded from a dedicated branch. Phase 08A separately verified a hash-checked workspace backup. `.serena/` remains untracked and excluded. [Workspace reconciliation](WORKSPACE_RECONCILIATION.md) |
 | Passed | Check public responsive pages | Chromium passed sign-in, registration and password recovery pages at seven widths in all three themes on the latest build. |
 | Passed on migration 1–22 | Apply the verified migration baseline | A fresh isolated Supabase CLI 3.5.0 project applied migrations 1–22. The two-user integration suite verified local PhilFCT meal logging/favorites, meal-plan and workout paths, isolation and quota behavior; the guarded deletion lifecycle also passed. The earlier nine-to-20 migration upgrade rehearsal preserved representative synthetic records. |
 | Not verified | Apply migration 23 and verify 16-set routines | `20261229001000_workout_routine_set_count_range.sql` widens the existing database check to the UI/schema limit of 16. Static contract tests pass; apply it on the disposable stack and verify saving and starting a 16-set routine before relying on that range. |
