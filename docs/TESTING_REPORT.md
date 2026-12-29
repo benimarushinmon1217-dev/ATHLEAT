@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-29 favicon metadata and 24-migration verification
+
+| Check | Result |
+| --- | --- |
+| Tab icon | Removed the root layout's stale `/athleat-mark.svg` reference; no such file exists. Next.js now uses the existing root `src/app/favicon.ico`. Production smoke asserts that `/login` includes the favicon link and `/favicon.ico` returns the exact committed ATHLEAT ICO bytes. |
+| Local dependency and build recovery | The reported Next.js and Tailwind loader paths resolve in the current install. A clean optimized production build and production HTTP smoke passed; the screenshot's overlapping dev-server state was not recreated. No package changed. |
+| Disposable migrations and Auth | Pinned Supabase CLI 3.5.0 applied all 24 migrations in a fresh, uniquely named loopback project. `npm run verify:release --live` passed the two-user integration, including synthetic Auth signup after the trigger execute grant was revoked. Other checks covered targets, local foods, plan copy/conversion, workout scheduling, record isolation, AI quota concurrency, and account deletion. |
+| Release gate | `npm run verify:release --live` passed lint, typecheck, 516 tests across 101 files, production build, 4/4 disposable-runner guards, and 17/17 production HTTP smoke routes. |
+| Cleanup and safety | Stopped only the uniquely named disposable stack; its volume was preserved. The verified API URL was loopback only. No hosted database, user data, paid service, or production setting was changed. |
+| Remaining checks | The user's original browser tab was not hard-refreshed, so its cached favicon is unverified. Hosted schema reconciliation, authenticated browser journeys under the current firewall rule, production email/scheduler settings, public owner choices, and live provider checks remain open. |
+
 ## 2026-12-29 hosted schema and local runtime follow-up
 
 | Check | Result |

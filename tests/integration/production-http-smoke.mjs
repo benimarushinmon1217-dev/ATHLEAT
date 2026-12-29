@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 
@@ -41,7 +42,7 @@ try {
 
   const jsonPost = { method: "POST", body: "{}", headers: { "Content-Type": "application/json" } };
   const checks = [
-    ["/login", 200, /manifest\.webmanifest/],
+    ["/login", 200, /(?=[\s\S]*manifest\.webmanifest)(?=[\s\S]*favicon\.ico)/],
     ["/nutrition", 307],
     ["/workouts", 307],
     ["/progress", 307],
@@ -71,7 +72,12 @@ try {
       });
       assert.equal(response.status, status);
       if (status === 307) assert.match(response.headers.get("location") ?? "", /\/login\?next=/);
-      if (pattern) assert.match(await response.text(), pattern);
+      if (path === "/favicon.ico") {
+        assert.deepEqual(
+          Buffer.from(await response.arrayBuffer()),
+          readFileSync(new URL("../../src/app/favicon.ico", import.meta.url)),
+        );
+      } else if (pattern) assert.match(await response.text(), pattern);
       else await response.body?.cancel();
       console.log(`PASS ${path} ${response.status} (${Math.round(performance.now() - requestStartedAt)} ms)`);
     } catch (error) {
