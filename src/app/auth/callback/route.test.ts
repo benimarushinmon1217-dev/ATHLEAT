@@ -12,24 +12,23 @@ const supabaseClient = {
   auth: { exchangeCodeForSession },
 } as unknown as Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
-function callbackLocation(response: Response) {
-  return new URL(response.headers.get("location") ?? "http://localhost");
-}
-
 describe("GET auth callback", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(createSupabaseServerClient).mockResolvedValue(supabaseClient);
   });
 
-  it("redirects successful exchanges to a safe requested route", async () => {
+  it.each([
+    ["/nutrition?food=番茄", "/nutrition?food=%E7%95%AA%E8%8C%84"],
+    ["/workouts/..//nutrition", "/.//nutrition"],
+  ])("redirects successful exchanges from %s to the relative location %s", async (next, expected) => {
     exchangeCodeForSession.mockResolvedValue({ error: null });
     const response = await GET(
-      new NextRequest("http://localhost/auth/callback?code=valid&next=%2Fnutrition"),
+      new NextRequest(`http://localhost/auth/callback?code=valid&next=${encodeURIComponent(next)}`),
     );
 
     expect(response.status).toBe(307);
-    expect(callbackLocation(response).pathname).toBe("/nutrition");
+    expect(response.headers.get("location")).toBe(expected);
     expect(exchangeCodeForSession).toHaveBeenCalledWith("valid");
   });
 
@@ -38,8 +37,7 @@ describe("GET auth callback", () => {
     const response = await GET(new NextRequest("http://localhost/auth/callback?code=invalid"));
 
     expect(response.status).toBe(307);
-    expect(callbackLocation(response).pathname).toBe("/login");
-    expect(callbackLocation(response).searchParams.get("error")).toBe("callback");
+    expect(response.headers.get("location")).toBe("/login?error=callback");
   });
 
   it("uses the callback error redirect when the exchange rejects", async () => {
@@ -47,7 +45,7 @@ describe("GET auth callback", () => {
     const response = await GET(new NextRequest("http://localhost/auth/callback?code=valid"));
 
     expect(response.status).toBe(307);
-    expect(callbackLocation(response).searchParams.get("error")).toBe("callback");
+    expect(response.headers.get("location")).toBe("/login?error=callback");
   });
 
   it("uses the callback error redirect when the server client fails to initialize", async () => {
@@ -55,14 +53,14 @@ describe("GET auth callback", () => {
     const response = await GET(new NextRequest("http://localhost/auth/callback?code=valid"));
 
     expect(response.status).toBe(307);
-    expect(callbackLocation(response).searchParams.get("error")).toBe("callback");
+    expect(response.headers.get("location")).toBe("/login?error=callback");
     expect(exchangeCodeForSession).not.toHaveBeenCalled();
   });
 
   it("does not initialize Supabase when the code is missing", async () => {
     const response = await GET(new NextRequest("http://localhost/auth/callback"));
 
-    expect(callbackLocation(response).searchParams.get("error")).toBe("callback");
+    expect(response.headers.get("location")).toBe("/login?error=callback");
     expect(createSupabaseServerClient).not.toHaveBeenCalled();
   });
 });

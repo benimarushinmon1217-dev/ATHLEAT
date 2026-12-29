@@ -46,6 +46,10 @@ try {
   const jsonPost = { method: "POST", body: "{}", headers: { "Content-Type": "application/json" } };
   const checks = [
     ["/login", 200, /(?=[\s\S]*manifest\.webmanifest)(?=[\s\S]*favicon\.ico)(?=[\s\S]*athleat-icon-192\.png\?v=2)/],
+    ["/forgot-password", 200, /Send reset link/],
+    ["/reset-password", 307],
+    ["/auth/callback?next=%2Freset-password", 307],
+    ["/login?error=callback", 200, /Request a new one and try again\./],
     ["/nutrition", 307],
     ["/workouts", 307],
     ["/progress", 307],
@@ -86,7 +90,8 @@ try {
         const location = new URL(response.headers.get("location") ?? "", origin);
         assert.equal(location.origin, origin);
         assert.equal(location.pathname, "/login");
-        assert.equal(location.searchParams.get("next"), route);
+        if (path === "/auth/callback") assert.equal(location.search, "?error=callback");
+        else assert.equal(location.searchParams.get("next"), route);
       }
       if (path === "/favicon.ico") {
         assert.deepEqual(

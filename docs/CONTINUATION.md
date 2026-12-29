@@ -1,3 +1,9 @@
+# 2026-12-30 recovery callback origin fix
+
+- A production-build request to the recovery callback on `127.0.0.1` redirected to `localhost` when the code was missing. The callback now returns relative redirects for both successful exchanges and errors, preserving the browser's origin.
+- The focused callback and route-policy suites passed 19 tests. `npm run verify:release` passed lint, typecheck, 529 tests, production build, 4/4 disposable-runner guards, and 25/25 HTTP smoke checks.
+- Verify reset email delivery and a successful password update with a synthetic account once the disposable Auth stack is reachable from the test session. Hosted schema reconciliation and backup/restore remain separate release gates.
+
 # 2026-12-30 PWA offline navigation fix
 
 - The prior browser check displayed the offline page at `/manifest.webmanifest`. The worker now passes direct manifest and `/api` navigations through to the browser, including query strings. App pages still show the static fallback when their network request fails.

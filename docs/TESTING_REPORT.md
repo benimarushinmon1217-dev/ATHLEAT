@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-30 recovery callback origin fix
+
+| Check | Result |
+| --- | --- |
+| Production regression | The new no-code callback check failed against the previous production build because its redirect used `localhost` on a `127.0.0.1` request. The rebuilt app kept the request origin and returned `/login?error=callback`. |
+| Password recovery HTTP | Signed-out users could load the reset request form, direct navigation to the new-password form redirected to login with the expected return path, and the callback error page displayed instructions to request a new link. |
+| Focused tests | All 19 callback and route-policy tests passed. The mocked successful exchange preserved query encoding and returned a relative destination after normalizing the path. |
+| `npm run verify:release` | Passed lint, typecheck, 529 tests across 102 files, production build, 4/4 disposable-runner guards, and 25/25 HTTP smoke checks with synthetic loopback Supabase settings. |
+| Scope | The disposable Auth port was unreachable from the test session. Reset email delivery, a live code exchange, and the authenticated password update remain unverified. |
+
 ## 2026-12-30 PWA offline navigation fix
 
 | Check | Result |

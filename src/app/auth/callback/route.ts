@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { getSafeNextPath } from "@/lib/auth/route-policy";
@@ -8,8 +7,16 @@ export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
   const nextPath = getSafeNextPath(requestUrl.searchParams.get("next")) ?? "/";
-  const callbackError = () =>
-    NextResponse.redirect(new URL("/login?error=callback", request.url));
+  const redirect = (path: string) => {
+    const target = new URL(path, requestUrl);
+    const location = target.href.slice(target.origin.length);
+    // Keep the browser's origin even when Next.js normalizes the request host.
+    return new Response(null, {
+      status: 307,
+      headers: { Location: location.startsWith("//") ? `/.${location}` : location },
+    });
+  };
+  const callbackError = () => redirect("/login?error=callback");
 
   if (!code) {
     return callbackError();
@@ -21,7 +28,7 @@ export async function GET(request: NextRequest) {
 
     if (error) return callbackError();
 
-    return NextResponse.redirect(new URL(nextPath, request.url));
+    return redirect(nextPath);
   } catch {
     return callbackError();
   }
