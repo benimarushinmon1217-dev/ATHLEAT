@@ -1,3 +1,9 @@
+# 2026-12-30 account deletion scheduler HTTP verification
+
+- **Change** Added a production HTTP smoke check for a scheduler that sends GET. The account deletion endpoint returns `405` even with the right bearer. A POST with the wrong bearer still returns `401`.
+- **Verification** `npm run verify:release` passed lint, typecheck, 521 tests across 102 files, production build, 4/4 disposable-runner guards, and 19/19 HTTP smoke checks. A separate valid POST against the build made one service-role RPC request to a loopback fixture and returned only the fixture deletion count with `Cache-Control: private, no-store`.
+- **Remaining** The fixture verified the app's HTTP and RPC wiring. Actual scheduler delivery and a due-account purge still need the disposable rehearsal in [production deployment](PRODUCTION_DEPLOYMENT.md). Hosted schema reconciliation, authenticated browser checks, and live provider checks remain open.
+
 # 2026-12-30 Open Food Facts search pacing
 
 - **Finding** Open Food Facts' current API guidance documents a maximum of 10 text-search requests per minute per IP and warns against search-as-you-type. ATHLEAT submits searches explicitly, but its server-side provider calls shared an unpaced egress path, so a burst could still trigger provider limits.

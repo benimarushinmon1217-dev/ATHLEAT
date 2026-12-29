@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-30 account deletion scheduler HTTP verification
+
+| Check | Result |
+| --- | --- |
+| Scheduler method and bearer | The built app returned `405` for GET with the expected bearer and `401` for POST with the wrong bearer. Neither request called the loopback RPC fixture. |
+| Authorized scheduler POST | A separate loopback rehearsal returned `200` with only `{"deletedCount":2}` and `Cache-Control: private, no-store`. The synthetic backend received exactly one POST to the purge RPC with the fixture service-role credential. |
+| `npm run verify:release` | Passed lint, typecheck, 521 tests across 102 files, production build, 4/4 disposable-runner guards, and 19/19 production HTTP smoke checks. |
+| Remaining coverage | A mock supplied the count. Actual scheduler delivery, database deletion, hosted readiness, authenticated browser, and live provider checks were outside this run. |
+
 ## 2026-12-30 Open Food Facts search pacing
 
 | Check | Result |

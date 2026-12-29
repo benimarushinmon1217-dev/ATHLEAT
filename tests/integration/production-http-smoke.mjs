@@ -52,6 +52,9 @@ try {
     ["/calendar", 307],
     ["/settings/profile?section=targets", 307],
     ["/api/account/export?kind=account", 401, /"error"/],
+    ["/api/cron/account-deletions", 405, undefined, {
+      headers: { Authorization: "Bearer athleat-smoke-cron-secret" },
+    }],
     ["/api/cron/account-deletions", 401, /"error":"Unauthorized\."/, {
       method: "POST", headers: { Authorization: "Bearer athleat-smoke-wrong-token" },
     }],
@@ -90,7 +93,7 @@ try {
         );
       } else if (pattern) assert.match(await response.text(), pattern);
       else await response.body?.cancel();
-      console.log(`PASS ${path} ${response.status} (${Math.round(performance.now() - requestStartedAt)} ms)`);
+      console.log(`PASS ${options?.method ?? "GET"} ${path} ${response.status} (${Math.round(performance.now() - requestStartedAt)} ms)`);
     } catch (error) {
       if (error.code === "ERR_ASSERTION") {
         throw new Error(`Smoke assertion failed for ${path} (expected HTTP ${status})`, { cause: error });
