@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-29 public table privilege hardening
+
+| Check | Result |
+| --- | --- |
+| Hosted privilege metadata | Read-only catalog checks confirmed that `authenticated` has `TRUNCATE`, `REFERENCES`, `TRIGGER`, and PostgreSQL 17 `MAINTAIN` on current public app tables; `anon` has none. Supabase documents that the Data API does not use these privileges and the API roles cannot connect directly. No user rows were read. |
+| Migration contract | Passed 1/1 test. The additive migration revokes only these four privileges for `PUBLIC`, `anon`, and `authenticated` on existing public tables and future `postgres`-created tables; it preserves row-level DML and `service_role`. |
+| `npm run verify:release` | Passed lint, typecheck, 519 tests across 102 files, production build, 4/4 disposable-runner guards, and 18/18 production HTTP smoke requests. |
+| PostgreSQL migration execution | Passed focused SQL rehearsal in a temporary Supabase PostgreSQL 17.12.0.006 container. Assertions confirmed the four privileges were removed from `anon` and `authenticated` on synthetic existing and future tables, authenticated SELECT/INSERT/UPDATE/DELETE remained, and `service_role` stayed unchanged. The container was removed. Full local migration-chain integration remains unavailable because the Supabase CLI and `supabase/config.toml` are absent. No hosted migration was applied. |
+
 ## 2026-12-29 hosted nutrition schema recheck
 
 | Check | Result |

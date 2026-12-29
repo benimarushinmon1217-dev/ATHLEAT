@@ -1,3 +1,12 @@
+# 2026-12-29 public table privilege hardening
+
+- **Finding** Read-only metadata confirmed that all observed public app tables are `postgres`-owned. `authenticated` has effective `TRUNCATE`, `REFERENCES`, `TRIGGER`, and PostgreSQL 17 `MAINTAIN` privileges on them; `anon` has none. Supabase documents that the Data API does not use these privileges and these roles cannot connect directly, so no direct REST exploit was identified. The grants are still unnecessary for ATHLEAT and could be used by SQL executing under a client role.
+- **Change** Added migration `20261229160000_restrict_public_table_ddl_privileges.sql` to revoke only those four privileges from `PUBLIC`, `anon`, and `authenticated` on existing public tables and future public tables created by `postgres`. Normal row-level operations and `service_role` remain intact. The migration does not alter hosted data or default privileges owned by `supabase_admin`.
+- **Verification** The focused migration contract passed 1/1. `npm run verify:release` passed lint, typecheck, 519 tests across 102 files, production build, 4/4 disposable-runner guards, and 18/18 HTTP smoke requests.
+- **SQL rehearsal** The exact migration ran in a temporary Supabase PostgreSQL 17.12.0.006 container with no exposed ports or host volume. Assertions confirmed the four grants were removed on synthetic existing and future tables, authenticated row DML remained, and `service_role` remained unchanged. The temporary container was removed.
+- **Limit** Full local Supabase migration-chain integration is unavailable because the Supabase CLI and `supabase/config.toml` are absent. The migration has not been applied to the hosted project. No hosted writes or user-row reads occurred.
+- **Next** Rehearse the complete additive schema alignment on an isolated database after restoring local Supabase tooling. Preserve the hosted schema/backup gate before any production migration.
+
 # 2026-12-29 hosted nutrition schema cross-check
 
 - **Finding** Read-only hosted catalog metadata confirmed that `food_logs_source_check` only accepts `usda`, `open_food_facts`, and `custom`; hosted `food_logs` lacks `estimation_confidence` and `estimation_note`; and `food_favorites` is absent. Repository local and estimated meal actions write these missing source values/columns, so local-food and estimated-meal saves and favorite persistence are expected to fail against the current hosted schema. The local-food migration also alters the absent favorites table and cannot be applied unchanged.
