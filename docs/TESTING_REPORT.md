@@ -10,6 +10,7 @@
 | Fixture cleanup | The exact disposable project's Auth admin listing contained zero `athleat-visual-<UUID>@example.com` accounts. All 12 named test containers are stopped with volumes preserved; no other stacks were targeted. No hosted account or data was used. |
 | Other boundaries | The E2E checks the authenticated API response, not a production download. No live OpenAI/food-provider call or hosted service was used. |
 | `npm run verify:release` after the final test refinement | Passed lint, typecheck, 508 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 production HTTP smoke routes. It used the public loopback CI placeholder and skipped live Supabase and authenticated browser checks. |
+| GitHub Actions | Run [52454902941](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52454902941) passed on commit `e4d244e`; it runs clean install and the standard release gate, not authenticated browser E2E. |
 
 ## 2026-12-29 authenticated release follow-up
 

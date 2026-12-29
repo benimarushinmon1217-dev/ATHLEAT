@@ -7,6 +7,7 @@
 - Independent auth and end-to-end reviews found no blocking issue. Full lint, typecheck, and 508 tests across 98 files passed; the current `npm run verify:release` also passed the production build, 4/4 disposable guards, and 14/14 HTTP smoke routes. All 23 migrations and the two-user integration passed on loopback. The authenticated production-browser run passed 216 route/theme/viewport combinations, including the initial logged-food CSV assertion.
 - Commit `fe70970` was fast-forwarded to local and GitHub `main`; hosted release verification run [52448559246](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52448559246) passed clean `npm ci` and `npm run verify:release`.
 - A follow-up made the CSV assertion safe for reruns and added all three macro values. The revised assertion passed `node --check` and the release gate but could not be rerun in a browser because Playwright tooling is unavailable locally.
+- Commit `e4d244e` was fast-forwarded to local and GitHub `main`; GitHub Actions run [52454902941](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52454902941) passed. CI does not execute the separate signed-in browser suite.
 - No live provider or hosted data was used. The exact 12 test containers are stopped with volumes preserved, the temporary firewall rule is absent, and the local Auth admin listing returned zero visual-fixture users. Ports 54321–54324, 3528, and 3530 are closed.
 
 ## 2026-12-29 cross-review reliability fixes
