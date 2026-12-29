@@ -1,3 +1,10 @@
+# 2026-12-30 ATHLEAT favicon cache refresh
+
+- **Finding** The checked-in `src/app/favicon.ico`, the 192/512 PNGs, and the web manifest all use ATHLEAT assets. The user's screenshot showed Next.js 16.4.5 while the updated repository uses 16.5.3; the local check found no active listener on ports 3000, 3001, 3002, 3011, or 3528. This points to a stale cached icon or old/conflicting dev server, rather than an MLN asset in the current source.
+- **Change** Added an explicit versioned ATHLEAT tab icon URL (`/athleat-icon-192.png?v=2`) so browsers request the current icon rather than reusing the cached tab asset.
+- **Verification** `npm run verify:release` passed lint, typecheck, all 522 tests across 102 files, production build, four disposable-runner guards, and 21/21 HTTP smoke checks. The login-page smoke check now asserts the versioned ATHLEAT icon link. No hosted database was contacted or changed.
+- **Next** Confirm the refreshed icon in a real browser after starting the current `main` checkout; authenticated browser checks still require a safe local Supabase stack.
+
 # 2026-12-30 local nutrition save and Philippine fallback review
 
 - **Browser check** On the isolated local production app, an authenticated synthetic user saved rice into Dinner. The success message appeared first; the entry and daily totals updated in the next refreshed browser state without a full reload. `logFood` already revalidates `/nutrition` and dependent summaries, so no save-path change was needed.

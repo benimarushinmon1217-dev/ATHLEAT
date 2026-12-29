@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-30 ATHLEAT favicon cache refresh
+
+| Check | Result |
+| --- | --- |
+| Source icon | `src/app/favicon.ico` and the 192/512 PNGs contain ATHLEAT's pulse icon; the web manifest also names ATHLEAT assets. |
+| Login HTML | Production smoke asserts the login page references `/athleat-icon-192.png?v=2`, which invalidates the previously cached tab icon URL. |
+| `npm run verify:release` | Passed lint, typecheck, 522 tests across 102 files, production build, 4/4 disposable-runner guards, and 21/21 production HTTP smoke checks. |
+| Browser | The favicon was verified in production HTTP output, but not visually in the user's browser; no local dev server was listening during this check. |
+
 ## 2026-12-30 local nutrition save and Philippine banana fallback
 
 | Check | Result |

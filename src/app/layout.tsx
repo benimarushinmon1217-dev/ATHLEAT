@@ -12,6 +12,7 @@ export const metadata: Metadata = {
     "Train. Fuel. Evolve. Personal fitness intelligence for your fitness journey.",
   applicationName: "ATHLEAT",
   icons: {
+    icon: "/athleat-icon-192.png?v=2",
     apple: "/athleat-icon-192.png",
   },
 };

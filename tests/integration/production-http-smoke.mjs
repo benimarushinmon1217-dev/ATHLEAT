@@ -45,7 +45,7 @@ try {
 
   const jsonPost = { method: "POST", body: "{}", headers: { "Content-Type": "application/json" } };
   const checks = [
-    ["/login", 200, /(?=[\s\S]*manifest\.webmanifest)(?=[\s\S]*favicon\.ico)/],
+    ["/login", 200, /(?=[\s\S]*manifest\.webmanifest)(?=[\s\S]*favicon\.ico)(?=[\s\S]*athleat-icon-192\.png\?v=2)/],
     ["/nutrition", 307],
     ["/workouts", 307],
     ["/progress", 307],
