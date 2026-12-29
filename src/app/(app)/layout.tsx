@@ -1,9 +1,9 @@
 import { AppShell } from "@/components/layout/app-shell";
+import { AuthenticatedPageBoundary } from "@/components/layout/authenticated-page-boundary";
 import { AuthPage } from "@/features/auth/components/auth-page";
 import { getAuthenticatedUser } from "@/lib/auth/server";
 import { readSupabasePublicEnv } from "@/lib/env";
 import { redirect } from "next/navigation";
-import { connection } from "next/server";
 
 export const instant = false;
 
@@ -31,12 +31,15 @@ export default async function AuthenticatedAppLayout({
     );
   }
 
-  await connection();
+  return (
+    <AuthenticatedPageBoundary>
+      <AuthenticatedAppShell>{children}</AuthenticatedAppShell>
+    </AuthenticatedPageBoundary>
+  );
+}
 
+async function AuthenticatedAppShell({ children }: { children: React.ReactNode }) {
   const user = await getAuthenticatedUser();
-  if (!user) {
-    redirect("/login?next=%2F");
-  }
-
+  if (!user) redirect("/login?next=%2F");
   return <AppShell>{children}</AppShell>;
 }

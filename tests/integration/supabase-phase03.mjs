@@ -228,8 +228,10 @@ const addedExercise = must(await db.from("exercise_library").select("name,primar
   .eq("slug", "dumbbell-thruster").single(), "expanded catalog");
 assert.equal(addedExercise.primary_muscle, "quadriceps");
 assert.ok(addedExercise.secondary_muscles.includes("shoulders"));
-const plan = [{ libraryId: library.id, customId: null, setCount: 2, repetitions: 8, loadLb: 65, restSeconds: 90 }];
+const plan = [{ libraryId: library.id, customId: null, setCount: 16, repetitions: 8, loadLb: 65, restSeconds: 90 }];
 const routineId = must(await db.rpc("save_workout_routine", { p_id: null, p_name: "Synthetic routine", p_exercises: plan }), "create routine");
+assert.equal(must(await db.from("workout_routine_exercises").select("set_count")
+  .eq("routine_id", routineId).single(), "persist sixteen-set routine").set_count, 16);
 const updatedPlan = [{ ...plan[0], repetitions: 9 }];
 assert.equal(must(await db.rpc("save_workout_routine", {
   p_id: routineId, p_name: "Updated synthetic routine", p_exercises: updatedPlan,
@@ -267,9 +269,11 @@ assert.equal(startedExercise.planned_rest_seconds, 90);
 assert.deepEqual(startedExercise.secondary_muscles_snapshot, library.secondary_muscles);
 assert.equal((await db.from("workout_exercises").update({ secondary_muscles_snapshot: [] })
   .eq("id", startedExercise.id).select("id")).error?.code, "23514");
-const sets = must(await db.from("workout_sets").select("repetitions,load_lb,completed")
+const sets = must(await db.from("workout_sets").select("set_number,repetitions,load_lb,completed")
   .eq("workout_exercise_id", startedExercise.id), "routine sets");
-assert.deepEqual(sets, Array.from({ length: 2 }, () => ({ repetitions: 9, load_lb: 65, completed: false })));
+assert.deepEqual(sets, Array.from({ length: 16 }, (_, index) => ({
+  set_number: index + 1, repetitions: 9, load_lb: 65, completed: false,
+})));
 const set = must(await db.from("workout_sets").select("id").eq("workout_exercise_id", startedExercise.id)
   .eq("set_number", 1).single(), "first workout set");
 const goal = must(await db.from("goals").select("id").eq("user_id", owner.id)

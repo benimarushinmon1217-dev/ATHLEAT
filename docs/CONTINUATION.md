@@ -1,3 +1,14 @@
+## 2026-12-29 authenticated meal, workout, and request-time verification
+
+- **Fixed** Deferred the shared authenticated user check and profile-editor reads behind the existing request-time Suspense boundary, keeping the auth redirect in place while preventing prerendered `Date.now()` warnings. Progress report ranges now use two stable, explicit dates instead of locale-dependent `formatRange()` spacing; a regression checks the rendered label.
+- **Verified** The full local lint, typecheck, and Vitest run passed: 508 tests across 98 files. A production build passed in an isolated temporary worktree after the date-label fix. The combined release runner was not rerun after that last fix.
+- **Database** An isolated loopback project applied all 23 migrations. Two-user integration passed, including saving a 16-set routine and checking materialized set numbers 1–16. No hosted project or data was used.
+- **Browser** Authenticated production-browser E2E passed 216 route/theme/viewport combinations across eight widths and three themes. It switched from white-rice search to pork adobo and checked the top home-cooked result; logged breakfast, lunch, dinner, and snack; exercised mocked AI failure, signed synthetic success, and save; and completed bodyweight and loaded workouts before checking persisted Progress changes. The 1280px and 1440px dashboard screenshots had no horizontal overflow or runtime errors.
+- **Cross-check** Independent reviews found no blocking auth or release issue. They confirmed the 16-set persistence check is database integration, not a claim of a 16-set UI workout.
+- **Cleanup** Ports 54321–54324, 3528, and 3530 had no listener at the final check, and the exact temporary firewall rule was absent. Docker API access was denied, so the disposable containers and the synthetic browser fixture's Auth deletion could not be checked or completed. Fixture metadata remains in the ignored local temp directory for later cleanup; no hosted user exists from this test.
+- **Limits** No OpenAI or live food-provider call was made. Hosted Auth/SMTP, account-deletion scheduler, production grants/settings, public legal/support/license choices, and physical device checks remain open.
+- **Next** When Docker access returns, delete the exact synthetic browser Auth fixture and confirm the dedicated local containers are stopped; then complete the remaining external operational and owner-decision gates. Current branch is `codex/test-routine-16-sets-20261229`; verified code and docs are being prepared for a fast-forward to `main`.
+
 ## 2026-12-29 dashboard macro responsive layout
 
 - **Fixed** The nutrition summary no longer divides its calories and macro areas at the same `xl` breakpoint as the dashboard's two-column grid. Macro labels now sit above wrapping values, keeping long labels and partial values readable in the narrower dashboard card.

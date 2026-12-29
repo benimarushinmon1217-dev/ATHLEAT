@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { AuthenticatedPageBoundary } from "@/components/layout/authenticated-page-boundary";
 import { ProfileLoadError } from "@/features/profile/components/profile-load-error";
 import { ProfileWizard } from "@/features/profile/components/profile-wizard";
 import { loadDailyTargetHistory, loadProfileWizardData, parseTargetHistoryPage } from "@/features/profile/data";
@@ -8,9 +9,19 @@ import { profileRecordsToFormValues } from "@/features/profile/defaults";
 import { getAuthenticatedUser } from "@/lib/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export default async function EditProfilePage({ searchParams }: {
+type EditProfilePageProps = {
   searchParams: Promise<{ section?: string | string[]; historyPage?: string | string[] }>;
-}) {
+};
+
+export default function EditProfilePage(props: EditProfilePageProps) {
+  return (
+    <AuthenticatedPageBoundary>
+      <EditProfileContent {...props} />
+    </AuthenticatedPageBoundary>
+  );
+}
+
+async function EditProfileContent({ searchParams }: EditProfilePageProps) {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login?next=%2Fsettings%2Fprofile");
 

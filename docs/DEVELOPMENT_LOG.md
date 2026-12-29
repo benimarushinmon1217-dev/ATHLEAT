@@ -1,5 +1,12 @@
 # Development log
 
+## 2026-12-29 authenticated release follow-up
+
+- Deferred the shared authenticated-user guard and profile-editor request-time reads behind the existing Suspense boundary, preserving redirects while avoiding unstable-time prerendering. Replaced locale-dependent report date-range formatting with two explicit dates and added a regression assertion.
+- Expanded the authenticated local browser flow to cover second-query food search, four meal categories, mocked AI retry and save, bodyweight and loaded workout completion, and persisted Progress deltas. Expanded responsive coverage to eight widths and three themes. Added a migration integration assertion for a 16-set routine and materialized set numbering.
+- Independent auth and end-to-end reviews found no blocking issue. Full lint, typecheck, and 508 tests across 98 files passed; the post-fix isolated production build passed. All 23 migrations and the two-user integration passed on loopback. The authenticated production-browser run passed 216 route/theme/viewport combinations.
+- No live provider or hosted data was used. Docker API access denied cleanup, so the synthetic browser fixture and container state need follow-up when local Docker access returns. The exact temporary firewall rule was absent and all test ports had no listener.
+
 ## 2026-12-29 cross-review reliability fixes
 
 - Fixed a timezone mismatch between Training and Progress. Analytics and the exercise progression chart now attribute a workout to its saved local date, and both Progress and AI context widen database timestamp bounds enough to retain workouts at timezone-shifted date boundaries.

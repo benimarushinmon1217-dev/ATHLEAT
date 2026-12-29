@@ -73,6 +73,7 @@ describe("Progress dashboard views", () => {
     const report = renderView("reports");
     expect(report).toContain("Activity reports");
     expect(report).toContain("Last complete week");
+    expect(report).toContain("Nov 23, 2026 – Nov 29, 2026");
     expect(report).toMatch(/<a\b(?=[^>]*aria-current="page")(?=[^>]*href="\/progress\?view=reports&amp;range=7d")[^>]*>Reports<\/a>/);
     expect(report).not.toContain('aria-label="Progress date range"');
     expect(report).not.toContain("Performance insights");

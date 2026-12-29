@@ -58,7 +58,7 @@ export function PeriodReports({ reports, unit }: { reports: Report[]; unit: Weig
         ))}
       </div>
       <p className="text-sm text-muted-foreground" role="status">
-        {formatDate.formatRange(start, end)} · {report.periodDays} days in your local calendar
+        {formatDate.format(start)} – {formatDate.format(end)} · {report.periodDays} days in your local calendar
       </p>
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <SummaryItem

@@ -1,5 +1,18 @@
 # Testing report
 
+## 2026-12-29 authenticated release follow-up
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Passed after the request-time and report-date fixes. |
+| `npm run typecheck` | Passed. |
+| `npm test` | Passed 508 tests across 98 files. |
+| Production build | Passed on Next.js 16.4.5 in an isolated temporary project tree after the report-date fix. The combined release runner was not rerun after that final UI fix. |
+| Disposable Supabase migrations and integration | Passed on an isolated loopback project with all 23 migrations. Two-user integration passed, including a 16-set routine save and persisted `set_number` values 1–16. No hosted data was accessed. |
+| Authenticated production-browser E2E | Passed 216 route/theme/viewport combinations over 8 widths × 3 themes. The end-to-end journey verified second-query replacement and top-ranked home-cooked pork adobo; logging in all 4 meal categories; a mocked AI 503 retry followed by signed synthetic estimate/save; and completed bodyweight and loaded workouts with persisted progression checks. Page errors were zero. |
+| Dashboard visual | 1280px and 1440px production screenshots showed no horizontal overflow or macro overlap. |
+| Providers and cleanup | No live OpenAI or food-provider calls were made. The firewall rule was absent and test ports had no listeners. Docker API access was denied at cleanup, leaving container state and synthetic browser-fixture Auth deletion unverified; its ignored local metadata is retained to permit deletion later. |
+
 ## 2026-12-29 dashboard macro responsive layout
 
 | Check | Result |

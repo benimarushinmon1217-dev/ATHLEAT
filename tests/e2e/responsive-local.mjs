@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
@@ -9,6 +10,7 @@ if (!["127.0.0.1", "localhost"].includes(base.hostname) || base.protocol !== "ht
   throw new Error("Use a loopback HTTP origin for ATHLEAT visual verification.");
 }
 const { ATHLEAT_VISUAL_EMAIL: email, ATHLEAT_VISUAL_PASSWORD: password, ATHLEAT_PLAYWRIGHT_ROOT: toolRoot } = process.env;
+const estimateSigningKey = process.env.ATHLEAT_E2E_SIGNING_KEY;
 if (Boolean(email) !== Boolean(password) || (email && !/@example\.com$/i.test(email))) {
   throw new Error("Provide both credentials for a disposable, onboarded @example.com fixture account.");
 }
@@ -21,6 +23,8 @@ await context.route("**/*", (route) =>
   allowedOrigins.has(new URL(route.request().url()).origin) ? route.continue() : route.abort(),
 );
 const page = await context.newPage();
+const runtimeErrors = [];
+page.on("pageerror", (error) => runtimeErrors.push(error.message));
 const screenshots = process.env.ATHLEAT_VISUAL_SCREENSHOTS === "1";
 const outputDir = resolve("test-results", "responsive");
 if (screenshots) await mkdir(outputDir, { recursive: true });
@@ -41,7 +45,7 @@ try {
     "/progress?view=reports", "/calendar", "/settings", "/settings/profile?section=targets",
   ] : ["/login", "/register", "/forgot-password"];
   const cases = [];
-  for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
+  for (const width of [320, 360, 390, 430, 768, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: width >= 768 ? 900 : 820 });
     for (const theme of ["blue", "dark", "wellness"]) {
       await page.evaluate((value) => {
@@ -51,6 +55,7 @@ try {
         const response = await page.goto(new URL(path, base).href);
         assert.ok(response?.ok(), `Page failed to load: ${path}`);
         assert.equal(new URL(page.url()).pathname, new URL(path, base).pathname, `Unexpected redirect: ${path}`);
+        await page.locator(".app-page-enter").last().waitFor();
         await page.locator(`html[data-theme="${theme}"]`).waitFor();
         const overflow = await page.evaluate(() => {
           const left = window.scrollX;
@@ -111,9 +116,187 @@ try {
       accountExport.data.profiles?.some((profile) => profile.id === accountExport.data.auth_user.id),
       "Account export did not include the authenticated user's profile",
     );
+
+    await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Food" }).click();
+    await page.waitForURL((url) => url.pathname === "/nutrition");
+    await page.getByRole("heading", { name: "Search for food" }).waitFor();
+    await page.locator("#food-search").fill("white rice");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    const riceResult = page.getByRole("listitem").filter({
+      hasText: "Cooked white rice",
+    }).filter({ has: page.getByRole("button", { name: "Select", exact: true }) });
+    await riceResult.waitFor();
+    await page.locator("#food-search").fill("pork adobo");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    const foodResults = page.getByRole("region", { name: "Search for food" }).locator("ul").last();
+    const firstAdoboResult = foodResults.locator("li").first();
+    await firstAdoboResult.getByText("Pork adobo with vegetables", { exact: true }).waitFor();
+    assert.match(await firstAdoboResult.innerText(), /^Pork adobo with vegetables\b/, "Home-cooked adobo was not the top food result");
+    await page.locator("#food-search").fill("white rice");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await riceResult.waitFor();
+    for (const meal of [
+      { value: "breakfast", label: "Breakfast" },
+      { value: "lunch", label: "Lunch" },
+      { value: "dinner", label: "Dinner" },
+      { value: "snack", label: "Snack" },
+    ]) {
+      const mealCard = page.getByRole("region", { name: meal.label, exact: true });
+      const existingRiceLogs = await mealCard.getByRole("listitem").filter({ hasText: "Cooked white rice" }).count();
+      const caloriesElement = mealCard.locator("h3 + p");
+      const previousCalories = Number((await caloriesElement.innerText()).match(/([\d,]+)\s*kcal/)?.[1]?.replaceAll(",", "") ?? 0);
+      await riceResult.getByRole("button", { name: "Select", exact: true }).click();
+      const confirmForm = page.locator("form").filter({
+        has: page.getByRole("heading", { name: "Confirm food and serving" }),
+      });
+      await confirmForm.getByLabel(/^Quantity/).fill("100");
+      await confirmForm.getByRole("combobox", { name: /^Meal/ }).selectOption(meal.value);
+      await confirmForm.getByRole("button", { name: "Confirm and log food" }).click();
+      await mealCard.getByRole("listitem").filter({ hasText: "Cooked white rice" }).nth(existingRiceLogs).waitFor();
+      const expectedCalories = previousCalories + 129;
+      await caloriesElement.filter({ hasText: `${expectedCalories} kcal` }).waitFor();
+      assert.equal(
+        Number((await caloriesElement.innerText()).match(/([\d,]+)\s*kcal/)?.[1]?.replaceAll(",", "") ?? 0),
+        expectedCalories,
+        `${meal.label} total did not increase by the logged food's calories`,
+      );
+    }
+
+    const estimatePanel = page.locator("details").filter({ hasText: "Estimate a meal from a description" });
+    await estimatePanel.locator("summary").click();
+    const estimateSection = page.locator('section[aria-labelledby="ai-meal-heading"]');
+    await estimateSection.getByLabel("Describe your meal").fill("100 g synthetic test meal");
+    const estimatePayload = {
+      version: 1,
+      name: "Synthetic AI estimate",
+      quantity: 100,
+      unit: "g",
+      calories: 123,
+      proteinG: 4,
+      carbohydratesG: 20,
+      fatG: 3,
+      confidence: "medium",
+      notes: "Synthetic browser verification estimate.",
+    };
+    const encodedEstimate = Buffer.from(JSON.stringify(estimatePayload)).toString("base64url");
+    const estimateToken = estimateSigningKey
+      ? `${encodedEstimate}.${createHmac("sha256", estimateSigningKey)
+        .update(`athleat-food-estimate-v1:${encodedEstimate}`).digest("base64url")}`
+      : null;
+    let estimateAttempt = 0;
+    await page.route("**/api/nutrition/interpret", async (route) => {
+      estimateAttempt += 1;
+      if (estimateAttempt === 1) {
+        await route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: JSON.stringify({ error: "Temporary AI service error." }),
+        });
+      } else if (estimateToken) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            foods: [{
+              token: estimateToken,
+              name: estimatePayload.name,
+              quantity: estimatePayload.quantity,
+              unit: estimatePayload.unit,
+              calories: estimatePayload.calories,
+              protein_g: estimatePayload.proteinG,
+              carbohydrates_g: estimatePayload.carbohydratesG,
+              fat_g: estimatePayload.fatG,
+              confidence: estimatePayload.confidence,
+              quantity_assumed: false,
+              preparation: "Synthetic test fixture.",
+              uncertainty: "Not a real nutrition estimate.",
+            }],
+          }),
+        });
+      } else {
+        await route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: JSON.stringify({ error: "AI meal interpretation is not configured. Food search and manual logging remain available." }),
+        });
+      }
+    });
+    await estimateSection.getByRole("button", { name: "Analyze meal" }).click();
+    await estimateSection.getByRole("alert").filter({ hasText: "Temporary AI service error." }).waitFor();
+    assert.equal(await estimateSection.getByRole("alert").innerText(), "Temporary AI service error.");
+    await estimateSection.getByRole("button", { name: "Analyze meal" }).click();
+    if (estimateToken) {
+      await estimateSection.getByText("AI estimate · medium confidence").waitFor();
+      await estimateSection.getByLabel("Meal category").selectOption("snack");
+      const snackCard = page.getByRole("region", { name: "Snack", exact: true });
+      const previousSnackEntries = await snackCard.getByRole("listitem").count();
+      await estimateSection.getByRole("button", { name: "Confirm and Log Meal" }).click();
+      await estimateSection.getByRole("status").filter({ hasText: /^Meal saved for / }).waitFor();
+      await page.waitForFunction((expectedCount) =>
+        document.querySelectorAll('section[aria-labelledby="meal-snack"] ul > li').length === expectedCount,
+      previousSnackEntries + 1);
+      const estimateLog = snackCard.getByRole("listitem").filter({ hasText: "Synthetic AI estimate" }).last();
+      await estimateLog.waitFor();
+      await estimateLog.getByText("Details", { exact: true }).click();
+      await estimateLog.getByText("AI-estimated nutrition · unverified").waitFor();
+    } else {
+      const configurationError = estimateSection.getByRole("alert").filter({ hasText: "AI meal interpretation is not configured" });
+      await configurationError.waitFor();
+      assert.match(await configurationError.innerText(), /AI meal interpretation is not configured/);
+    }
+
+    await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Training" }).click();
+    await page.waitForURL((url) => url.pathname === "/workouts");
+    await page.getByRole("button", { name: "Start workout" }).waitFor();
+    const historyDetails = page.locator("details").filter({ hasText: /^Progress and workout history/ }).first();
+    await historyDetails.locator("summary").first().click();
+    const trainingSummary = page.locator('section[aria-labelledby="workout-stats-heading"]');
+    await trainingSummary.getByRole("heading", { name: "Training summary" }).waitFor();
+    const metricValue = async (label) => {
+      const metric = trainingSummary.locator("article").filter({ hasText: label });
+      return Number((await metric.locator("p").nth(1).innerText()).replaceAll(",", ""));
+    };
+    const initialTrainingMetrics = {
+      Workouts: await metricValue("Workouts"),
+      "Completed sets": await metricValue("Completed sets"),
+      Repetitions: await metricValue("Repetitions"),
+    };
+    await page.getByLabel("Workout name").fill("Synthetic browser workout");
+    await page.getByRole("button", { name: "Start workout" }).click();
+    const exerciseSearch = page.getByRole("searchbox", { name: "Search exercises" });
+    if (!await exerciseSearch.isVisible()) await page.getByText("Browse exercises", { exact: true }).click();
+    for (const exercise of [
+      { name: "Push-up", repetitions: "12", load: null },
+      { name: "Goblet squat", repetitions: "8", load: "10" },
+    ]) {
+      await exerciseSearch.fill(exercise.name);
+      await page.getByRole("button", { name: `Add ${exercise.name} to workout` }).click();
+      const activeWorkout = page.locator('section[aria-labelledby="active-workout-heading"]');
+      const exerciseCard = activeWorkout.locator("article").filter({ hasText: exercise.name }).first();
+      await exerciseCard.getByRole("button", { name: "Add set", exact: true }).click();
+      await exerciseCard.getByLabel("Repetitions").fill(exercise.repetitions);
+      if (exercise.load) await exerciseCard.getByLabel(/^External load/).fill(exercise.load);
+      await exerciseCard.getByRole("button", { name: "Complete set 1" }).click();
+      await exerciseCard.getByRole("button", { name: "Mark set 1 incomplete" }).waitFor();
+    }
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Finish workout" }).click();
+    await page.getByRole("button", { name: "Start workout" }).waitFor();
+    await page.reload();
+    await page.getByRole("button", { name: "Start workout" }).waitFor();
+    const reloadedHistory = page.locator("details").filter({ hasText: /^Progress and workout history/ }).first();
+    await reloadedHistory.locator("summary").first().click();
+    await trainingSummary.getByRole("heading", { name: "Training summary" }).waitFor();
+    for (const [label, increase] of [["Workouts", 1], ["Completed sets", 2], ["Repetitions", 20]]) {
+      assert.equal(await metricValue(label), initialTrainingMetrics[label] + increase, `${label} did not reflect the completed workout`);
+    }
+    await page.getByRole("heading", { name: "Exercise progression" }).waitFor();
+    await page.getByRole("heading", { name: "Push-up", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Goblet squat", exact: true }).waitFor();
   }
   assert.deepEqual(cases, [], "Responsive verification found regressions");
-  console.log(`Passed ${paths.length * 21} viewport, theme and route combinations (${email ? "authenticated" : "public"}).`);
+  assert.deepEqual(runtimeErrors, [], "Browser runtime errors were logged.");
+  console.log(`Passed ${paths.length * 24} viewport, theme and route combinations (${email ? "authenticated" : "public"}).`);
 } finally {
   await browser.close();
 }
