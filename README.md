@@ -127,3 +127,7 @@ tests/
   integration/
   e2e/
 ```
+
+## License
+
+The GitHub repository is public for viewing, but no license file or license metadata is present. The owner has not selected an open-source license yet. Public visibility alone does not grant permission to reuse, modify, or redistribute this code.

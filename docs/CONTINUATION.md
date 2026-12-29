@@ -1,3 +1,9 @@
+## 2026-12-29 public license status clarification
+
+- **Verified** The current `main` checkout has no tracked `LICENSE`/`COPYING` file or license metadata in the public GitHub repository. The repository is public, but no license has been selected.
+- **Updated** The README and release-readiness blocker now state that public visibility alone does not grant reuse, modification, or redistribution rights. No license terms were chosen.
+- **Next** The owner must select the intended open-source license. Hosted auth/email, scheduler, privacy/terms, support contact, hosting, and physical-device release checks remain open.
+
 ## 2026-12-29 private-data-safe PWA offline navigation
 
 - **Fixed** Added a production-only service-worker registration and a static offline page for full-page navigation failures. The worker pre-caches only `/offline.html`, only handles failed GET navigations, and never caches authenticated pages, APIs, or writes.
