@@ -3,7 +3,9 @@
 - **Fixed** The nutrition summary no longer divides its calories and macro areas at the same `xl` breakpoint as the dashboard's two-column grid. Macro labels now sit above wrapping values, keeping long labels and partial values readable in the narrower dashboard card.
 - **Cross-checked** An independent review traced the squeeze to the nested `xl` layouts and checked the simpler stacked layout. Focused markup tests cover the removed split and the long carbohydrate/partial-value case.
 - **Verified** The focused dashboard summary tests passed 3/3. `npm run verify:release` passed lint, typecheck, 505 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 local production HTTP smoke routes.
+- **Hosted CI** [Run 52431669671](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52431669671) for commit `7ba09f8` passed.
 - **Not verified** A signed-in browser layout check at 1280px and 1440px was not run because Docker access is denied and the local Supabase ports have no listeners. No hosted service or data was accessed.
+- **Main** Commit `7ba09f8` is on local `main` and `origin/main`; `.serena/` remains untouched and untracked.
 - **Next** Verify the dashboard at 1280px and 1440px in a signed-in disposable browser when local Supabase is available, then continue migration 23 and authenticated meal/workout verification.
 
 ## 2026-12-29 cross-tab theme synchronization
