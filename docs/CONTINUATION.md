@@ -1,3 +1,11 @@
+# 2026-12-30 local host-browser recovery check
+
+- **Observed from the actual host browser** The disposable local Supabase Auth health endpoint at `http://127.0.0.1:54321/auth/v1/health` returned GoTrue v2.199.0 health JSON. This confirms the Auth gateway is reachable from the browser host; it does not verify database queries, migrations, or authenticated app behavior.
+- **App status** Fresh isolated tabs at `http://127.0.0.1:3528/login` and `/manifest.webmanifest` both displayed ATHLEAT's offline fallback. No local authenticated browser journey ran. The existing user-owned Nutrition tab was left untouched, and all temporary probe tabs were closed.
+- **Tool boundary** `docker ps` from this session returned permission denied for the Docker Desktop engine. No app server, container, firewall, key, or database setting was changed.
+- **Usage and schedule** Ordinary usage was allowed: 7% used in the five-hour window and 41% in the weekly window; no paid credits were available. The previously paused ATHLEAT hourly readiness task is active again and is scheduled to stop at 6:00 PM Asia/Manila on 2026-12-30.
+- **Next** Restore a loopback-only app server with local Supabase credentials from an authorized host session, then rerun the synthetic authenticated browser suite. Keep the paused hosted project and the user's existing browser session out of that run.
+
 # 2026-12-30 completed workout history integrity
 
 - **Finding** Completed workouts still allowed owned workout sets to be updated or deleted. That could rewrite historical training records and alter later progress summaries.

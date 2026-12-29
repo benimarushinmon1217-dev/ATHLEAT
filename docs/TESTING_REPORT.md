@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-30 local host-browser recovery check
+
+| Check | Result |
+| --- | --- |
+| Local Supabase Auth health | The actual host browser loaded GoTrue v2.199.0 health JSON from `127.0.0.1:54321/auth/v1/health`. This confirms Auth gateway reachability only, not database or authenticated app behavior. |
+| Local ATHLEAT routes | Fresh tabs at `/login` and `/manifest.webmanifest` on port 3528 showed the ATHLEAT offline fallback. The authenticated browser suite could not start. |
+| Docker access | `docker ps` returned permission denied for the Docker Desktop engine from this session. No containers or app server were changed. |
+| User session and data | The existing user-owned Nutrition tab was not inspected or changed. Temporary read-only probe tabs were closed; no credentials, hosted project, or production data were used. |
+| Usage | At the check, 7% of the five-hour window and 41% of the weekly window were used; ordinary usage was allowed and no paid credits were available. |
+
 # 2026-12-30 completed workout history integrity
 
 | Check | Result |
