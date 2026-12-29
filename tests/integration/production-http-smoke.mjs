@@ -77,7 +77,12 @@ try {
         signal: AbortSignal.timeout(routeTimeoutMs),
       });
       assert.equal(response.status, status);
-      if (status === 307) assert.match(response.headers.get("location") ?? "", /\/login\?next=/);
+      if (status === 307) {
+        const location = new URL(response.headers.get("location") ?? "", origin);
+        assert.equal(location.origin, origin);
+        assert.equal(location.pathname, "/login");
+        assert.equal(location.searchParams.get("next"), route);
+      }
       if (path === "/favicon.ico") {
         assert.deepEqual(
           Buffer.from(await response.arrayBuffer()),

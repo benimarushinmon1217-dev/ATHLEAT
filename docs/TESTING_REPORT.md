@@ -10,6 +10,14 @@
 | Focused migration contract | Passed 1/1 tests after asserting both estimate source values remain allowed. |
 | `npm run verify:release` | Passed lint, typecheck, 518 tests across 101 files, production build, 4/4 disposable-runner guards, and 18/18 production HTTP smoke requests. The standard gate skipped live Supabase, authenticated browser, and provider checks. |
 
+## 2026-12-29 sign-in return URL verification
+
+| Check | Result |
+| --- | --- |
+| Production redirects | All five protected-page requests returned 307 to same-origin `/login` with the full requested path and query in `next`, including `/settings/profile?section=targets`. |
+| `npm run verify:release` | Passed lint, typecheck, 518 tests across 101 files, production build, 4/4 disposable-runner guards, and 18/18 HTTP smoke requests using synthetic loopback Supabase configuration. |
+| Authenticated browser and integrations | The standard gate skipped sign-in completion, live Supabase, and live providers. |
+
 ## 2026-12-29 metric profile default
 
 | Check | Result |
