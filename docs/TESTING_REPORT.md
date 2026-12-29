@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-29 composite foreign-key index follow-up
+
+| Check | Result |
+| --- | --- |
+| Focused migration contract | Passed 9/9 tests, including all four composite-FK child index column orders. |
+| `npm run verify:release` | Passed lint, typecheck, 517 tests across 101 files, production build, 4/4 disposable-runner guards, and 17/17 production HTTP smoke routes. |
+| Disposable SQL execution | Not run. Docker could not connect to its Linux engine pipe and the Supabase CLI is unavailable in this shell. The SQL is protected by a focused static contract but still needs a fresh disposable PostgreSQL migration rehearsal. |
+| Hosted Supabase | No writes performed. Its migration history is empty and visible schema lacks later local app tables; the index migration must not be applied until full schema and backup/restore are reconciled. |
+| Authenticated browser/providers | Skipped by the standard release command; no live meal/workout session or external provider calls were performed. |
+
 ## 2026-12-29 final readiness cross-check
 
 | Check | Result |

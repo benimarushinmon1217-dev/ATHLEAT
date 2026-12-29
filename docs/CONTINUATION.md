@@ -1,3 +1,11 @@
+# 2026-12-29 composite foreign-key index follow-up
+
+- **Change** Added four local-only indexes matching the child-side column order of composite foreign keys flagged by the hosted Supabase performance advisor. Nullable food/custom exercise references use partial indexes. No schema was applied to the hosted project.
+- **Verification** The focused migration contract test passed (9/9). `npm run verify:release` passed lint, typecheck, 517 tests across 101 files, production build, 4/4 disposable-runner guards, and 17/17 HTTP smoke routes. Live Supabase and authenticated browser/provider checks were skipped.
+- **Limit** The Docker engine is unavailable and the Supabase CLI is not installed in this shell, so the new migration was not executed against PostgreSQL. Hosted migration history remains empty and its schema is incomplete relative to the local app; reconcile and verify backup/restore before any hosted migration.
+- **Usage and schedule** A fresh usage check showed ordinary usage allowed (60% consumed in the five-hour window, 25% weekly; no extra credits). The project-bound hourly task remains active through 18:00 Asia/Manila on December 30, because the requested December 29 18:00 cutoff had already passed when scheduling was resolved. A quota-blocked run retries at its next hourly run.
+- **Next** Keep changes local/read-only until hosted schema reconciliation, data backup and restore verification, Auth protections, scheduler/email setup, owner contact/license/privacy/terms, hosting, and firewall cleanup are resolved.
+
 # 2026-12-29 overnight release-readiness cross-check
 
 - **Current checkout** At the start of this cross-check, `main` matched `origin/main` at `f204927`; `.serena/` remains the only untracked path and was preserved. The latest GitHub Actions run [52529577382](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52529577382) passed the complete `npm run verify:release` job.

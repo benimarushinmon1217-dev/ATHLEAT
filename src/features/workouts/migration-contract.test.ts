@@ -38,6 +38,15 @@ const profileUnitsMigration = readFileSync(
   ),
   "utf8",
 );
+const childForeignKeyIndexes = readFileSync(
+  join(
+    process.cwd(),
+    "supabase",
+    "migrations",
+    "20261229140000_child_foreign_key_indexes.sql",
+  ),
+  "utf8",
+);
 const workoutData = readFileSync(
   join(process.cwd(), "src", "features", "workouts", "data.ts"),
   "utf8",
@@ -157,5 +166,20 @@ describe("workout migration security contract", () => {
       '"id,user_id,workout_exercise_id,set_number,repetitions,load_lb,set_type,completed,notes,created_at,updated_at"',
     );
     expect(workoutData).toContain("isMissingWorkoutLoadPoundsColumn");
+  });
+
+  it("indexes the child columns of composite foreign keys in constraint order", () => {
+    expect(childForeignKeyIndexes).toContain(
+      "on public.food_logs (food_item_id, user_id)",
+    );
+    expect(childForeignKeyIndexes).toContain(
+      "on public.workout_exercises (workout_id, user_id)",
+    );
+    expect(childForeignKeyIndexes).toContain(
+      "on public.workout_exercises (custom_exercise_id, user_id)",
+    );
+    expect(childForeignKeyIndexes).toContain(
+      "on public.workout_sets (workout_exercise_id, user_id)",
+    );
   });
 });
