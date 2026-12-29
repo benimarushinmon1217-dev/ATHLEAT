@@ -1,3 +1,12 @@
+## 2026-12-29 private-data-safe PWA offline navigation
+
+- **Fixed** Added a production-only service-worker registration and a static offline page for full-page navigation failures. The worker pre-caches only `/offline.html`, only handles failed GET navigations, and never caches authenticated pages, APIs, or writes.
+- **Fixed** The auth proxy now bypasses auth checks only for the exact manifest, offline page, and worker paths. The first release run caught `/offline.html` being redirected to login; after the narrow route-policy fix, production smoke confirms both offline assets return 200 while protected pages and APIs retain their redirects/401s.
+- **Cross-checked** An independent read-only review confirmed the worker has no response-cache or write-queue path and the proxy allowlist is exact.
+- **Verified** Worker behavior tests passed, and `npm run verify:release` passed lint, typecheck, 515 tests across 100 files, production build, 4/4 disposable-runner guards, and 16/16 HTTP smoke routes.
+- **Limits** No offline personal data, reads, or writes are supported. Browser install and real device offline launch remain unverified; only worker behavior and production asset delivery were checked locally.
+- **Next** Confirm install and offline navigation in a browser/device on the actual HTTPS host. Keep offline writes disabled until an explicit privacy and synchronization design is reviewed.
+
 ## 2026-12-29 bounded-history, provider-retry, and runtime-error follow-up
 
 - **Fixed** Workout progression now fetches one sentinel row beyond its 50-workout advice window and marks suggestions incomplete when older history was omitted; detail loading remains capped at 50.

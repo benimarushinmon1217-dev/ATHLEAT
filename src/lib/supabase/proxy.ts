@@ -2,12 +2,16 @@ import { createServerClient } from "@supabase/ssr";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import { getAuthRedirect } from "@/lib/auth/route-policy";
+import { getAuthRedirect, isPublicAppAsset } from "@/lib/auth/route-policy";
 import { readSupabasePublicEnv } from "@/lib/env";
 import { forwardSupabaseResponseCookies } from "@/lib/supabase/forward-response-cookies";
 import type { Database } from "@/types/database";
 
 export async function updateSession(request: NextRequest) {
+  if (isPublicAppAsset(request.nextUrl.pathname)) {
+    return NextResponse.next({ request });
+  }
+
   const envResult = readSupabasePublicEnv();
   if (!envResult.configured) {
     return NextResponse.next({ request });

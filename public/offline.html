@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2f7ff" />
+    <title>Offline | ATHLEAT</title>
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+      body { min-height: 100vh; margin: 0; display: grid; place-items: center; background: #f2f7ff; color: #10273f; }
+      main { width: min(34rem, calc(100% - 2rem)); box-sizing: border-box; padding: 2rem; border: 1px solid #cfdded; border-radius: 1.25rem; background: #fff; box-shadow: 0 16px 45px rgb(16 39 63 / 10%); }
+      .brand { margin: 0 0 1.5rem; color: #1878d2; font-size: .8rem; font-weight: 750; letter-spacing: .18em; }
+      h1 { margin: 0; font-size: clamp(1.6rem, 7vw, 2.2rem); line-height: 1.15; }
+      p { color: #44566a; line-height: 1.6; }
+      a { display: inline-flex; min-height: 2.75rem; align-items: center; margin-top: .75rem; padding: 0 1rem; border-radius: .7rem; background: #1884e7; color: #fff; font-weight: 650; text-decoration: none; }
+      a:focus-visible { outline: 3px solid #10273f; outline-offset: 3px; }
+      @media (prefers-color-scheme: dark) {
+        body { background: #0b1424; color: #f7faff; }
+        main { border-color: #2b3b50; background: #142238; }
+        p { color: #b5c4d7; }
+        a:focus-visible { outline-color: #fff; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="brand">ATHLEAT</p>
+      <h1>You’re offline</h1>
+      <p>Reconnect to load your meals, workouts, and account data. This page does not store or show personal information.</p>
+      <a href="/">Try again</a>
+    </main>
+  </body>
+</html>

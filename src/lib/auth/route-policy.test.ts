@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getAuthRedirect, getSafeNextPath } from "@/lib/auth/route-policy";
+import { getAuthRedirect, getSafeNextPath, isPublicAppAsset } from "@/lib/auth/route-policy";
 
 describe("getSafeNextPath", () => {
   it("accepts same-origin application paths and query strings", () => {
@@ -40,8 +40,13 @@ describe("getAuthRedirect", () => {
     expect(getAuthRedirect("/auth/callback", "?code=test", false)).toBeNull();
   });
 
-  it("serves only the application manifest publicly", () => {
+  it("serves only exact app metadata and offline assets publicly", () => {
     expect(getAuthRedirect("/manifest.webmanifest", "", false)).toBeNull();
+    expect(getAuthRedirect("/offline.html", "", false)).toBeNull();
+    expect(getAuthRedirect("/service-worker.js", "", false)).toBeNull();
+    expect(isPublicAppAsset("/offline.html")).toBe(true);
+    expect(isPublicAppAsset("/service-worker.js")).toBe(true);
+    expect(isPublicAppAsset("/offline.html/extra")).toBe(false);
     expect(getAuthRedirect("/private.webmanifest", "", false)).toBe("/login?next=%2Fprivate.webmanifest");
   });
 

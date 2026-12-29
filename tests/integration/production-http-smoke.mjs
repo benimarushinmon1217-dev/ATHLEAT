@@ -53,6 +53,8 @@ try {
     ["/api/nutrition/interpret", 401, /"error"/, jsonPost],
     ["/api/intelligence", 401, /"error"/, jsonPost],
     ["/manifest.webmanifest", 200, /"display":"standalone"/],
+    ["/offline.html", 200, /You’re offline/],
+    ["/service-worker.js", 200, /event\.request\.mode !== "navigate"/],
     ["/athleat-icon-192.png", 200],
     ["/athleat-icon-512.png", 200],
   ];

@@ -1,5 +1,12 @@
 # Development log
 
+## 2026-12-29 private-data-safe PWA fallback
+
+- Added a production-only root service-worker registration and static offline page for network navigation failures. The worker pre-caches only the data-free offline page, handles failed GET navigations, and leaves API and write requests untouched.
+- The first production smoke run found the auth proxy redirecting `/offline.html` to login. Added exact public paths for the manifest, offline page, and worker, bypassing Supabase checks for those static assets only. Protected routes and API auth behavior remain covered by the smoke suite.
+- Service-worker event tests verify the precache allowlist, offline navigation fallback, and pass-through behavior for writes, API-mode requests, and online navigations. The full release gate passed 515 tests across 100 files, build, disposable guards, and 16 HTTP smoke routes.
+- The PWA still has no offline personal-data reads or writes. Real HTTPS installation and device verification remain open.
+
 ## 2026-12-29 reliability follow-up
 
 - Workout progression fetches a 51st sentinel row to detect when its bounded 50-workout advice history omits older records. The UI now receives the incomplete-history flag, with a loader regression confirming details remain capped at 50.

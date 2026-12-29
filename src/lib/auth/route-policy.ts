@@ -1,4 +1,13 @@
 const AUTH_ROUTES = new Set(["/login", "/register", "/forgot-password"]);
+const PUBLIC_APP_ASSETS = new Set([
+  "/manifest.webmanifest",
+  "/offline.html",
+  "/service-worker.js",
+]);
+
+export function isPublicAppAsset(pathname: string) {
+  return PUBLIC_APP_ASSETS.has(pathname);
+}
 
 export function getSafeNextPath(value: string | null | undefined): string | null {
   if (
@@ -21,7 +30,7 @@ export function getAuthRedirect(
 ): string | null {
   const searchParams = new URLSearchParams(search);
 
-  if (pathname === "/manifest.webmanifest" || pathname === "/api" || pathname.startsWith("/api/")) {
+  if (isPublicAppAsset(pathname) || pathname === "/api" || pathname.startsWith("/api/")) {
     return null;
   }
 
