@@ -1,3 +1,11 @@
+# 2026-12-29 hosted auto-RLS event-trigger grant hardening
+
+- **Finding** Hosted security checks warned that the platform-owned `public.rls_auto_enable()` SECURITY DEFINER function was executable by `anon` and `authenticated`. Catalog metadata confirmed it is an `event_trigger` callback, pinned to `pg_catalog`, attached to the enabled `ensure_rls` event trigger.
+- **Change** Revoked `EXECUTE` on this function from `PUBLIC`, `anon`, and `authenticated`. This changed function privileges only; it did not change application rows, function body, active trigger, or migration history.
+- **Verification** Hosted catalog checks now show no effective API-role execute while `postgres` retains execute and `ensure_rls` remains enabled. A disposable PostgreSQL 17.12.0.006 rehearsal confirmed that creating a public table still enables RLS after the same revoke. Supabase's refreshed security issues no longer include an anonymous SECURITY DEFINER warning.
+- **Remaining** Four authenticated profile/check-in RPC warnings remain; repository callers use them and their SQL derives ownership from `auth.uid()` with an empty search path. Leaked-password protection remains disabled. The empty hosted migration ledger and incomplete schema still block migration reconciliation.
+- **Next** Continue with the protected hosted schema alignment in [HOSTED_SCHEMA_RECONCILIATION.md](HOSTED_SCHEMA_RECONCILIATION.md); keep its backup and restore gate.
+
 # 2026-12-29 complete SQL migration-chain rehearsal
 
 - **Result** Applied all 27 repository migration files in order to a fresh, unexposed container using `public.ecr.aws/supabase/postgres:17.12.0.006`. The post-migration assertions passed for all 18 expected public app tables with RLS enabled, nutrition source and estimate schema, metric new-profile default, intended table privileges, and the active Auth signup trigger. The container was removed.

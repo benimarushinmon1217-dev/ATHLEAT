@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-29 hosted auto-RLS event-trigger grant hardening
+
+| Check | Result |
+| --- | --- |
+| Disposable PostgreSQL behavior | Passed. After revoking `EXECUTE` from `PUBLIC`, `anon`, and `authenticated`, a synthetic `CREATE TABLE` in `public` still fired `ensure_rls` and enabled RLS. Effective execute was false for both API roles and the trigger remained enabled. Temporary container removed. |
+| Hosted grant change | Applied `REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated`. Catalog verification confirms `anon`/`authenticated` execute is false, owner execute remains true, the `ensure_rls` trigger is active, and the Auth signup trigger remains active. No application rows, function body, or migration history changed. |
+| Supabase security findings | The refreshed check no longer reports anonymous SECURITY DEFINER execution. Four authenticated profile/check-in RPCs remain because current application callers use them; their repository definitions derive the owner from `auth.uid()` and pin an empty search path. Leaked-password protection remains disabled. |
+| Scope | This was a hosted privilege-only change and a local synthetic test. No user row contents were read. The hosted migration ledger remains empty, so the change is recorded here as standalone DCL pending protected schema reconciliation. |
+
 ## 2026-12-29 public table privilege hardening
 
 | Check | Result |
