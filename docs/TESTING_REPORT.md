@@ -11,6 +11,13 @@
 | Hosted signup helper ACL | Read-only catalog checks confirmed `anon` and `authenticated` cannot execute `public.handle_new_user()` and the `on_auth_user_created` signup trigger remains attached. The approved ACL change was already present; no hosted SQL was executed. |
 | Scope | Migration was applied and recorded only in the disposable local Supabase stack. All 12 test containers were stopped with volumes preserved. Hosted user rows and browser-visible authenticated flows were not tested or changed. |
 
+## 2026-12-30 hosted workout history rehearsal checklist
+
+| Check | Result |
+| --- | --- |
+| Release inventory | The former checklist stopped at migration 27. The 28th migration is `20261230100000_restrict_completed_workout_set_changes.sql` and changes the authenticated update and delete policies on `workout_sets`. |
+| Protected staging acceptance | The checklist now requires edits and deletions to succeed for a synthetic account's active sets and requires completed sets to retain their saved values after both mutation attempts. The existing local integration covers active updates and completed mutation rejection. Active deletion and the protected staging rehearsal are pending checks. |
+
 ## 2026-12-30 ATHLEAT favicon cache refresh
 
 | Check | Result |

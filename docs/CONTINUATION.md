@@ -7,6 +7,7 @@
 - **Local-only scope** Migration `20261230100000` was applied and recorded in the disposable local Supabase ledger. Its 12 containers were stopped without removing volumes. No hosted database or production data was changed.
 - **Hourly task and usage** The local ATHLEAT hourly readiness task is active through 6:00 PM Asia/Manila on 2026-12-30. At this checkpoint ordinary usage was allowed, the five-hour window was at 0% used, weekly usage was 40%, and no paid credits were available.
 - **Next** Authenticated visual browser flows still need a fresh run. Hosted schema reconciliation and a verified protected backup/restore remain release blockers; keep this work local until those gates are addressed.
+- **Reconciliation checkpoint** The [hosted rehearsal checklist](HOSTED_SCHEMA_RECONCILIATION.md#safe-reconciliation-sequence) now covers every migration in the release candidate and explicitly requires active and completed workout-set checks for migration `20261230100000`. The protected staging rehearsal remains pending.
 
 # 2026-12-30 ATHLEAT favicon cache refresh
 
