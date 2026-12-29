@@ -8,6 +8,7 @@
 | `npm run verify:release` | Passed lint, typecheck, 517 tests across 101 files, production build, 4/4 disposable-runner guards, and 17/17 production HTTP smoke routes. |
 | Disposable SQL execution | Not run. Docker could not connect to its Linux engine pipe and the Supabase CLI is unavailable in this shell. The SQL is protected by a focused static contract but still needs a fresh disposable PostgreSQL migration rehearsal. |
 | Hosted Supabase grant check | After explicit user approval, applied the exact one-line `REVOKE` on `handle_new_user()`. Catalog verification confirms anon/authenticated execute is false, the active Auth signup trigger remains attached, and the function body is unchanged. The refreshed security advisor no longer reports this function. No user rows changed and no migration-history row was added. The history remains empty and the visible schema lacks later local app tables; reconcile the full schema and backup/restore before applying migrations. |
+| Local Auth runtime | The temporary inbound firewall rule is absent, but ports 3000, 3528, and 54321–54324 have no listeners. Docker API access is denied and no Supabase CLI is installed, so no authenticated browser or fresh PostgreSQL migration run could be started. |
 | Authenticated browser/providers | Skipped by the standard release command; no live meal/workout session or external provider calls were performed. |
 
 ## 2026-12-29 final readiness cross-check
