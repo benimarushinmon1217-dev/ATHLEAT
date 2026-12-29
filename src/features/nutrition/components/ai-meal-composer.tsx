@@ -20,6 +20,7 @@ import {
 } from "@/domain/nutrition/estimated-meal";
 import type { MealType, NutritionUnit } from "@/domain/nutrition/types";
 import { logEstimatedMeal } from "@/features/nutrition/estimated-actions";
+import { runNutritionActionSafely } from "@/features/nutrition/nutrition-action-safety";
 
 const responseSchema = z.object({
   error: z.string().optional(),
@@ -276,39 +277,41 @@ export function AiMealComposer({
     setInputError("");
     setSuccess("");
     startTransition(async () => {
-      const result = await logEstimatedMeal({
-        localDate,
-        mealType,
-        items: items.map((item) => {
-          const quantity = Number(item.quantity);
-          const canonicalQuantity = estimateQuantityToBasis(
-            quantity,
-            item.displayUnit,
-            item.basisUnit,
-          );
-          if (item.kind === "ai") {
+      const result = await runNutritionActionSafely(() =>
+        logEstimatedMeal({
+          localDate,
+          mealType,
+          items: items.map((item) => {
+            const quantity = Number(item.quantity);
+            const canonicalQuantity = estimateQuantityToBasis(
+              quantity,
+              item.displayUnit,
+              item.basisUnit,
+            );
+            if (item.kind === "ai") {
+              return {
+                kind: "ai" as const,
+                token: item.token,
+                name: item.name,
+                quantity: canonicalQuantity,
+                quantityUnit: item.basisUnit,
+              };
+            }
+            const calculated = itemTotals(item);
             return {
-              kind: "ai" as const,
-              token: item.token,
+              kind: "manual" as const,
               name: item.name,
               quantity: canonicalQuantity,
               quantityUnit: item.basisUnit,
+              calories: calculated?.calories ?? item.calories,
+              proteinG: calculated?.proteinG ?? item.proteinG,
+              carbohydratesG:
+                calculated?.carbohydratesG ?? item.carbohydratesG,
+              fatG: calculated?.fatG ?? item.fatG,
             };
-          }
-          const calculated = itemTotals(item);
-          return {
-            kind: "manual" as const,
-            name: item.name,
-            quantity: canonicalQuantity,
-            quantityUnit: item.basisUnit,
-            calories: calculated?.calories ?? item.calories,
-            proteinG: calculated?.proteinG ?? item.proteinG,
-            carbohydratesG:
-              calculated?.carbohydratesG ?? item.carbohydratesG,
-            fatG: calculated?.fatG ?? item.fatG,
-          };
+          }),
         }),
-      });
+      );
       if (!result.ok) {
         setInputError(result.error);
         return;

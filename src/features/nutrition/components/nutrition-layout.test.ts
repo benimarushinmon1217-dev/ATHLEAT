@@ -13,6 +13,17 @@ const source = readFileSync(
   ),
   "utf8",
 );
+const aiComposerSource = readFileSync(
+  join(
+    process.cwd(),
+    "src",
+    "features",
+    "nutrition",
+    "components",
+    "ai-meal-composer.tsx",
+  ),
+  "utf8",
+);
 
 describe("nutrition page section order", () => {
   it("renders the summary, AI composer, search/custom foods row, then meal history", () => {
@@ -130,6 +141,35 @@ describe("nutrition page section order", () => {
     expect(refresh).toBeGreaterThan(failure);
     expect(submitFoodLog.slice(failure, refresh)).toContain("return;");
     expect(submitFoodLog).toContain('setFeedback("Food added to your meal.");');
+  });
+
+  it("handles rejected meal, custom food, edit, and delete requests", () => {
+    expect(source).toContain("runNutritionActionSafely");
+    for (const [start, end] of [
+      ["function submitFoodLog(", "function submitCustomFood("],
+      ["function submitCustomFood(", "function saveEdit("],
+      ["function saveEdit(", "function removeLog("],
+      ["function removeLog(", "function historyLink("],
+    ]) {
+      const handler = source.slice(
+        source.indexOf(start),
+        source.indexOf(end, source.indexOf(start) + start.length),
+      );
+      expect(handler).toContain("runNutritionActionSafely");
+      expect(handler).toContain("setFeedback(result.error)");
+    }
+  });
+
+  it("shows retry feedback when an estimated meal save rejects", () => {
+    const confirmMeal = aiComposerSource.slice(
+      aiComposerSource.indexOf("function confirmMeal()"),
+      aiComposerSource.indexOf("return (", aiComposerSource.indexOf("function confirmMeal()")),
+    );
+    expect(confirmMeal).toContain("runNutritionActionSafely");
+    expect(confirmMeal).toContain("setInputError(result.error);");
+    expect(confirmMeal.indexOf("setInputError(result.error);")).toBeLessThan(
+      confirmMeal.indexOf("setItems([]);"),
+    );
   });
 
   it("keeps the planner and saved-meal reset keys distinct when their dates match", () => {

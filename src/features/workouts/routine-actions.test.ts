@@ -34,6 +34,10 @@ describe("workout routine", () => {
     expect(workoutRoutineSchema.safeParse({ ...input, exercises: [...input.exercises, ...input.exercises] }).success).toBe(false);
     expect(workoutRoutineSchema.safeParse({
       ...input,
+      exercises: [{ ...input.exercises[0], setCount: 16 }],
+    }).success).toBe(true);
+    expect(workoutRoutineSchema.safeParse({
+      ...input,
       exercises: [{ ...input.exercises[0], setCount: 17 }],
     }).success).toBe(false);
     expect(workoutRoutineSchema.safeParse({

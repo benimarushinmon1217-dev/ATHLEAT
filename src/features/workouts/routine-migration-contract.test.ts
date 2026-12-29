@@ -2,6 +2,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const sql = readFileSync("supabase/migrations/20261205011000_workout_routines.sql", "utf8");
+const setCountMigration = readFileSync(
+  "supabase/migrations/20261229001000_workout_routine_set_count_range.sql",
+  "utf8",
+);
+const routineBuilder = readFileSync("src/features/workouts/components/routine-builder.tsx", "utf8");
 
 describe("workout routine migration contract", () => {
   it("keeps routine parents and exercises private and owner-linked", () => {
@@ -23,5 +28,12 @@ describe("workout routine migration contract", () => {
     expect(start).toMatch(/insert into public\.workouts[\s\S]*?insert into public\.workout_exercises[\s\S]*?insert into public\.workout_sets/);
     expect(start).toContain("and onboarding_completed_at is not null");
     expect(start).toContain("where id = p_id and user_id = v_user_id for share");
+  });
+
+  it("keeps the 16-set UI and schema limit accepted by the database", () => {
+    expect(sql).toContain("set_count integer not null check (set_count between 1 and 10)");
+    expect(setCountMigration).toContain("drop constraint if exists workout_routine_exercises_set_count_check");
+    expect(setCountMigration).toContain("check (set_count between 1 and 16)");
+    expect(routineBuilder).toContain("required min={1} max={16}");
   });
 });

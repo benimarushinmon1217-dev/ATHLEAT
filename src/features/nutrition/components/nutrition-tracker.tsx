@@ -38,6 +38,7 @@ import { FoodDescriptionSearch } from "@/features/nutrition/components/food-desc
 import { FavoriteFoods } from "@/features/nutrition/components/favorite-foods";
 import { removeFavoriteFood, saveFavoriteFood } from "@/features/nutrition/favorite-food-actions";
 import type { FavoriteFood } from "@/features/nutrition/favorite-foods-data";
+import { runNutritionActionSafely } from "@/features/nutrition/nutrition-action-safety";
 import { MealPlanner } from "@/features/nutrition/components/meal-planner";
 import { firstMealPlanDate } from "@/features/nutrition/meal-plan-week";
 import type { PlannedMeal } from "@/features/nutrition/meal-plans-data";
@@ -522,14 +523,16 @@ export function NutritionTracker({
     if (!selectedDetails) return;
     setFeedback("");
     startTransition(async () => {
-      const result = await logFood({
-        provider: selectedDetails.provider,
-        providerId: selectedDetails.id,
-        quantity,
-        quantityUnit: selectedDetails.basisUnit,
-        mealType,
-        localDate,
-      });
+      const result = await runNutritionActionSafely(() =>
+        logFood({
+          provider: selectedDetails.provider,
+          providerId: selectedDetails.id,
+          quantity,
+          quantityUnit: selectedDetails.basisUnit,
+          mealType,
+          localDate,
+        }),
+      );
       if (!result.ok) {
         setFeedback(result.error);
         return;
@@ -553,9 +556,11 @@ export function NutritionTracker({
     }
     setFeedback("");
     startTransition(async () => {
-      const result = customFoodToEdit
-        ? await updateCustomFood(customFoodToEdit.id, values)
-        : await createCustomFood(values);
+      const result = await runNutritionActionSafely(() =>
+        customFoodToEdit
+          ? updateCustomFood(customFoodToEdit.id, values)
+          : createCustomFood(values),
+      );
       if (!result.ok) {
         setFeedback(result.error);
         return;
@@ -577,11 +582,13 @@ export function NutritionTracker({
   ) {
     setFeedback("");
     startTransition(async () => {
-      const result = await updateFoodLog({
-        id,
-        quantity: nextQuantity,
-        mealType: nextMealType,
-      });
+      const result = await runNutritionActionSafely(() =>
+        updateFoodLog({
+          id,
+          quantity: nextQuantity,
+          mealType: nextMealType,
+        }),
+      );
       if (!result.ok) {
         setFeedback(result.error);
         return;
@@ -594,7 +601,7 @@ export function NutritionTracker({
     if (!window.confirm("Delete this food from your meal history?")) return;
     setFeedback("");
     startTransition(async () => {
-      const result = await deleteFoodLog({ id });
+      const result = await runNutritionActionSafely(() => deleteFoodLog({ id }));
       if (!result.ok) {
         setFeedback(result.error);
         return;
