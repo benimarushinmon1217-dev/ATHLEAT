@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-29 authenticated nutrition export follow-up
+
+| Check | Result |
+| --- | --- |
+| Authenticated nutrition CSV E2E | The first version of the assertion passed against the disposable local project. After logging rice in all four meal categories, it requested a single-day CSV while passing a different `userId` and verified the session-owned response, exact header and attachment name, `private, no-store`, and four local 100 g / 129 kcal rows. |
+| Final E2E assertion refinement | The script now records a before snapshot, verifies exactly one matching row was added per meal type, and checks the full rice macro values so existing entries do not make reruns fail. `node --check` and the full local release gate passed after this refinement; the browser suite itself was not rerun because Playwright is not present in the project, temporary tooling directory, or npm cache. |
+| Browser regression | The earlier authenticated production-browser run passed 216 route/theme/viewport combinations across eight widths and three themes. Food query replacement, four meal categories, mocked AI retry/save, workout completion, Progress checks, and the original export assertion passed. |
+| Fixture cleanup | The exact disposable project's Auth admin listing contained zero `athleat-visual-<UUID>@example.com` accounts. All 12 named test containers are stopped with volumes preserved; no other stacks were targeted. No hosted account or data was used. |
+| Other boundaries | The E2E checks the authenticated API response, not a production download. No live OpenAI/food-provider call or hosted service was used. |
+| `npm run verify:release` after the final test refinement | Passed lint, typecheck, 508 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 production HTTP smoke routes. It used the public loopback CI placeholder and skipped live Supabase and authenticated browser checks. |
+
 ## 2026-12-29 authenticated release follow-up
 
 | Check | Result |
@@ -12,7 +23,7 @@
 | Authenticated production-browser E2E | Passed 216 route/theme/viewport combinations over 8 widths × 3 themes. The end-to-end journey verified second-query replacement and top-ranked home-cooked pork adobo; logging in all 4 meal categories; a mocked AI 503 retry followed by signed synthetic estimate/save; and completed bodyweight and loaded workouts with persisted progression checks. Page errors were zero. |
 | Dashboard visual | 1280px and 1440px production screenshots showed no horizontal overflow or macro overlap. |
 | GitHub Actions | Release verification run [52448559246](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52448559246) passed on commit `fe70970`, including clean `npm ci` and `npm run verify:release`. |
-| Providers and cleanup | No live OpenAI or food-provider calls were made. The firewall rule was absent; all 12 dedicated test containers were stopped with volumes preserved and ports closed. The loopback Auth health request timed out, so deletion of the synthetic browser user remains unverified; its password and email were removed from ignored metadata, leaving only the ID for later cleanup. |
+| Providers and cleanup | No live OpenAI or food-provider calls were made. The firewall rule was absent. The local Auth admin listing found no matching visual-test accounts; all 12 dedicated containers are stopped with volumes preserved and the relevant ports are closed. |
 
 ## 2026-12-29 dashboard macro responsive layout
 

@@ -135,6 +135,33 @@ try {
     await page.locator("#food-search").fill("white rice");
     await page.getByRole("button", { name: "Search", exact: true }).click();
     await riceResult.waitFor();
+    const nutritionDate = await page.getByLabel("View date").inputValue();
+    const nutritionExportUrl = new URL("/api/account/export", base);
+    for (const [key, value] of Object.entries({
+      kind: "nutrition",
+      from: nutritionDate,
+      to: nutritionDate,
+      userId: "not-the-session-user",
+    })) nutritionExportUrl.searchParams.set(key, value);
+    const loadNutritionExportRiceRows = async () => {
+      const response = await context.request.get(nutritionExportUrl.href);
+      assert.equal(response.status(), 200, "Signed-in nutrition export failed");
+      assert.equal(response.headers()["content-type"], "text/csv; charset=utf-8");
+      assert.equal(response.headers()["cache-control"], "private, no-store");
+      assert.match(
+        response.headers()["content-disposition"],
+        new RegExp(`^attachment; filename="athleat-nutrition-${nutritionDate}-to-${nutritionDate}\\.csv"$`),
+      );
+      const rows = (await response.text()).trimEnd().split(/\r?\n/);
+      assert.equal(
+        rows[0],
+        "local_date,timezone,logged_at,meal_type,food_name_snapshot,source,quantity,quantity_unit,calories,protein_g,carbohydrates_g,fat_g",
+      );
+      return rows.slice(1)
+        .filter((row) => row.includes('"Cooked white rice"'))
+        .map((row) => row.split(","));
+    };
+    const riceRowsBeforeLogging = await loadNutritionExportRiceRows();
     for (const meal of [
       { value: "breakfast", label: "Breakfast" },
       { value: "lunch", label: "Lunch" },
@@ -159,6 +186,20 @@ try {
         Number((await caloriesElement.innerText()).match(/([\d,]+)\s*kcal/)?.[1]?.replaceAll(",", "") ?? 0),
         expectedCalories,
         `${meal.label} total did not increase by the logged food's calories`,
+      );
+    }
+
+    const exportedMeals = await loadNutritionExportRiceRows();
+    for (const mealType of ["breakfast", "lunch", "dinner", "snack"]) {
+      const matchesExpectedRiceRow = (columns) =>
+        columns[0] === `"${nutritionDate}"` && columns[3] === `"${mealType}"` &&
+        columns[4] === '"Cooked white rice"' && columns[5] === '"local"' &&
+        columns[6] === "100" && columns[7] === '"g"' && columns[8] === "129" &&
+        columns[9] === "2.1" && columns[10] === "29.7" && columns[11] === "0.2";
+      assert.equal(
+        exportedMeals.filter(matchesExpectedRiceRow).length,
+        riceRowsBeforeLogging.filter(matchesExpectedRiceRow).length + 1,
+        `${mealType} export did not add exactly one matching local rice row`,
       );
     }
 

@@ -4,9 +4,10 @@
 
 - Deferred the shared authenticated-user guard and profile-editor request-time reads behind the existing Suspense boundary, preserving redirects while avoiding unstable-time prerendering. Replaced locale-dependent report date-range formatting with two explicit dates and added a regression assertion.
 - Expanded the authenticated local browser flow to cover second-query food search, four meal categories, mocked AI retry and save, bodyweight and loaded workout completion, and persisted Progress deltas. Expanded responsive coverage to eight widths and three themes. Added a migration integration assertion for a 16-set routine and materialized set numbering.
-- Independent auth and end-to-end reviews found no blocking issue. Full lint, typecheck, and 508 tests across 98 files passed; the post-fix isolated production build passed. All 23 migrations and the two-user integration passed on loopback. The authenticated production-browser run passed 216 route/theme/viewport combinations.
+- Independent auth and end-to-end reviews found no blocking issue. Full lint, typecheck, and 508 tests across 98 files passed; the current `npm run verify:release` also passed the production build, 4/4 disposable guards, and 14/14 HTTP smoke routes. All 23 migrations and the two-user integration passed on loopback. The authenticated production-browser run passed 216 route/theme/viewport combinations, including the initial logged-food CSV assertion.
 - Commit `fe70970` was fast-forwarded to local and GitHub `main`; hosted release verification run [52448559246](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52448559246) passed clean `npm ci` and `npm run verify:release`.
-- No live provider or hosted data was used. The exact test containers were stopped with volumes preserved, and the temporary firewall rule was absent. The loopback Auth health request timed out, leaving the synthetic browser user for later cleanup; its stored email/password were removed from ignored metadata.
+- A follow-up made the CSV assertion safe for reruns and added all three macro values. The revised assertion passed `node --check` and the release gate but could not be rerun in a browser because Playwright tooling is unavailable locally.
+- No live provider or hosted data was used. The exact 12 test containers are stopped with volumes preserved, the temporary firewall rule is absent, and the local Auth admin listing returned zero visual-fixture users. Ports 54321–54324, 3528, and 3530 are closed.
 
 ## 2026-12-29 cross-review reliability fixes
 
