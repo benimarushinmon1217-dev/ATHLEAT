@@ -55,6 +55,7 @@ try {
     ["/manifest.webmanifest", 200, /"display":"standalone"/],
     ["/offline.html", 200, /You’re offline/],
     ["/service-worker.js", 200, /event\.request\.mode !== "navigate"/],
+    ["/favicon.ico", 200],
     ["/athleat-icon-192.png", 200],
     ["/athleat-icon-512.png", 200],
   ];

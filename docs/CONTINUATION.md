@@ -1,3 +1,10 @@
+## 2026-12-29 ATHLEAT tab icon and local development recovery
+
+- **Fixed** Replaced the default Next.js `src/app/favicon.ico` with a 32×32 ICO rendered from the existing ATHLEAT app icon. The root metadata already points at ATHLEAT artwork; this also makes `/favicon.ico` match and removes the competing default icon.
+- **Fixed and checked** The root install now resolves `@tailwindcss/turbopack`; a fresh `next dev` reached Ready after the stale server process was stopped. `npm run verify:release` passed lint, typecheck, all 515 tests, production build, 4/4 runner guards, and 17/17 production HTTP checks including `/favicon.ico`.
+- **Limits** The VS Code embedded browser retained the earlier error overlay after reload, and this process-isolated runner could not confirm the host browser’s rendered page or tab icon. The source asset and production HTTP route are verified; a host browser visual check remains open.
+- **Next** Start `npm run dev` in the ATHLEAT VS Code terminal and hard-reload `http://localhost:3000/` to clear the stale overlay and cached icon. Continue with authenticated browser and hosted release gates.
+
 ## 2026-12-29 populated migration 20–23 upgrade rehearsal
 
 - **Verified** A unique ignored Supabase project applied migrations 1–20, then captured a random synthetic account's profile, goal, target, USDA food log, routine, in-progress workout, 10 sets, and weight check-in before applying migrations 21–23.
