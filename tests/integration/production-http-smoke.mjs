@@ -51,7 +51,8 @@ try {
     ["/progress", 307],
     ["/calendar", 307],
     ["/settings/profile?section=targets", 307],
-    ["/api/account/export?kind=account", 401, /"error"/],
+    ["/api/account/export?kind=account", 401],
+    ["/api/account/export?kind=nutrition&from=2026-12-05&to=2026-12-05", 401],
     ["/api/cron/account-deletions", 405, undefined, {
       headers: { Authorization: "Bearer athleat-smoke-cron-secret" },
     }],
@@ -92,12 +93,17 @@ try {
           Buffer.from(await response.arrayBuffer()),
           readFileSync(new URL("../../src/app/favicon.ico", import.meta.url)),
         );
+      } else if (path === "/api/account/export") {
+        assert.equal(response.headers.get("cache-control"), "private, no-store");
+        assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+        assert.equal(response.headers.has("content-disposition"), false);
+        assert.deepEqual(await response.json(), { error: "Sign in to download your data." });
       } else if (pattern) assert.match(await response.text(), pattern);
       else await response.body?.cancel();
-      console.log(`PASS ${options?.method ?? "GET"} ${path} ${response.status} (${Math.round(performance.now() - requestStartedAt)} ms)`);
+      console.log(`PASS ${options?.method ?? "GET"} ${route} ${response.status} (${Math.round(performance.now() - requestStartedAt)} ms)`);
     } catch (error) {
       if (error.code === "ERR_ASSERTION") {
-        throw new Error(`Smoke assertion failed for ${path} (expected HTTP ${status})`, { cause: error });
+        throw new Error(`Smoke assertion failed for ${route} (expected HTTP ${status})`, { cause: error });
       }
       throw new Error(`Smoke request failed for ${path} after ${Math.round(performance.now() - requestStartedAt)} ms (${error.cause?.code ?? error.name})`);
     }
