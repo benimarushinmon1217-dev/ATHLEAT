@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-29 cross-tab theme synchronization
+
+| Check | Result |
+| --- | --- |
+| Theme regression | Passed 6/6 tests covering remote allowed theme values, unrelated storage keys, storage clear fallback to Blue, same-tab notifications, and unsubscription. |
+| `npm run verify:release` | Passed lint, typecheck, 504 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 local production HTTP smoke routes. |
+| Independent review | Confirmed the previous provider only notified its own tab and that the browser storage event closes the gap while retaining same-tab updates. |
+| Live interaction | A real multi-tab browser test was not run. Docker access was denied and Supabase ports had no listeners; authenticated and external-provider checks were skipped. |
+
 ## 2026-12-29 pending-form data-loss follow-up
 
 | Check | Result |

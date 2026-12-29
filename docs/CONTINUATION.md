@@ -1,3 +1,11 @@
+## 2026-12-29 cross-tab theme synchronization
+
+- **Fixed** The theme provider now listens for browser storage changes so a theme selected in one ATHLEAT tab updates other same-origin tabs, including the root theme, dark class, switcher state, and browser theme color. It accepts only the `athleat-theme` key or a storage-clear event, validates values, falls back to Blue for removed or invalid values, and keeps the existing same-tab event.
+- **Cross-checked** Independent reviews confirmed the stale-tab defect and checked the allowed-value handling, storage-clear behavior, same-tab notifications, and listener cleanup. The focused test covers all of these paths.
+- **Verified** The focused theme test passed 6/6. `npm run verify:release` passed lint, typecheck, 504 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 local production HTTP smoke routes.
+- **Not verified** A real two-tab browser session was not run. Docker remains access-denied and Supabase ports have no listeners, so authenticated database/provider paths remain unavailable. No hosted service or data was accessed.
+- **Next** Review and commit the verified change, fast-forward `main`, push under the existing authorization, and check hosted CI. The migration 23, hosted Auth/SMTP, scheduler, OpenAI, licensing/privacy/support, and hosting decisions remain open launch gates.
+
 ## 2026-12-29 pending-form data-loss follow-up
 
 - **Fixed** Custom-exercise fields, secondary muscle checkboxes, and instructions now lock while creation is pending. Failed creates retain the draft for retry; successful creation clears only the submitted values.

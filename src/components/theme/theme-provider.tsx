@@ -54,14 +54,24 @@ function getServerSnapshot(): ThemePreference {
   return "blue";
 }
 
-function subscribe(onChange: () => void) {
+export function subscribeToThemeChanges(onChange: () => void) {
+  function onStorage(event: StorageEvent) {
+    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    applyTheme(isThemePreference(event.newValue) ? event.newValue : "blue");
+    onChange();
+  }
+
   window.addEventListener(CHANGE_EVENT, onChange);
-  return () => window.removeEventListener(CHANGE_EVENT, onChange);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(CHANGE_EVENT, onChange);
+    window.removeEventListener("storage", onStorage);
+  };
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const preference = useSyncExternalStore(
-    subscribe,
+    subscribeToThemeChanges,
     getSnapshot,
     getServerSnapshot,
   );
