@@ -16,6 +16,16 @@ The existing tables also contain later changes from the repository chain:
 - `body_measurements.check_in_id` and `check_in_date` exist, as introduced by `20261106230000_weekly_body_progress_checkins.sql`.
 - `profiles.preferred_units` has a `metric` database default. The owner confirmed metric for new profiles in the Philippines-focused app, so local form defaults now match and migration `20261229150000_default_metric_profile_units.sql` restores the database default to metric after the historical imperial migration. It changes no existing rows. No existing profile values were read or changed. The hosted schema still needs full reconciliation because its migration ledger is empty and later app tables are missing.
 
+## Current metadata-only security and performance checks
+
+A fresh project read confirmed the migration list is still empty, all eleven public app tables have RLS enabled, and the Supabase security, performance, and health checks completed. The inspection read catalog metadata only, not user records.
+
+- The previous `handle_new_user()` grant fix is still effective: neither `anon` nor `authenticated` can execute it, and the Auth trigger remains separate from API-role function grants.
+- Four app RPCs (`save_profile_and_goals` and the three body-progress-check-in functions) are `SECURITY DEFINER`, executable by `authenticated` but not `anon`, and reference `auth.uid()`. Their `search_path` is pinned empty. The advisor reports them because authenticated execution is allowed; that access is required by the current application calls and should not be revoked blindly.
+- `public.rls_auto_enable()` is a separate `SECURITY DEFINER` function with `search_path` pinned to `pg_catalog`. It is attached to the active `ensure_rls` event trigger and remains executable by `anon` and `authenticated`. It is absent from the repository migration sources, so its owner and expected access need platform review before changing grants.
+- Leaked-password protection is disabled in hosted Auth and needs owner review in project settings.
+- The performance check still reports four unindexed foreign keys, matching the four indexes in migration `20261229140000_child_foreign_key_indexes.sql`, which has not been applied. It also reports five currently unused indexes; low observed use alone is not enough evidence to remove them.
+
 This is a mixed schema state with no version ledger. The empty ledger does not mean the database is a fresh baseline. The exact path by which later columns arrived is unknown.
 
 ## Safe reconciliation sequence

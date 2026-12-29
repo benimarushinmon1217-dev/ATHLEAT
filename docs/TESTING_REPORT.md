@@ -7,6 +7,7 @@
 | Profile defaults and migration contract | Passed 12/12 focused tests. A saved imperial profile remains imperial; the new additive migration changes only the database default to metric. |
 | `npm run verify:release` | Passed lint, typecheck, 518 tests across 101 files, production build, 4/4 disposable-runner guards, and 18/18 HTTP smoke requests. |
 | PostgreSQL and hosted database | Not run. Docker API access is denied and the Supabase CLI is unavailable. No hosted schema or data was changed. |
+| Hosted metadata review | Fresh read-only project checks confirmed an empty migration ledger, RLS enabled on eleven public tables, no app tables in `athleat_private`, the `handle_new_user()` grant restriction, and the remaining Auth/security/performance advisor findings. No user row contents were queried. See [HOSTED_SCHEMA_RECONCILIATION.md](HOSTED_SCHEMA_RECONCILIATION.md). |
 | Authenticated browser and providers | Not run by the standard release gate; signed-in meal/workout journeys and live external providers remain separate checks. |
 
 ## 2026-12-29 account deletion scheduler preflight
