@@ -1,3 +1,11 @@
+# 2026-12-30 local nutrition save and Philippine fallback review
+
+- **Browser check** On the isolated local production app, an authenticated synthetic user saved rice into Dinner. The success message appeared first; the entry and daily totals updated in the next refreshed browser state without a full reload. `logFood` already revalidates `/nutrition` and dependent summaries, so no save-path change was needed.
+- **Observed gap** Searching `banana` had no local match and reached Open Food Facts, which returned its rate-limit message. The previous result confirmed the existing provider limit can still affect foods absent from ATHLEAT's local references.
+- **Change** Added seven DOST-FNRI PhilFCT references for saba, boiled saba, lakatan, latundan, ripe Cavendish, banana cue, and turon. Entries state the preparation, use 100 g edible portions, include PhilFCT IDs, and match both English and Tagalog search aliases. When a local match exists, the current provider path avoids an Open Food Facts call. Source: [DOST-FNRI PhilFCT fruit table](https://i.fnri.dost.gov.ph/fct/library/food_content/E), including [saba](https://i.fnri.dost.gov.ph/fct/library/report/3596) and [boiled saba](https://i.fnri.dost.gov.ph/fct/library/report/3597).
+- **Verification** Focused Philippine food tests passed 12/12. The latest combined `npm run verify:release` passed lint, typecheck, 522 tests across 102 files, production build, four disposable-runner guards, and 21/21 HTTP smoke checks, including the new signed-out export privacy assertions. No hosted database change was made. One pre-change live Open Food Facts request returned 429; tests after the local match was added verified that the query avoids another provider call.
+- **Next** Recheck the expanded search in the local authenticated browser after the user's dev server is on the updated main commit. The hosted backup and restore rehearsal still gates schema reconciliation.
+
 # 2026-12-30 hosted backup capability check
 
 - **Finding** Supabase project/org metadata confirms the hosted ATHLEAT project is on the Free plan. Supabase says Free projects do not receive automatic daily backups; its recommended path is an owner-run CLI dump stored off-site ([backup guide](https://supabase.com/docs/guides/platform/backups), [Free plan FAQ](https://supabase.com/kb/faqs/platform/free-plan-backups)).

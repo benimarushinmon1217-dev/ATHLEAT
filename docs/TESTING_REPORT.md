@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-30 local nutrition save and Philippine banana fallback
+
+| Check | Result |
+| --- | --- |
+| Meal save and refresh | In the isolated local authenticated browser, saving rice into Dinner first showed the success message, then refreshed the meal history and daily totals without a full reload. The existing server action already invalidates nutrition and dependent summary paths. |
+| Rate-limit case | Before the catalog update, `banana` was absent from local references and the app displayed Open Food Facts' rate-limit response. No live provider request was made after the update. |
+| Local catalog | Added DOST-FNRI PhilFCT IDs E014/E015/E011/E012/E008/E101/E102 for saba, boiled saba, lakatan, latundan, ripe Cavendish, banana cue, and turon. All values are per 100 g edible portion and the names retain preparation/variety distinctions. |
+| Focused regression | Passed 12/12 local Philippine food tests. The `banana` all-provider search returns the seven local rows and makes no Open Food Facts request; `saging` aliases resolve to the same set. |
+| `npm run verify:release` | Passed lint, typecheck, 522 tests across 102 files, production build, 4/4 disposable-runner guards, and 21/21 production HTTP smoke requests. |
+| Source and scope | Data matches the [DOST-FNRI PhilFCT fruit table](https://i.fnri.dost.gov.ph/fct/library/food_content/E), including [Banana, saba](https://i.fnri.dost.gov.ph/fct/library/report/3596) and [Banana, saba, boiled](https://i.fnri.dost.gov.ph/fct/library/report/3597). No USDA request or hosted database change was made. The only live provider call during this check was the pre-change `banana` search, which returned 429. A post-change signed-in browser search remains unverified. |
+
 ## 2026-12-30 hosted backup capability check
 
 | Check | Result |

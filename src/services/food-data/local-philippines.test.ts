@@ -19,6 +19,56 @@ describe("Philippine home-cooked food references", () => {
     expect(searchLocalPhilippineFoods("fried rice")).toEqual([]);
   });
 
+  it("returns sourced Philippine banana foods locally without calling Open Food Facts", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await searchFoodProviders("banana", "all");
+    expect(result.results).toMatchObject([
+      {
+        providerId: "philfct-e014-saba",
+        name: "Banana, saba",
+        nutrientBasis: "per_100g",
+        nutrients: { calories: 110, proteinG: 1.1, carbohydratesG: 25.5, fatG: 0.4 },
+        attribution: expect.stringContaining("Food ID E014"),
+      },
+      {
+        providerId: "philfct-e015-boiled-saba",
+        name: "Banana, saba, boiled",
+        nutrients: { calories: 159, proteinG: 1.2, carbohydratesG: 38.6, fatG: 0 },
+        attribution: expect.stringContaining("Food ID E015"),
+      },
+      {
+        providerId: "philfct-e011-lakatan",
+        nutrients: { calories: 126, proteinG: 1.4, carbohydratesG: 29.6, fatG: 0.2 },
+        attribution: expect.stringContaining("Food ID E011"),
+      },
+      {
+        providerId: "philfct-e012-latundan",
+        nutrients: { calories: 105, proteinG: 1.2, carbohydratesG: 24.4, fatG: 0.3 },
+        attribution: expect.stringContaining("Food ID E012"),
+      },
+      {
+        providerId: "philfct-e008-cavendish-ripe",
+        nutrients: { calories: 104, proteinG: 0.9, carbohydratesG: 23.1, fatG: 0.9 },
+        attribution: expect.stringContaining("Food ID E008"),
+      },
+      {
+        providerId: "philfct-e101-banana-cue",
+        nutrients: { calories: 183, proteinG: 2, carbohydratesG: 37.8, fatG: 2.6 },
+        attribution: expect.stringContaining("Food ID E101"),
+      },
+      {
+        providerId: "philfct-e102-turon",
+        nutrients: { calories: 259, proteinG: 2.4, carbohydratesG: 48, fatG: 6.4 },
+        attribution: expect.stringContaining("Food ID E102"),
+      },
+    ]);
+    expect(result.errors).toEqual({});
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(searchLocalPhilippineFoods("saging")).toHaveLength(7);
+  });
+
   it("returns a clearly named DOST-FNRI pork adobo recipe portion", async () => {
     const [adobo] = searchLocalPhilippineFoods("pork adobo");
     expect(adobo).toMatchObject({
