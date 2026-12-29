@@ -1,3 +1,9 @@
+# 2026-12-29 complete SQL migration-chain rehearsal
+
+- **Result** Applied all 27 repository migration files in order to a fresh, unexposed container using `public.ecr.aws/supabase/postgres:17.12.0.006`. The post-migration assertions passed for all 18 expected public app tables with RLS enabled, nutrition source and estimate schema, metric new-profile default, intended table privileges, and the active Auth signup trigger. The container was removed.
+- **Limit** This was PostgreSQL SQL execution and catalog verification only. It did not provide a Supabase CLI migration ledger, GoTrue/Auth HTTP, full Supabase stack, authenticated browser, or provider checks. The earlier CLI-backed 24-migration two-user integration remains the Auth/RLS/RPC evidence. No hosted database or user rows were touched.
+- **Next** Reconcile the mixed hosted schema only through the protected additive alignment and backup/restore process in [hosted schema reconciliation](HOSTED_SCHEMA_RECONCILIATION.md). Preserve the existing hosted-data gate.
+
 # 2026-12-29 public table privilege hardening
 
 - **Finding** Read-only metadata confirmed that all observed public app tables are `postgres`-owned. `authenticated` has effective `TRUNCATE`, `REFERENCES`, `TRIGGER`, and PostgreSQL 17 `MAINTAIN` privileges on them; `anon` has none. Supabase documents that the Data API does not use these privileges and these roles cannot connect directly, so no direct REST exploit was identified. The grants are still unnecessary for ATHLEAT and could be used by SQL executing under a client role.
