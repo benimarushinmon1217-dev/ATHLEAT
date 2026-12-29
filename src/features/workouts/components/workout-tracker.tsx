@@ -1386,13 +1386,14 @@ function CustomExerciseForm({
         <input
           className={`${controlClass} mt-1`}
           name="name"
+          disabled={pending || isPending}
           maxLength={120}
           required
         />
       </label>
       <label className="text-xs font-medium text-slate-600">
         Primary muscle
-        <select className={`${controlClass} mt-1`} name="primaryMuscle">
+        <select className={`${controlClass} mt-1`} name="primaryMuscle" disabled={pending || isPending}>
           {muscleGroups.map((muscle) => (
             <option key={muscle} value={muscle}>
               {muscleLabels[muscle]}
@@ -1400,7 +1401,7 @@ function CustomExerciseForm({
           ))}
         </select>
       </label>
-      <fieldset className="sm:col-span-2">
+      <fieldset disabled={pending || isPending} className="sm:col-span-2">
         <legend className="text-xs font-medium text-slate-600">
           Secondary muscle groups (optional)
         </legend>
@@ -1423,7 +1424,7 @@ function CustomExerciseForm({
       </fieldset>
       <label className="text-xs font-medium text-slate-600">
         Equipment
-        <select className={`${controlClass} mt-1`} name="equipment">
+        <select className={`${controlClass} mt-1`} name="equipment" disabled={pending || isPending}>
           {equipmentOptions.map((item) => (
             <option key={item} value={item}>
               {equipmentLabels[item]}
@@ -1433,7 +1434,7 @@ function CustomExerciseForm({
       </label>
       <label className="text-xs font-medium text-slate-600">
         Category
-        <select className={`${controlClass} mt-1`} name="category">
+        <select className={`${controlClass} mt-1`} name="category" disabled={pending || isPending}>
           {categoryOptions.map((item) => (
             <option key={item} value={item}>
               {categoryLabels[item]}
@@ -1446,6 +1447,7 @@ function CustomExerciseForm({
         <select
           className={`${controlClass} mt-1`}
           name="defaultMeasurementType"
+          disabled={pending || isPending}
         >
           <option value="reps_load">Repetitions and optional external load</option>
           <option value="bodyweight_reps">Bodyweight repetitions</option>
@@ -1456,6 +1458,7 @@ function CustomExerciseForm({
         <textarea
           className={`${controlClass} mt-1 min-h-20 py-2`}
           name="description"
+          disabled={pending || isPending}
           maxLength={1000}
         />
       </label>
@@ -1464,6 +1467,7 @@ function CustomExerciseForm({
         <textarea
           className={`${controlClass} mt-1 min-h-24 py-2`}
           value={customInstructions}
+          disabled={pending || isPending}
           maxLength={2000}
           onChange={(event) => setCustomInstructions(event.target.value)}
         />

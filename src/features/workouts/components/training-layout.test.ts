@@ -43,6 +43,56 @@ describe("training page layout", () => {
     expect(setEditor).toContain('name="notes"\n          disabled={pending || isPending}');
   });
 
+  it("locks custom exercise fields while creation is pending", () => {
+    const source = readSource("workout-tracker.tsx").replace(/\r\n/g, "\n");
+    const customExercise = source.slice(source.indexOf("function CustomExerciseForm("), source.indexOf("\nfunction RestTimer("));
+
+    expect(customExercise).toContain('name="name"\n          disabled={pending || isPending}');
+    expect(customExercise).toContain('name="primaryMuscle" disabled={pending || isPending}');
+    expect(customExercise).toContain('<fieldset disabled={pending || isPending} className="sm:col-span-2">');
+    expect(customExercise).toContain('name="equipment" disabled={pending || isPending}');
+    expect(customExercise).toContain('name="category" disabled={pending || isPending}');
+    expect(customExercise).toContain('name="defaultMeasurementType"\n          disabled={pending || isPending}');
+    expect(customExercise).toContain('name="description"\n          disabled={pending || isPending}');
+    expect(customExercise).toContain('value={customInstructions}\n          disabled={pending || isPending}');
+    expect(customExercise).toMatch(/if \(!result\.ok\) \{\s*onFeedback\(result\.error\);\s*return;\s*\}\s*onFeedback\("Custom exercise created\."\);\s*form\.reset\(\);\s*setCustomInstructions\(""\);/);
+  });
+
+  it("locks reschedule controls while the move request is pending", () => {
+    const source = readSource("training-schedule.tsx").replace(/\r\n/g, "\n");
+    const start = source.indexOf("{entry && moveId === entry.id && (");
+    const end = source.indexOf("</form>", start);
+    const rescheduleForm = source.slice(start, end);
+
+    expect(rescheduleForm).toContain('<input name="date" disabled={pending} type="date"');
+    expect(rescheduleForm).toContain('<button type="button" className={action} disabled={pending} onClick={() => setMoveId(undefined)}>Cancel</button>');
+  });
+
+  it("closes an open reschedule form only after its matching schedule entry changes", () => {
+    const source = readSource("training-schedule.tsx").replace(/\r\n/g, "\n");
+    const rowStart = source.indexOf("{canEdit && (");
+    const rowEnd = source.indexOf("{entry && moveId === entry.id && (", rowStart);
+    const rowActions = source.slice(rowStart, rowEnd);
+    const moveStart = rowEnd;
+    const moveEnd = source.indexOf("</form>", moveStart);
+    const moveForm = source.slice(moveStart, moveEnd);
+    const runStart = source.indexOf("function run(");
+    const runEnd = source.indexOf("\n  function planWorkout(", runStart);
+    const run = source.slice(runStart, runEnd);
+    const planStart = runEnd;
+    const planEnd = source.indexOf("\n  if (!available)", planStart);
+    const planWorkout = source.slice(planStart, planEnd);
+
+    expect(run).toContain("targetEntryId?: string");
+    expect(run).toContain("if (targetEntryId && targetEntryId === moveId) setMoveId(undefined);");
+    expect(rowActions).toContain('run(() => startScheduledWorkout(entry.id), "Workout started.", entry.id)');
+    expect(rowActions).toContain('entry.status === "skipped" ? "Workout restored." : "Workout skipped.", entry.id)');
+    expect(rowActions).toContain('"Plan removed.", entry.id');
+    expect(moveForm).toContain('"Plan rescheduled.", entry.id');
+    expect(planWorkout).toContain('}), "Training plan saved.");');
+    expect(planWorkout).not.toContain('"Training plan saved.", entry.id');
+  });
+
   it("explains when progression history could not be loaded", () => {
     const tracker = readSource("workout-tracker.tsx");
     const advice = readSource("progression-advice.tsx");

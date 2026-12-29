@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-29 pending-form data-loss follow-up
+
+| Check | Result |
+| --- | --- |
+| Training form regressions | Passed 7/7 focused source-contract tests covering workout set fields, custom exercise fields and failure retention, reschedule pending controls, and entry-scoped editor closing. |
+| `npm run verify:release` | Passed lint, typecheck, 503 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 local production-build HTTP smoke routes using public loopback CI placeholders. |
+| Independent review | Confirmed create failures keep the custom exercise draft retryable and unrelated schedule success preserves the reschedule form. Profile save is on a read-only review step. |
+| Live interaction | Not run. Authenticated browser and disposable database verification remain blocked by unavailable local Supabase/Docker services. |
+
 ## 2026-12-29 Training set-save protection
 
 | Check | Result |

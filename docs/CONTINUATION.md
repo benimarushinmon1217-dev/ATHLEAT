@@ -1,3 +1,12 @@
+## 2026-12-29 pending-form data-loss follow-up
+
+- **Fixed** Custom-exercise fields, secondary muscle checkboxes, and instructions now lock while creation is pending. Failed creates retain the draft for retry; successful creation clears only the submitted values.
+- **Fixed** A schedule move locks its date and Cancel controls while pending. Successful unrelated schedule actions preserve the open reschedule editor and its unsaved date; successful actions on that same entry close it.
+- **Cross-checked** Independent reviewers covered all form payload fields, same-entry versus unrelated schedule actions, and the profile-wizard candidate. The profile candidate was excluded because save happens on a read-only review step with navigation disabled while pending.
+- **Verified** The focused Training source-contract tests passed 7/7. `npm run verify:release` passed lint, typecheck, 503 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 local production-build HTTP smoke routes.
+- **Not verified** The authenticated browser and live database paths remain unavailable because the local Supabase/Docker stack is stopped and Docker access is denied. No hosted data or provider was accessed.
+- **Next** Apply migration 23 on a disposable stack and verify saving and starting a 16-set routine; then run the signed-in meal/workout journeys when the stack is available.
+
 ## 2026-12-29 Training set-save protection
 
 - **Fixed** Repetitions, load, set type, completion, and notes now lock while a workout set request is pending. This prevents edits made after the request snapshots `FormData` from being discarded when the saved set refreshes.

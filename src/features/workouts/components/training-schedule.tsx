@@ -66,7 +66,7 @@ export function TrainingSchedule({
     return () => window.removeEventListener("hashchange", openScheduleFromHash);
   }, []);
 
-  function run(task: () => Promise<{ error?: string }>, success: string) {
+  function run(task: () => Promise<{ error?: string }>, success: string, targetEntryId?: string) {
     startTransition(async () => {
       setFeedback("");
       try {
@@ -75,7 +75,7 @@ export function TrainingSchedule({
           setFeedback(result.error);
           return;
         }
-        setMoveId(undefined);
+        if (targetEntryId && targetEntryId === moveId) setMoveId(undefined);
         setFeedback(success);
         router.refresh();
       } catch {
@@ -131,16 +131,16 @@ export function TrainingSchedule({
               {canEdit && (
                 <div className="flex flex-wrap gap-2">
                   {entry.kind === "workout" && entry.status !== "skipped" && entry.routine_id && date <= today && (
-                    <button type="button" className={action} disabled={pending || hasActiveWorkout} onClick={() => run(() => startScheduledWorkout(entry.id), "Workout started.")}>Start</button>
+                    <button type="button" className={action} disabled={pending || hasActiveWorkout} onClick={() => run(() => startScheduledWorkout(entry.id), "Workout started.", entry.id)}>Start</button>
                   )}
                   {entry.kind === "workout" && (
                     <button type="button" className={action} disabled={pending} onClick={() => run(() => changeWorkoutSchedule({
                       id: entry.id, change: entry.status === "skipped" ? "restore" : "skip",
-                    }), entry.status === "skipped" ? "Workout restored." : "Workout skipped.")}>{entry.status === "skipped" ? "Restore" : "Skip"}</button>
+                    }), entry.status === "skipped" ? "Workout restored." : "Workout skipped.", entry.id)}>{entry.status === "skipped" ? "Restore" : "Skip"}</button>
                   )}
                   {entry.status !== "skipped" && <button type="button" className={action} disabled={pending} onClick={() => setMoveId(entry.id)}>Reschedule</button>}
                   <button type="button" className={action} disabled={pending} onClick={() => {
-                    if (window.confirm("Remove this plan from your schedule?")) run(() => changeWorkoutSchedule({ id: entry.id, change: "remove" }), "Plan removed.");
+                    if (window.confirm("Remove this plan from your schedule?")) run(() => changeWorkoutSchedule({ id: entry.id, change: "remove" }), "Plan removed.", entry.id);
                   }}>Remove</button>
                 </div>
               )}
@@ -148,14 +148,14 @@ export function TrainingSchedule({
                 <form className="flex w-full flex-wrap items-end gap-2" onSubmit={(event) => {
                   event.preventDefault();
                   const localDate = new FormData(event.currentTarget).get("date");
-                  run(() => changeWorkoutSchedule({ id: entry.id, change: "move", localDate }), "Plan rescheduled.");
+                  run(() => changeWorkoutSchedule({ id: entry.id, change: "move", localDate }), "Plan rescheduled.", entry.id);
                 }}>
                   <label className="grid gap-1 text-sm text-muted-foreground">
                     New date
-                    <input name="date" type="date" required min={today} max={maxDate} defaultValue={date < today ? today : date} className={field} />
+                    <input name="date" disabled={pending} type="date" required min={today} max={maxDate} defaultValue={date < today ? today : date} className={field} />
                   </label>
                   <button disabled={pending} className={action}>Save date</button>
-                  <button type="button" className={action} onClick={() => setMoveId(undefined)}>Cancel</button>
+                  <button type="button" className={action} disabled={pending} onClick={() => setMoveId(undefined)}>Cancel</button>
                 </form>
               )}
             </li>
