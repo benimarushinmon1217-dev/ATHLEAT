@@ -31,6 +31,7 @@
 | --- | --- |
 | Signed-out product detail | The production build returned `401` with `Sign in to view food details.` for `GET /api/nutrition/foods/open_food_facts/3017620422003`. |
 | `npm run verify:release` | Passed lint, typecheck, 521 tests across 102 files, production build, 4/4 disposable-runner guards, and 20/20 production HTTP smoke checks. |
+| GitHub Actions | Passed in [run 52578212047](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52578212047) on `c718421`; `npm ci` and the release gate succeeded. |
 | Scope | The check used synthetic loopback Supabase configuration. Signed-in browser, live Supabase, and live provider checks were outside this run. |
 
 ## 2026-12-30 Open Food Facts endpoint compatibility review

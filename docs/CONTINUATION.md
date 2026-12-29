@@ -21,6 +21,7 @@
 
 - **Change** Added the dynamic Open Food Facts detail route to the production smoke suite. A signed-out request for a valid product ID returned `401` with the food-detail sign-in error.
 - **Verification** `npm run verify:release` passed lint, typecheck, 521 tests across 102 files, the production build, 4/4 disposable-runner guards, and 20/20 HTTP smoke checks using synthetic loopback Supabase configuration.
+- **CI** GitHub Actions [run 52578212047](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52578212047) passed on `c718421`, including `npm ci` and `npm run verify:release`.
 - **Remaining** Signed-in provider detail, hosted schema reconciliation, and scheduler delivery still need their separate release checks.
 
 # 2026-12-30 Open Food Facts endpoint compatibility review
