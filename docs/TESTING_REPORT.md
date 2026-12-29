@@ -5,11 +5,16 @@
 | Check | Result |
 | --- | --- |
 | Tab icon | Removed the root layout's stale `/athleat-mark.svg` reference; no such file exists. Next.js now uses the existing root `src/app/favicon.ico`. Production smoke asserts that `/login` includes the favicon link and `/favicon.ico` returns the exact committed ATHLEAT ICO bytes. |
+| Local dev route | An existing server on port 3000 was detected, so no duplicate was started or stopped. Its public `/login` route returned 200 with manifest and favicon links, no missing-SVG link, and `/favicon.ico` bytes matching the ATHLEAT asset. Protected pages were not requested. |
 | Local dependency and build recovery | The reported Next.js and Tailwind loader paths resolve in the current install. A clean optimized production build and production HTTP smoke passed; the screenshot's overlapping dev-server state was not recreated. No package changed. |
 | Disposable migrations and Auth | Pinned Supabase CLI 3.5.0 applied all 24 migrations in a fresh, uniquely named loopback project. `npm run verify:release --live` passed the two-user integration, including synthetic Auth signup after the trigger execute grant was revoked. Other checks covered targets, local foods, plan copy/conversion, workout scheduling, record isolation, AI quota concurrency, and account deletion. |
 | Release gate | `npm run verify:release --live` passed lint, typecheck, 516 tests across 101 files, production build, 4/4 disposable-runner guards, and 17/17 production HTTP smoke routes. |
+| GitHub Actions | Run [52525591561](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52525591561) passed for pushed code checkpoint `2e35694`. |
 | Cleanup and safety | Stopped only the uniquely named disposable stack; its volume was preserved. The verified API URL was loopback only. No hosted database, user data, paid service, or production setting was changed. |
+| Firewall cleanup | Removing the exact temporary inbound rule returned `Access is denied`; the rule remains and still needs an elevated PowerShell session. |
 | Remaining checks | The user's original browser tab was not hard-refreshed, so its cached favicon is unverified. Hosted schema reconciliation, authenticated browser journeys under the current firewall rule, production email/scheduler settings, public owner choices, and live provider checks remain open. |
+| Hosted catalog recheck, read-only | The connected ATHLEAT project still has no recorded migration versions and only the 11 core public app tables; no tables were listed in `athleat_private`. Existing food/workout tables contain records, but no row contents were read. Do not replay the local chain until the full schema, migration history, backup, and restore path are reconciled. |
+| Hosted grant recheck, read-only | Supabase still reports leaked-password protection disabled. Six public `SECURITY DEFINER` functions are present: `handle_new_user()` and `rls_auto_enable()` have `PUBLIC` execute; the four profile/check-in RPCs are granted to `authenticated` only and use `auth.uid()`. `handle_new_user()` remains attached to the Auth user-created trigger; `rls_auto_enable()` remains attached to the `ensure_rls` event trigger. The local grant migration was not applied remotely. |
 
 ## 2026-12-29 hosted schema and local runtime follow-up
 
