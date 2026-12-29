@@ -302,8 +302,8 @@ describe("workout server actions", () => {
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 
-  it("deletes a set only after an owner-scoped lookup and refreshes workout history", async () => {
-    const result = await deleteWorkoutSet({ id: setId });
+  it("deletes only the displayed version of the owner's active set and refreshes workout history", async () => {
+    const result = await deleteWorkoutSet({ id: setId, updatedAt: setUpdatedAt });
 
     expect(result).toEqual({ ok: true });
     expect(mocks.setLookupFilter.mock.calls).toEqual([
@@ -314,14 +314,36 @@ describe("workout server actions", () => {
     expect(mocks.setFilter.mock.calls).toEqual([
       ["id", setId],
       ["user_id", userId],
+      ["updated_at", setUpdatedAt],
     ]);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/workouts");
+  });
+
+  it("asks the user to refresh when the displayed set version no longer matches", async () => {
+    const displayedVersion = "2026-12-05T06:00:00+00:00";
+    mocks.setDeleteResult.mockReturnValue({ data: null, error: null });
+
+    const result = await deleteWorkoutSet({ id: setId, updatedAt: displayedVersion });
+
+    expect(mocks.setFilter).toHaveBeenCalledWith("updated_at", displayedVersion);
+    expect(result).toEqual({
+      ok: false,
+      error: "This set changed in another session. Refresh the workout and try again.",
+    });
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("rejects deletion without the displayed set version", async () => {
+    const result = await deleteWorkoutSet({ id: setId });
+
+    expect(result).toMatchObject({ ok: false });
+    expect(mocks.deletedSet).not.toHaveBeenCalled();
   });
 
   it("does not delete or refresh when the requested set is unavailable", async () => {
     mocks.setLookupResult.mockReturnValue({ data: null, error: null });
 
-    const result = await deleteWorkoutSet({ id: setId });
+    const result = await deleteWorkoutSet({ id: setId, updatedAt: setUpdatedAt });
 
     expect(result).toMatchObject({ ok: false, error: "That set could not be found." });
     expect(mocks.deletedSet).not.toHaveBeenCalled();
@@ -331,7 +353,7 @@ describe("workout server actions", () => {
   it("does not delete a set after its workout is completed", async () => {
     mocks.workoutLookupResult.mockReturnValue({ data: null, error: null });
 
-    const result = await deleteWorkoutSet({ id: setId });
+    const result = await deleteWorkoutSet({ id: setId, updatedAt: setUpdatedAt });
 
     expect(result).toMatchObject({
       ok: false,

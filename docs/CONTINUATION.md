@@ -1,3 +1,9 @@
+# 2026-12-30 workout set deletion version check
+
+- Active workout set deletion now requires the edit timestamp shown in the workout. The server deletes only that version of the owned set and asks the user to refresh if a more recent edit prevents deletion.
+- The focused workout suites passed 25 tests. `npm run verify:release` passed lint, typecheck, 531 tests, the production build, 4/4 disposable-runner guards, and 25/25 HTTP smoke checks.
+- The disposable Auth endpoint timed out from this session, so an authenticated two-tab deletion check remains open. Hosted schema reconciliation and backup/restore remain release gates.
+
 # 2026-12-30 recovery callback origin fix
 
 - A production-build request to the recovery callback on `127.0.0.1` redirected to `localhost` when the code was missing. The callback now returns relative redirects for both successful exchanges and errors, preserving the browser's origin.

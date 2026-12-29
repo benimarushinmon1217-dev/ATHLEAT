@@ -1302,7 +1302,7 @@ function SetEditor({
           onClick={() => {
             if (!window.confirm(`Delete set ${set.set_number}?`)) return;
             mutate(async () => {
-              const result = await deleteWorkoutSet({ id: set.id });
+              const result = await deleteWorkoutSet({ id: set.id, updatedAt: set.updated_at });
               if (!result.ok) {
                 report(result.error);
                 return;

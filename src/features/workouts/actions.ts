@@ -397,7 +397,7 @@ export async function deleteWorkoutSet(
   input: unknown,
 ): Promise<WorkoutActionResult> {
   const parsed = deleteWorkoutSetSchema.safeParse(input);
-  if (!parsed.success) return failure("The set identifier is invalid.");
+  if (!parsed.success) return failure("The set details are invalid. Refresh the workout and try again.");
   const user = await getAuthenticatedUser();
   if (!user) return failure("Your session expired. Sign in and try again.");
   const supabase = await createSupabaseServerClient();
@@ -416,9 +416,11 @@ export async function deleteWorkoutSet(
     .delete()
     .eq("id", parsed.data.id)
     .eq("user_id", user.id)
+    .eq("updated_at", parsed.data.updatedAt)
     .select("id")
     .maybeSingle();
-  if (error || !data) return failure("The set could not be deleted.");
+  if (error) return failure("The set could not be deleted.");
+  if (!data) return failure("This set changed in another session. Refresh the workout and try again.");
   revalidateWorkouts();
   return { ok: true };
 }

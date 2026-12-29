@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-30 workout set deletion version check
+
+| Check | Result |
+| --- | --- |
+| Regression | Three focused checks failed before the fix. After it, the delete query matched the owner, set ID, and displayed `updated_at`. A stale version returned refresh feedback, and requests missing a version were rejected before deletion. |
+| Focused tests | All 25 workout action and set form tests passed, including the completed-workout guard. |
+| `npm run verify:release` | Passed lint, typecheck, 531 tests across 102 files, the production build, 4/4 disposable-runner guards, and 25/25 HTTP smoke checks with synthetic loopback Supabase settings. |
+| Scope | The Supabase Auth endpoint timed out from the test session. The authenticated two-tab flow and live database deletion were not exercised. |
+
 ## 2026-12-30 recovery callback origin fix
 
 | Check | Result |

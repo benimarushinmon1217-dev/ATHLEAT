@@ -51,6 +51,7 @@ export const addWorkoutSetSchema = z.object({
 
 export const deleteWorkoutSetSchema = z.object({
   id: z.string().uuid(),
+  updatedAt: z.iso.datetime({ offset: true }),
 });
 
 export const saveWorkoutSetSchema = z.object({
