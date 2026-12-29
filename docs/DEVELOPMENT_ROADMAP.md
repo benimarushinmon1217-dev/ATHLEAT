@@ -2,11 +2,11 @@
 
 ## Next acceptance gates
 
-1. Re-run the signed-in browser suite after the latest food-search cancellation and thumbnail fallback. Verify the meal, workout, and Progress journeys at representative mobile/desktop widths and themes; the previous 189 route/theme/viewport sweep predates these changes.
-2. Verify the logged local PhilFCT food through the authenticated export route against the disposable database, and confirm the second synthetic user cannot see it. The unit path now checks its owner filter and CSV contents. Then complete the remaining visible export, set-completion, timer, goal-review, and date-range journeys using the [disposable database workflow](LOCAL_MIGRATION_VERIFICATION.md); never use production accounts or data.
-3. Migrations 1–22 and the synthetic account-deletion request/cancel/re-request/purge lifecycle have passed on a fresh disposable stack. Migration 23 widens routine exercise sets to the existing 1–16 UI/schema range; its static contract passes, but apply it using the [disposable workflow](LOCAL_MIGRATION_VERIFICATION.md) and verify a 16-set save/start. Rehearse an upgrade through migrations 21–22 on a separate preserved synthetic baseline. Keep deletion requests disabled until a real scheduler is configured and verified on the target host.
+1. The signed-in production browser suite passed 216 route/theme/viewport combinations, including search replacement, local pork adobo ranking, all four meal categories, mocked AI retry/save, workout completion, Progress updates, and session-scoped nutrition export. Complete the remaining synthetic-account journeys—meal-plan copy/conversion, set editing/reopening, rest-timer refresh, target review, and reports—using the [disposable database workflow](LOCAL_MIGRATION_VERIFICATION.md); never use production accounts or data.
+2. Migrations 1–23 and the synthetic account-deletion lifecycle passed on a fresh disposable stack. A separate seeded migration-20 baseline upgraded through 21–23 with representative data preserved; request/cancel, local food and favorite, and 16-set checks passed. Keep deletion requests disabled until a real scheduler is configured and verified on the target host.
+3. Verify hosted Auth settings, redirect URLs, SMTP/recovery delivery, and the production deletion scheduler when the hosting configuration is available.
 4. Finish public launch material and decisions: privacy/terms content, exact public support contact, open-source license, and deployment environment. Follow [release readiness](RELEASE_READINESS.md) before production.
-5. Verify installation and the static offline navigation fallback on a real HTTPS device. Offline personal-data reads and writes remain out of scope until privacy and synchronization behavior is reviewed; keep unsnapshotted historical workout data and the recorded calorie target unchanged.
+5. Verify HTTPS installation, camera permission, and the static offline navigation fallback on a real device.
 
 The day-by-day table below records the original sprint ordering. Use the acceptance gates above as the current remaining-work list.
 

@@ -1,9 +1,10 @@
-## 2026-12-29 isolated migration-upgrade preflight
+## 2026-12-29 populated migration 20–23 upgrade rehearsal
 
-- **Verified** The stopped `athleat-upgrade-synthetic` database records migrations through `20261206000000` (migration 21), but contains zero profiles and zero food logs. Its earlier synthetic account fixture has already been removed, so it cannot prove row preservation through migrations 21–23.
-- **Safety** Started and stopped only that database container to read migration history and aggregate counts. No SQL writes or migration applications ran; no other containers were started, and ATHLEAT test ports have no listeners again.
-- **Blocked** Supabase CLI 3.5.0 is not installed or cached locally. `npm exec --offline` stopped with `ENOTCACHED`; no network installation was attempted.
-- **Next** On a seeded, isolated migration-20 baseline, apply migrations 21–23 and compare representative synthetic profile, target, food, workout, set, and check-in values. Do not use hosted data.
+- **Verified** A unique ignored Supabase project applied migrations 1–20, then captured a random synthetic account's profile, goal, target, USDA food log, routine, in-progress workout, 10 sets, and weight check-in before applying migrations 21–23.
+- **Verified** Pinned Supabase CLI 3.5.0 applied all three pending migrations to the loopback project. Migration history then matched all 23 local files; captured rows were deeply equal before and after.
+- **Verified** Migration 21's seven-day deletion request/cancel flow passed without purging the account. Migration 22 accepted local food logs and favorites while preserving the USDA log. Migration 23 accepted a new 16-set routine while preserving the existing 10-set routine.
+- **Safety** No hosted project or production data was used. The uniquely named project was stopped without `--no-backup`; its synthetic volume remains available for inspection, and test ports have no listeners. The CLI ran through temporary `npm exec` tooling; project dependencies were unchanged.
+- **Next** Complete hosted Auth/email, scheduler, privacy/terms, support contact, license, hosting, live provider, and physical-device gates.
 
 ## 2026-12-29 public license status clarification
 

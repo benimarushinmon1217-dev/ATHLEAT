@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-29 populated migration 20–23 upgrade rehearsal
+
+| Check | Result |
+| --- | --- |
+| Isolated baseline | Supabase CLI 3.5.0 started project `athleat-upgrade-v20-f97bc8c` on loopback with only migrations 1–20. A synthetic account, profile, goal/target, USDA food log, routine, in-progress workout with ten sets, and weight check-in were captured before upgrade. |
+| Migration application and preservation | `supabase migration up` applied migrations 21–23; `migration list` matched all 23 local versions. Deep equality passed for the captured profile, goal, target, USDA log, routine/exercise, workout/exercise, all ten sets, and check-in measurements. |
+| Migration-specific behavior | The seven-day deletion request/cancel flow passed without purge. Migration 22 accepted a local food log and favorite while the USDA row remained readable. Migration 23 accepted a new 16-set routine while preserving the existing ten-set routine. |
+| Cleanup and scope | The exact project was stopped without `--no-backup`; its synthetic volume remains preserved for inspection. No hosted project, production data, or app dependency was used. The test ports have no listeners. |
+
 ## 2026-12-29 PWA offline navigation follow-up
 
 | Check | Result |
@@ -92,7 +101,7 @@
 | `npm run verify:release` with CI placeholders | Passed lint, typecheck, 499 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 HTTP smoke routes. The public Supabase values were fake loopback CI placeholders; no live provider was called. |
 | GitHub Actions | Hosted runs for commits `01da3f6` and `8fae162` passed after clean `npm ci` and the complete release gate. The workflow uses read-only repository permission and a standard runner. |
 | Nutrition save failures | Focused retry and layout checks passed 27/27 for the initial fix and 17/17 for the edit follow-up. Food, custom-food, edit/delete, and AI estimate save failures retain state and show feedback. |
-| Routine set range | Application validation and UI accept the existing 1–16 range; migration 23 widens the table check. Static contract tests pass, but disposable database and 16-set save/start verification remain pending. |
+| Routine set range | The application and database both accept 1–16 sets. The populated migration-20-to-23 rehearsal preserved an existing 10-set routine and saved a new 16-set routine. |
 | Live services | Docker is unavailable. Live Supabase, authenticated browser, and external provider checks were skipped. |
 
 ## 2026-12-29 cross-review reliability fixes
