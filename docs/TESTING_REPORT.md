@@ -24,7 +24,7 @@
 | Authenticated production-browser E2E | Passed 216 route/theme/viewport combinations over 8 widths × 3 themes. The end-to-end journey verified second-query replacement and top-ranked home-cooked pork adobo; logging in all 4 meal categories; a mocked AI 503 retry followed by signed synthetic estimate/save; and completed bodyweight and loaded workouts with persisted progression checks. Page errors were zero. |
 | Dashboard visual | 1280px and 1440px production screenshots showed no horizontal overflow or macro overlap. |
 | GitHub Actions | Release verification run [52448559246](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52448559246) passed on commit `fe70970`, including clean `npm ci` and `npm run verify:release`. |
-| Providers and cleanup | No live OpenAI or food-provider calls were made. The firewall rule was absent. The local Auth admin listing found no matching visual-test accounts; all 12 dedicated containers are stopped with volumes preserved and the relevant ports are closed. |
+| Providers and cleanup | No live OpenAI or food-provider calls were made. At that earlier check the firewall rule was absent. The local Auth admin listing found no matching visual-test accounts; all 12 dedicated containers are stopped with volumes preserved and the relevant ports are closed. |
 
 ## 2026-12-29 dashboard macro responsive layout
 
@@ -114,7 +114,7 @@
 | Live account deletion lifecycle | Passed against the loopback-only disposable Supabase project with synthetic users: seven-day deadline, cancellation and re-request, owner isolation, ordinary-user purge denial, and service-role purge/removal. |
 | Combined live runner | The first run stopped at two five-second test timeouts. After increasing only those tests' local limits, the full suite and database lifecycle passed separately; the combined `--live` runner was not rerun as a single command. |
 | External providers and browser | No new Open Food Facts or OpenAI call, and no new browser image-failure simulation. Earlier authenticated responsive browser checks remain documented below. |
-| Disposable cleanup | The local stack was stopped, its volume retained, and no listener remains on ports 54321–54324 or 3528. The temporary firewall rule is not present. |
+| Disposable cleanup | At that earlier check, the local stack was stopped, its volume retained, and no listener remained on ports 54321–54324 or 3528. The temporary firewall rule was not present then. |
 
 ## 2026-12-29 full-stack local verification
 
@@ -129,7 +129,7 @@
 | Two-user local integration | Passed auth, targets, meal logs/plans, workout scheduling and isolation, quota concurrency, plus a 150 g PhilFCT rice dinner log with source attribution, local date and scaled nutrient snapshot. A local favorite could not be read, updated or deleted by the second user. No external food or AI provider was called. |
 | Production HTTP smoke | Passed 14/14 routes and static assets. |
 | Authenticated responsive browser | Passed 189 route/theme/viewport combinations across seven widths and three themes. Check-in dialog focus, Calendar navigation and a signed-in weight CSV response (status, attachment and private-cache headers) also passed. |
-| Infrastructure cleanup | The isolated stack was stopped with its synthetic volume preserved; ports 54321–54324 and 3528 have no listener. The temporary inbound firewall rule was not found in either Windows ActiveStore or PersistentStore at the final check. |
+| Infrastructure cleanup | At that earlier final check, the isolated stack was stopped with its synthetic volume preserved; ports 54321–54324 and 3528 had no listener. The temporary inbound firewall rule was not found in either Windows ActiveStore or PersistentStore then. |
 
 ## 2026-12-29 autonomous product reliability follow-up
 
