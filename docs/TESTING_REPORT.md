@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-29 hosted nutrition schema recheck
+
+| Check | Result |
+| --- | --- |
+| Hosted catalog metadata | Read-only query confirmed the food-log source constraint accepts only `usda`, `open_food_facts`, and `custom`; estimate detail columns and `food_favorites` are absent. No user rows were read and no hosted write was attempted. |
+| Source and migration cross-check | Local food actions can write `local`; estimate actions write `ai_estimated`/`user_estimated` and the missing estimate columns. Migration `20261206010000_local_philippine_foods.sql` permits these sources but also alters the absent favorites table, so it cannot be applied unchanged to the hosted schema. |
+| Release impact | Local-food and estimated-meal saves plus favorite persistence are expected to fail until schema reconciliation is safely rehearsed and applied. |
+| Focused migration contract | Passed 1/1 tests after asserting both estimate source values remain allowed. |
+| `npm run verify:release` | Passed lint, typecheck, 518 tests across 101 files, production build, 4/4 disposable-runner guards, and 18/18 production HTTP smoke requests. The standard gate skipped live Supabase, authenticated browser, and provider checks. |
+
 ## 2026-12-29 metric profile default
 
 | Check | Result |

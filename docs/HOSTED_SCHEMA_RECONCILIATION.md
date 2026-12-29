@@ -10,6 +10,8 @@ The active hosted database reports PostgreSQL 17 and healthy status, but its mig
 
 The later repository tables `saved_meals`, `workout_routines`, `workout_routine_exercises`, `food_favorites`, `workout_schedule`, `meal_plans`, and `account_deletion_requests` were not present. Existing food/workout tables have records; no user row contents were queried.
 
+The hosted nutrition schema has a confirmed functional mismatch: `food_logs_source_check` only accepts `usda`, `open_food_facts`, and `custom`, while repository actions write `local`, `ai_estimated`, and `user_estimated`. Hosted `food_logs` also lacks `estimation_confidence` and `estimation_note`, which estimate actions include in inserts. The `food_favorites` table is absent. Local migration `20261206010000_local_philippine_foods.sql` allows the additional log sources but also alters `food_favorites`, so it cannot be applied unchanged to this hosted schema. Local-food and estimated-meal saves, plus favorite persistence, are therefore expected to fail against the current hosted schema. This conclusion is based on catalog metadata and source inspection; no production write was attempted.
+
 The existing tables also contain later changes from the repository chain:
 
 - `workout_sets.load_lb` exists, and its column comment identifies the kilogram-to-pound conversion used by `20261106220000_workout_loads_in_pounds.sql`.

@@ -8,9 +8,11 @@ const migration = readFileSync(
 );
 
 describe("local Philippine food migration", () => {
-  it("allows the local source in logs and favorites while preserving existing sources", () => {
+  it("allows local and estimated log sources while preserving existing sources", () => {
     expect(migration).toContain("drop constraint food_logs_source_check");
     expect(migration).toContain("'local'");
+    expect(migration).toContain("'ai_estimated'");
+    expect(migration).toContain("'user_estimated'");
     expect(migration).toContain("food_favorites_provider_check");
     expect(migration).toContain("'open_food_facts'");
     expect(migration).not.toMatch(/delete\s+from\s+public\.(food_logs|food_favorites)/i);
