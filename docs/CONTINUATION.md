@@ -1,7 +1,7 @@
 # 2026-12-29 Philippines metric-default alignment
 
 - **Change** New profile onboarding now defaults to metric through the shared profile defaults helper. Added `20261229150000_default_metric_profile_units.sql` to align PostgreSQL's default for future profile rows. The migration does not update existing profiles; saved imperial settings still hydrate as imperial. The hosted project already had a metric default, but its empty migration ledger and missing app tables still block hosted migration work.
-- **Verification** Focused profile and migration-contract tests passed 12/12. `npm run verify:release` passed lint, typecheck, 518 tests across 101 files, production build, 4/4 disposable-runner guards, and 18/18 HTTP smoke requests.
+- **Verification** Focused profile and migration-contract tests passed 12/12. `npm run verify:release` passed lint, typecheck, 518 tests across 101 files, production build, 4/4 disposable-runner guards, and 18/18 HTTP smoke requests. GitHub Actions run [52546344520](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52546344520) passed for main commit `031a117`.
 - **Limit** Migrations 25–26 have not run against PostgreSQL because the Docker API is denied and the Supabase CLI is unavailable. Authenticated browser/provider journeys were not run. No hosted schema or user data was changed. Remaining release gates are listed in [RELEASE_READINESS.md](RELEASE_READINESS.md).
 
 # 2026-12-29 account deletion scheduler preflight
