@@ -2,11 +2,12 @@
 
 ## Next acceptance gates
 
-1. The signed-in production browser suite passed 216 route/theme/viewport combinations, including search replacement, local pork adobo ranking, all four meal categories, mocked AI retry/save, workout completion, Progress updates, and session-scoped nutrition export. Complete the remaining synthetic-account journeys—meal-plan copy/conversion, set editing/reopening, rest-timer refresh, target review, and reports—using the [disposable database workflow](LOCAL_MIGRATION_VERIFICATION.md); never use production accounts or data.
-2. Migrations 1–23 and the synthetic account-deletion lifecycle passed on a fresh disposable stack. A separate seeded migration-20 baseline upgraded through 21–23 with representative data preserved; request/cancel, local food and favorite, and 16-set checks passed. Keep deletion requests disabled until a real scheduler is configured and verified on the target host.
-3. Verify hosted Auth settings, redirect URLs, SMTP/recovery delivery, and the production deletion scheduler when the hosting configuration is available.
-4. Finish public launch material and decisions: privacy/terms content, exact public support contact, open-source license, and deployment environment. Follow [release readiness](RELEASE_READINESS.md) before production.
-5. Verify HTTPS installation, camera permission, and the static offline navigation fallback on a real device.
+1. Reconcile the hosted database before applying migrations. The connected project has no recorded migration versions and its visible public schema omits seven repository tables, while existing food/workout tables contain rows. Capture the complete public/private schema and effective grants, verify a backup/restore path, compare it with the full local migration chain on a disposable copy, and prepare an ordered alignment plan. Do not replay the local migration set blindly.
+2. Complete the remaining authenticated browser journeys—meal-plan copy/conversion, set editing/reopening, rest-timer refresh, target review, and reports—using the [disposable database workflow](LOCAL_MIGRATION_VERIFICATION.md); never use hosted accounts or data for fixtures. The earlier signed-in run passed 216 route/theme/viewport combinations, query replacement, local pork adobo ranking, all four meal categories, mocked AI retry/save, workout completion, Progress updates, and session-scoped nutrition export.
+3. The prior 23 migrations and synthetic account-deletion lifecycle passed on fresh disposable stacks; a seeded migration-20 baseline upgraded through 21–23 with representative records preserved. Re-run the disposable suite through the new trigger-grant migration, and keep hosted deletion requests disabled until the target schema and real scheduler are verified.
+4. Verify hosted Auth settings, redirect URLs, SMTP/recovery delivery, and the production deletion scheduler when the deployment configuration is known.
+5. Finish launch decisions and material: privacy/terms content, public support contact, open-source license, and deployment environment. Follow [release readiness](RELEASE_READINESS.md) before production.
+6. Verify HTTPS installation, camera permission, and the static offline navigation fallback on a real device.
 
 The day-by-day table below records the original sprint ordering. Use the acceptance gates above as the current remaining-work list.
 
