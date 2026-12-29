@@ -1,3 +1,10 @@
+## 2026-12-29 isolated migration-upgrade preflight
+
+- **Verified** The stopped `athleat-upgrade-synthetic` database records migrations through `20261206000000` (migration 21), but contains zero profiles and zero food logs. Its earlier synthetic account fixture has already been removed, so it cannot prove row preservation through migrations 21–23.
+- **Safety** Started and stopped only that database container to read migration history and aggregate counts. No SQL writes or migration applications ran; no other containers were started, and ATHLEAT test ports have no listeners again.
+- **Blocked** Supabase CLI 3.5.0 is not installed or cached locally. `npm exec --offline` stopped with `ENOTCACHED`; no network installation was attempted.
+- **Next** On a seeded, isolated migration-20 baseline, apply migrations 21–23 and compare representative synthetic profile, target, food, workout, set, and check-in values. Do not use hosted data.
+
 ## 2026-12-29 public license status clarification
 
 - **Verified** The current `main` checkout has no tracked `LICENSE`/`COPYING` file or license metadata in the public GitHub repository. The repository is public, but no license has been selected.
