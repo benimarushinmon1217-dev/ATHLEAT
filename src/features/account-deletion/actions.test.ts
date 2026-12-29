@@ -73,6 +73,7 @@ describe("account deletion actions", () => {
   });
 
   it("fails closed when the purge URL is missing", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
     vi.stubEnv("ATHLEAT_ACCOUNT_PURGE_SCHEDULED", "true");
     vi.stubEnv("ATHLEAT_ACCOUNT_PURGE_SECRET", "secret");
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "service-key");

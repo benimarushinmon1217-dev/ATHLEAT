@@ -1,3 +1,9 @@
+## 2026-12-29 hosted CI baseline
+
+- **Added** `.github/workflows/ci.yml` to run the existing release verification on pull requests, pushes to `main`, and manual dispatch. It uses Node 24 on a standard `ubuntu-24.04` runner, read-only repository permission, disabled checkout credentials, and fake loopback Supabase values; it exposes no secrets and uses no cache or artifacts.
+- **Verified** The workflow YAML parses, and `npm run verify:release` passes locally with the same public CI placeholders: lint, typecheck, 499 tests across 98 files, build, 4/4 disposable guards, and 14/14 HTTP smoke routes.
+- **Pending** The first GitHub-hosted run will start after the workflow reaches `main`. Branch protection remains unchanged.
+
 ## 2026-12-29 nutrition request recovery and release follow-up
 
 - **Fixed** Food logging, custom-food save, meal edits/deletes, and AI-estimated meal confirmation now turn rejected server requests into visible retry feedback while keeping the selected food, form values, or estimate available.
