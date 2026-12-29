@@ -1209,6 +1209,7 @@ function SetEditor({
         <input
           className={`${controlClass} mt-1`}
           name="repetitions"
+          disabled={pending || isPending}
           type="number"
           min={1}
           max={1000}
@@ -1223,6 +1224,7 @@ function SetEditor({
         <input
           className={`${controlClass} mt-1`}
           name="load"
+          disabled={pending || isPending}
           type="number"
           min={0}
           max={weightUnit === "kg" ? 10000 : 22046.226}
@@ -1237,6 +1239,7 @@ function SetEditor({
         <select
           className={`${controlClass} mt-1`}
           name="setType"
+          disabled={pending || isPending}
           defaultValue={set.set_type}
         >
           {setTypes.map((type) => (
@@ -1250,6 +1253,7 @@ function SetEditor({
         {!active && <label className="inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-xs font-semibold text-foreground">
           <input
             type="checkbox"
+            disabled={pending || isPending}
             checked={completed}
             onChange={(event) => setCompleted(event.target.checked)}
             className="size-4 accent-electric"
@@ -1317,6 +1321,7 @@ function SetEditor({
         <input
           className={`${controlClass} mt-1`}
           name="notes"
+          disabled={pending || isPending}
           maxLength={500}
           defaultValue={set.notes}
           placeholder="Add a note"

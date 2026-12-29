@@ -1,8 +1,17 @@
+## 2026-12-29 Training set-save protection
+
+- **Fixed** Repetitions, load, set type, completion, and notes now lock while a workout set request is pending. This prevents edits made after the request snapshots `FormData` from being discarded when the saved set refreshes.
+- **Cross-checked** An independent review confirmed all editable controls are covered, action buttons remain disabled during requests, and failed saves leave the form values available for retry. The regression follows the repository's source-contract test style; no component DOM test tooling is installed.
+- **Verified** The focused Training layout test passed 4/4. `npm run verify:release` passed lint, typecheck, 500 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 HTTP smoke routes using public loopback CI placeholders.
+- **Not verified** The authenticated browser and live database paths were not run; the local Supabase/Docker stack is unavailable. No hosted data or provider was accessed.
+- **Branch** Work is isolated on `codex/workout-save-lock-20261229`, based on main commit `8fae162`.
+- **Next** Apply migration 23 on the disposable stack and verify saving and starting a 16-set routine, then resume the signed-in meal/workout journeys when the stack is available.
+
 ## 2026-12-29 hosted CI baseline
 
 - **Added** `.github/workflows/ci.yml` to run the existing release verification on pull requests, pushes to `main`, and manual dispatch. It uses Node 24 on a standard `ubuntu-24.04` runner, read-only repository permission, disabled checkout credentials, and fake loopback Supabase values; it exposes no secrets and uses no cache or artifacts.
 - **Verified** The workflow YAML parses, and `npm run verify:release` passes locally with the same public CI placeholders: lint, typecheck, 499 tests across 98 files, build, 4/4 disposable guards, and 14/14 HTTP smoke routes.
-- **Verified** The first GitHub-hosted CI run for `01da3f6` completed successfully, including a clean `npm ci` install and the full release gate. Branch protection remains unchanged.
+- **Verified** GitHub-hosted CI passed for `01da3f6` and the later main documentation commit `8fae162` (run `52420223228`), including clean `npm ci` and the full release gate. Branch protection remains unchanged.
 
 ## 2026-12-29 nutrition request recovery and release follow-up
 

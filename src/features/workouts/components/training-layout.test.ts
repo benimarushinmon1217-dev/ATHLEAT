@@ -30,6 +30,19 @@ describe("training page layout", () => {
     expect(routines).toContain("saveWorkoutRoutine({ id: editingId");
   });
 
+  it("locks workout set fields once a save request starts", () => {
+    const source = readSource("workout-tracker.tsx");
+    const setEditor = source
+      .slice(source.indexOf("function SetEditor("), source.indexOf("\nfunction CustomExerciseForm("))
+      .replace(/\r\n/g, "\n");
+
+    expect(setEditor).toContain('name="repetitions"\n          disabled={pending || isPending}');
+    expect(setEditor).toContain('name="load"\n          disabled={pending || isPending}');
+    expect(setEditor).toContain('name="setType"\n          disabled={pending || isPending}');
+    expect(setEditor).toContain('type="checkbox"\n            disabled={pending || isPending}');
+    expect(setEditor).toContain('name="notes"\n          disabled={pending || isPending}');
+  });
+
   it("explains when progression history could not be loaded", () => {
     const tracker = readSource("workout-tracker.tsx");
     const advice = readSource("progression-advice.tsx");
