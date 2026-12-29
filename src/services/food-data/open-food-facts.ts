@@ -25,8 +25,10 @@ const FIELDS = [
 ].join(",");
 const SEARCH_CACHE_TTL_MS = 5 * 60_000;
 const SEARCH_CACHE_LIMIT = 64;
+// 100ms headroom stays below Open Food Facts' 10-searches-per-minute limit.
+const SEARCH_RATE_LIMIT_MIN_INTERVAL_MS = 6_100;
 const SEARCH_RATE_LIMIT_COOLDOWN_MS = 60_000;
-// shortcut: process-local cache only; use shared storage if this runs on multiple app instances.
+// shortcut: cache and request budget are process-local; use shared storage for multiple app instances.
 type PendingSearch = {
   controller: AbortController;
   request: Promise<FoodReference[]>;
@@ -39,6 +41,45 @@ const searchCache = new Map<
 >();
 const pendingSearches = new Map<string, PendingSearch>();
 let searchRateLimitedUntil = 0;
+let nextSearchRequestAt = 0;
+let searchRequestQueue = Promise.resolve();
+
+async function waitForSearchRequestSlot(signal?: AbortSignal) {
+  const previous = searchRequestQueue;
+  let release!: () => void;
+  searchRequestQueue = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await previous;
+
+  try {
+    if (signal?.aborted) {
+      throw signal.reason ?? new DOMException("The operation was aborted.", "AbortError");
+    }
+
+    const waitMs = nextSearchRequestAt - Date.now();
+    if (waitMs > 0) {
+      await new Promise<void>((resolve, reject) => {
+        const onAbort = () => {
+          clearTimeout(timeout);
+          reject(signal?.reason ?? new DOMException("The operation was aborted.", "AbortError"));
+        };
+        const timeout = setTimeout(() => {
+          signal?.removeEventListener("abort", onAbort);
+          resolve();
+        }, waitMs);
+        signal?.addEventListener("abort", onAbort, { once: true });
+      });
+    }
+
+    if (signal?.aborted) {
+      throw signal.reason ?? new DOMException("The operation was aborted.", "AbortError");
+    }
+    nextSearchRequestAt = Date.now() + SEARCH_RATE_LIMIT_MIN_INTERVAL_MS;
+  } finally {
+    release();
+  }
+}
 
 function rememberSearch(key: string, results: FoodReference[]) {
   searchCache.delete(key);
@@ -303,6 +344,9 @@ async function fetchOpenFoodFacts(
   }
 
   if (!response.ok) {
+    if (response.status === 429 || response.status === 503) {
+      searchRateLimitedUntil = Date.now() + SEARCH_RATE_LIMIT_COOLDOWN_MS;
+    }
     if (response.status === 404 && notFoundMessage) {
       throw new FoodProviderError(notFoundMessage, 404);
     }
@@ -327,6 +371,14 @@ async function fetchOpenFoodFactsSearch(
   query: string,
   signal?: AbortSignal,
 ) {
+  await waitForSearchRequestSlot(signal);
+  if (searchRateLimitedUntil > Date.now()) {
+    throw new FoodProviderError(
+      "Open Food Facts is temporarily rate-limiting requests. Try again later.",
+      429,
+    );
+  }
+
   const url = new URL(`${OPEN_FOOD_FACTS_BASE}/cgi/search.pl`);
   url.searchParams.set("search_terms", query);
   url.searchParams.set("search_simple", "1");
@@ -383,15 +435,9 @@ export async function searchOpenFoodFacts(
       if (pendingSearches.get(key) === entry) pendingSearches.delete(key);
       if (!controller.signal.aborted) rememberSearch(key, results);
     },
-    (error) => {
+    () => {
       entry.settled = true;
       if (pendingSearches.get(key) === entry) pendingSearches.delete(key);
-      if (
-        error instanceof FoodProviderError &&
-        (error.status === 429 || error.message.includes("temporarily rate-limiting requests"))
-      ) {
-        searchRateLimitedUntil = Date.now() + SEARCH_RATE_LIMIT_COOLDOWN_MS;
-      }
     },
   );
   return waitForSearch(key, entry, signal);

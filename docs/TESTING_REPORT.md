@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-30 Open Food Facts search pacing
+
+| Check | Result |
+| --- | --- |
+| Provider limit | The current Open Food Facts docs state 10 text-search requests/minute/IP. ATHLEAT now spaces distinct upstream searches at least 6.1 seconds apart in each server process; exact normalized repeats continue to use the five-minute cache. |
+| Cancellation | A search waiting for its provider slot is cancelled without sending an upstream request. |
+| Focused provider tests | Passed 20/20, including 15 distinct paced queries under the documented per-minute ceiling. |
+| `npm run verify:release` | Passed lint, typecheck, 521 tests across 102 files, production build, 4/4 disposable-runner guard tests, and 18/18 production HTTP smoke checks. |
+| Live provider and deployment scope | No live Open Food Facts request was made. The budget is process-local and does not coordinate separate app instances; Open Food Facts may also return global 503s. The legacy `/cgi/search.pl` integration remains for a separate compatibility review. |
+
 ## 2026-12-30 Philippines-only nutrition search boundary
 
 | Check | Result |

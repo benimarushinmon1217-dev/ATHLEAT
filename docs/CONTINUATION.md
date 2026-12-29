@@ -1,3 +1,11 @@
+# 2026-12-30 Open Food Facts search pacing
+
+- **Finding** Open Food Facts' current API guidance documents a maximum of 10 text-search requests per minute per IP and warns against search-as-you-type. ATHLEAT submits searches explicitly, but its server-side provider calls shared an unpaced egress path, so a burst could still trigger provider limits.
+- **Change** Added an abortable 6.1-second minimum interval between distinct Open Food Facts searches. Normalized duplicates still use the existing five-minute cache and in-flight deduplication. Upstream 429/503 responses retain the 60-second cooldown. No USDA requests or database changes were made.
+- **Verification** The provider suite passed 20/20, including 15 paced distinct queries and cancellation of a queued query. `npm run verify:release` passed lint, typecheck, 521 tests across 102 files, production build, 4/4 disposable-runner guards, and 18/18 production HTTP smoke checks. Live providers, hosted Supabase, and authenticated browser flows were skipped.
+- **Limit** The request budget is process-local, so separate app instances do not share it. Open Food Facts also documents global 503 limits, and the existing `/cgi/search.pl` full-text endpoint remains a legacy integration. No live provider requests were made.
+- **Next** Continue protected hosted schema reconciliation; separately verify the supported Open Food Facts search endpoint before changing the legacy adapter.
+
 # 2026-12-30 reject USDA search at the API boundary
 
 - **Finding** The nutrition UI offered only Philippines-local and Open Food Facts search, and the provider service already refused USDA searches without making a USDA request. However, the authenticated HTTP route still accepted `provider=usda` and returned a provider configuration error instead of rejecting the unsupported provider.

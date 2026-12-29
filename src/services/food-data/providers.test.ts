@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   getOpenFoodFactsProduct,
@@ -10,11 +10,21 @@ import {
 } from "@/services/food-data/usda";
 import { searchFoodProviders } from "@/services/food-data";
 
+let fakeTime = Date.now();
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status });
 }
 
-afterEach(() => {
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(fakeTime);
+});
+
+afterEach(async () => {
+  await vi.advanceTimersByTimeAsync(61_000);
+  fakeTime = Date.now();
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -338,6 +348,7 @@ describe("local Philippines food search", () => {
       .mockResolvedValueOnce(json({ count: 0 })));
 
     await expect(searchOpenFoodFacts("oats")).resolves.toEqual([]);
+    await vi.advanceTimersByTimeAsync(6_100);
     await expect(searchOpenFoodFacts("unrelated malformed fixture")).rejects.toMatchObject({ status: 502 });
   });
 
@@ -367,6 +378,8 @@ describe("local Philippines food search", () => {
 
     const first = searchOpenFoodFacts("local in-flight cache fixture");
     const duplicate = searchOpenFoodFacts("  LOCAL  IN-FLIGHT CACHE FIXTURE ");
+    await Promise.resolve();
+    await Promise.resolve();
     expect(fetchMock).toHaveBeenCalledOnce();
 
     resolveResponse(json({ products: [] }));
@@ -397,8 +410,8 @@ describe("local Philippines food search", () => {
     controller.abort();
 
     await expect(search).rejects.toMatchObject({ name: "AbortError" });
-    expect(fetchMock).toHaveBeenCalledOnce();
-    expect(upstreamSignal?.aborted).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(upstreamSignal).toBeUndefined();
   });
 
   it("preserves cancellation while reading the upstream response body", async () => {
@@ -479,6 +492,7 @@ describe("local Philippines food search", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(searchOpenFoodFacts("local cache failure fixture")).rejects.toMatchObject({ status: 502 });
+    await vi.advanceTimersByTimeAsync(6_100);
     await expect(searchOpenFoodFacts("local cache failure fixture")).resolves.toEqual([]);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -490,5 +504,40 @@ describe("local Philippines food search", () => {
     await expect(searchOpenFoodFacts("local rate-limit fixture one")).rejects.toMatchObject({ status: 429 });
     await expect(searchOpenFoodFacts("local rate-limit fixture two")).rejects.toMatchObject({ status: 429 });
     expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("paces Open Food Facts searches at ten per minute and skips cancelled queued searches", async () => {
+    vi.resetModules();
+    const { searchOpenFoodFacts: freshSearch } = await import("./open-food-facts");
+    const starts: number[] = [];
+    const fetchMock = vi.fn().mockImplementation(() => {
+      starts.push(Date.now());
+      return Promise.resolve(json({ products: [] }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const firstSearches = Promise.all(
+      Array.from({ length: 15 }, (_, index) => freshSearch(`rate budget fixture ${index}`)),
+    );
+    await vi.advanceTimersByTimeAsync(85_400);
+    await firstSearches;
+    expect(fetchMock).toHaveBeenCalledTimes(15);
+    expect(starts.every((time, index) => index === 0 || time - starts[index - 1]! >= 6_100)).toBe(true);
+
+    const controller = new AbortController();
+    const cancelled = freshSearch("cancel queued rate budget fixture", controller.signal);
+    await Promise.resolve();
+    await Promise.resolve();
+    controller.abort();
+    await expect(cancelled).rejects.toMatchObject({ name: "AbortError" });
+    expect(fetchMock).toHaveBeenCalledTimes(15);
+
+    const queued = freshSearch("queued rate budget fixture");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(fetchMock).toHaveBeenCalledTimes(15);
+    await vi.advanceTimersByTimeAsync(6_100);
+    await expect(queued).resolves.toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(16);
   });
 });
