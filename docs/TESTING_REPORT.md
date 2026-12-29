@@ -6,6 +6,7 @@
 | --- | --- |
 | Training regression | Passed 4/4 focused layout tests. A source-contract assertion checks that repetitions, load, set type, completion, and notes all disable while the save/action is pending. |
 | `npm run verify:release` | Passed lint, typecheck, 500 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 HTTP smoke routes using public loopback CI placeholders. |
+| GitHub Actions | Run [52422601818](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52422601818) for commit `4531f74` passed `npm ci` and the full release gate. |
 | Independent review | Confirmed the controls covered by the lock, the existing pending action buttons, and that failure leaves the mounted form available for retry. |
 | Live interaction | Not run. Authenticated browser and database verification remain blocked by the unavailable local Supabase/Docker stack. |
 

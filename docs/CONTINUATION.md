@@ -3,8 +3,9 @@
 - **Fixed** Repetitions, load, set type, completion, and notes now lock while a workout set request is pending. This prevents edits made after the request snapshots `FormData` from being discarded when the saved set refreshes.
 - **Cross-checked** An independent review confirmed all editable controls are covered, action buttons remain disabled during requests, and failed saves leave the form values available for retry. The regression follows the repository's source-contract test style; no component DOM test tooling is installed.
 - **Verified** The focused Training layout test passed 4/4. `npm run verify:release` passed lint, typecheck, 500 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 HTTP smoke routes using public loopback CI placeholders.
+- **Hosted CI** [Run 52422601818](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52422601818) for commit `4531f74` passed both clean `npm ci` and `npm run verify:release`.
 - **Not verified** The authenticated browser and live database paths were not run; the local Supabase/Docker stack is unavailable. No hosted data or provider was accessed.
-- **Branch** Work is isolated on `codex/workout-save-lock-20261229`, based on main commit `8fae162`.
+- **Main** Commit `4531f74` is on local `main` and `origin/main`; `.serena/` remains untouched and untracked.
 - **Next** Apply migration 23 on the disposable stack and verify saving and starting a 16-set routine, then resume the signed-in meal/workout journeys when the stack is available.
 
 ## 2026-12-29 hosted CI baseline
