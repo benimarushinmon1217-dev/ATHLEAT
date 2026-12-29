@@ -13,6 +13,9 @@ const server = spawn(process.execPath, [
     ...process.env,
     NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_athleat_smoke_fixture",
+    ATHLEAT_ACCOUNT_PURGE_SCHEDULED: "true",
+    ATHLEAT_ACCOUNT_PURGE_SECRET: "athleat-smoke-cron-secret",
+    SUPABASE_SERVICE_ROLE_KEY: "athleat-smoke-service-role-fixture",
   },
   stdio: ["ignore", "pipe", "inherit"],
 });
@@ -49,6 +52,9 @@ try {
     ["/calendar", 307],
     ["/settings/profile?section=targets", 307],
     ["/api/account/export?kind=account", 401, /"error"/],
+    ["/api/cron/account-deletions", 401, /"error":"Unauthorized\."/, {
+      method: "POST", headers: { Authorization: "Bearer athleat-smoke-wrong-token" },
+    }],
     ["/api/nutrition/barcode?code=3017620422003", 401, /"error"/],
     ["/api/nutrition/search?q=rice", 401, /"error"/],
     ["/api/nutrition/interpret", 401, /"error"/, jsonPost],

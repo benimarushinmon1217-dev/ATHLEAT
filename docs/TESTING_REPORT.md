@@ -1,5 +1,13 @@
 # Testing report
 
+## 2026-12-29 account deletion scheduler preflight
+
+| Check | Result |
+| --- | --- |
+| Worker and configuration tests | Passed 8/8 across the cron route and availability tests. |
+| `npm run verify:release` | Passed lint, typecheck, 517 tests across 101 files, production build, 4/4 disposable-runner guards, and 18/18 HTTP smoke requests. The built server returned the deletion worker's JSON `401` for the wrong bearer with the worker enabled in the loopback smoke process. |
+| Scheduler and browser coverage | The standard gate skipped disposable Supabase integration, authenticated browser checks, and live providers. The new check verifies wrong-bearer rejection. Successful scheduled purges still require a disposable rehearsal and verified production delivery. |
+
 ## 2026-12-29 composite foreign-key index follow-up
 
 | Check | Result |
@@ -9,6 +17,7 @@
 | Disposable SQL execution | Not run. Docker could not connect to its Linux engine pipe and the Supabase CLI is unavailable in this shell. The SQL is protected by a focused static contract but still needs a fresh disposable PostgreSQL migration rehearsal. |
 | Hosted Supabase grant check | After explicit user approval, applied the exact one-line `REVOKE` on `handle_new_user()`. Catalog verification confirms anon/authenticated execute is false, the active Auth signup trigger remains attached, and the function body is unchanged. The refreshed security advisor no longer reports this function. No user rows changed and no migration-history row was added. The history remains empty and the visible schema lacks later local app tables; reconcile the full schema and backup/restore before applying migrations. |
 | Local Auth runtime | The temporary inbound firewall rule is absent, but ports 3000, 3528, and 54321–54324 have no listeners. Docker API access is denied and no Supabase CLI is installed, so no authenticated browser or fresh PostgreSQL migration run could be started. |
+| Hosted schema catalog | Confirmed eleven public app tables with RLS enabled, no app tables in `athleat_private`, no recorded migration versions, and seven later repository tables absent. Existing `workout_sets.load_lb` has the pounds-migration comment; `body_measurements` has check-in columns; hosted profile default is metric versus the local imperial migration. No user row contents were read. See [HOSTED_SCHEMA_RECONCILIATION.md](HOSTED_SCHEMA_RECONCILIATION.md). |
 | Authenticated browser/providers | Skipped by the standard release command; no live meal/workout session or external provider calls were performed. |
 
 ## 2026-12-29 final readiness cross-check

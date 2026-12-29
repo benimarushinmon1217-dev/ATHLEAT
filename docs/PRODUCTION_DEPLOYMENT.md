@@ -19,13 +19,17 @@ Release requires the gates in [Release readiness](RELEASE_READINESS.md). Product
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | Optional server-side AI provider configuration. Enable only after quota and provider verification. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only credential required by the account deletion worker |
 | `ATHLEAT_ACCOUNT_PURGE_SECRET` | Server-only bearer secret for the account deletion worker |
-| `ATHLEAT_ACCOUNT_PURGE_SCHEDULED` | Keep `false` until the external scheduler is configured and verified; then set `true` |
+| `ATHLEAT_ACCOUNT_PURGE_SCHEDULED` | Keep `false` until scheduler delivery and the disposable rehearsal are verified |
 
 Keep service-role keys out of the browser and release suites. Configure the Auth site origin and explicit callback URLs for the intended app. Keep `athleat_private` outside the exposed API schemas. The existing manifest and icons need to be served by the application origin. Verify installability over HTTPS separately.
 
 ## Account deletion schedule
 
-After choosing a host, configure its scheduler to send an authenticated `POST` to `/api/cron/account-deletions`; an hourly schedule is the target cadence under successful operation. Send `Authorization: Bearer <ATHLEAT_ACCOUNT_PURGE_SECRET>` and keep both the bearer secret and `SUPABASE_SERVICE_ROLE_KEY` in server-only secret storage. The route remains unavailable until `ATHLEAT_ACCOUNT_PURGE_SCHEDULED=true`, which must be set only after the scheduled request has been verified in the intended environment. The seven-day recovery window is a minimum; outages, failed runs, or more than 50 due accounts can extend permanent deletion beyond one schedule interval. No provider-specific scheduler is configured in this repository.
+After choosing a host, configure its scheduler to send `POST` to `/api/cron/account-deletions` hourly with `Authorization: Bearer <ATHLEAT_ACCOUNT_PURGE_SECRET>`. Keep the bearer secret and `SUPABASE_SERVICE_ROLE_KEY` in server-only secret storage.
+
+1. Rehearse the scheduled request against a disposable stack with the worker enabled. Verify a wrong bearer returns `401` and a valid bearer returns `200` with the expected `deletedCount` for synthetic accounts.
+2. In the intended environment, leave `ATHLEAT_ACCOUNT_PURGE_SCHEDULED=false` and confirm delivery in scheduler and application logs. The route returns `503` before checking the bearer while disabled. This confirms the method and destination when correlated with the application request log.
+3. After approval, set `ATHLEAT_ACCOUNT_PURGE_SCHEDULED=true` and confirm the next scheduled request succeeds. Monitor for failures and a backlog. The seven-day recovery window is a minimum. Outages, failed runs, or more than 50 due accounts can extend permanent deletion beyond one schedule interval.
 
 ## Deployment after approval
 
