@@ -2,7 +2,9 @@
 
 Phase 08A established the first verified commit for this workspace, `9d4d2ac6e72730eba29cd9cb19eb1209bab34432`, on `main` in the [private ATHLEAT repository](https://github.com/benimarushinmon1217-dev/ATHLEAT). Earlier release verification proceeded on `dev/release-verification`.
 
-## Current source-control state — 2026-12-29
+## Source-control history snapshot — 2026-12-29
+
+This section records the earlier reconciliation baseline and follow-up history. For the latest verified code commit and release checks, see [the continuation checkpoint](CONTINUATION.md).
 
 This checkpoint started from aligned local and GitHub `main` branches at `96d1002` (`feat: improve local nutrition and tracking reliability`). Verified code changes were authored on the dedicated `feature/autonomous-product-deepening` branch, committed as `e94df66`, then fast-forwarded and pushed to `main` without a merge commit. The pre-existing untracked `.serena/` directory was preserved and excluded from the changeset.
 

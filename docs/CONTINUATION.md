@@ -4,7 +4,9 @@
 - **Fixed** A schedule move locks its date and Cancel controls while pending. Successful unrelated schedule actions preserve the open reschedule editor and its unsaved date; successful actions on that same entry close it.
 - **Cross-checked** Independent reviewers covered all form payload fields, same-entry versus unrelated schedule actions, and the profile-wizard candidate. The profile candidate was excluded because save happens on a read-only review step with navigation disabled while pending.
 - **Verified** The focused Training source-contract tests passed 7/7. `npm run verify:release` passed lint, typecheck, 503 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 local production-build HTTP smoke routes.
+- **Hosted CI** [Run 52426996009](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52426996009) for commit `c27403b` passed the full release gate.
 - **Not verified** The authenticated browser and live database paths remain unavailable because the local Supabase/Docker stack is stopped and Docker access is denied. No hosted data or provider was accessed.
+- **Main** Commit `c27403b` is on local `main` and `origin/main`; `.serena/` remains untouched and untracked.
 - **Next** Apply migration 23 on a disposable stack and verify saving and starting a 16-set routine; then run the signed-in meal/workout journeys when the stack is available.
 
 ## 2026-12-29 Training set-save protection
