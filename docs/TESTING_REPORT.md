@@ -1,5 +1,13 @@
 # Testing report
 
+## 2026-12-30 hosted Auth signup grant recheck
+
+| Check | Result |
+| --- | --- |
+| Approved statement | Re-ran `REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated` on the hosted ATHLEAT project. The pre-check already showed no effective execute for `anon` or `authenticated`, so the statement was idempotent. |
+| Auth trigger | `public.handle_new_user()` remains attached to `auth.users` by `on_auth_user_created`; post-check confirms `anon` and `authenticated` still cannot execute it. No user rows or migration-history records changed. |
+| Remaining Supabase security findings | Four authenticated app RPC warnings and disabled leaked-password protection remain. No RPC grant or Auth configuration was changed. |
+
 ## 2026-12-30 Next.js and React security update
 
 | Check | Result |
@@ -7,7 +15,7 @@
 | Dependency versions | `next` and `eslint-config-next` 16.5.3; `react` and `react-dom` 19.3.1. The install audit reported zero vulnerabilities. |
 | `npm run verify:release` | Passed lint, typecheck, 521 tests across 102 files, production build, 4/4 disposable-runner guards, and 19/19 production HTTP smoke checks. |
 | Development server | Restart reported an existing Next dev lock/PID. No Node process or port 3000 listener was visible; the lock could not be read, so it was left untouched. Production build/smoke passed, but the development server was not confirmed on the updated version. |
-| GitHub Actions | Pending for this dependency checkpoint; a clean CI install will verify the lockfile after push. |
+| GitHub Actions | Passed in [run 52574212629](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52574212629) on `c37ddac`, including `npm ci` and the release gate. |
 
 ## 2026-12-30 Open Food Facts endpoint compatibility review
 

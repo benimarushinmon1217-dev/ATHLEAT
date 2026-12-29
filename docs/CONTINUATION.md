@@ -1,9 +1,15 @@
+# 2026-12-30 hosted Auth signup grant recheck
+
+- **Rechecked after approval** Ran the approved `REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated` against the hosted ATHLEAT project. The pre-check already showed no effective `anon` or `authenticated` execute, so this was idempotent and introduced no new privilege change.
+- **Verified** `handle_new_user()` remains attached to `auth.users` through `on_auth_user_created`; post-check still shows `anon` and `authenticated` cannot execute it. No user rows or migration history changed. The current Supabase security findings show four authenticated-only app RPC warnings and disabled leaked-password protection; those require separate review.
+
 # 2026-12-30 Next.js and React security update
 
 - **Updated** Pinned Next.js and `eslint-config-next` to 16.5.3 and React/React DOM to 19.3.1. This removes the stale Next.js version currently named in the user's browser screenshots and brings the framework/runtime to the current security release.
 - **Verified** `npm run verify:release` passed lint, typecheck, 521 tests across 102 files, the production build, 4/4 disposable-runner guards, and 19/19 HTTP smoke checks. The install audit reported zero vulnerabilities. The package graph also updated Next's platform packages and Sharp from the lockfile.
 - **Local dev limitation** A Next 16.5.3 dev restart reports an existing dev lock/PID, but no Node process or port 3000 listener was visible and the lock could not be read. No process was stopped and no lock was deleted. The built production smoke passed; the running development server was not confirmed on 16.5.3.
-- **Next** Push the dependency checkpoint and confirm clean-install GitHub CI. Recheck `npm run dev` after the existing local server is stopped or the machine is restarted; do not remove the lock while its owner is unknown.
+- **CI** GitHub Actions [run 52574212629](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52574212629) passed on `c37ddac`, including a clean install and the release gate.
+- **Next** Recheck `npm run dev` after the existing local server is stopped or the machine is restarted; do not remove the lock while its owner is unknown.
 
 # 2026-12-30 Open Food Facts endpoint compatibility review
 
