@@ -3,9 +3,9 @@
 - **Fixed** Added a production-only service-worker registration and a static offline page for full-page navigation failures. The worker pre-caches only `/offline.html`, only handles failed GET navigations, and never caches authenticated pages, APIs, or writes.
 - **Fixed** The auth proxy now bypasses auth checks only for the exact manifest, offline page, and worker paths. The first release run caught `/offline.html` being redirected to login; after the narrow route-policy fix, production smoke confirms both offline assets return 200 while protected pages and APIs retain their redirects/401s.
 - **Cross-checked** An independent read-only review confirmed the worker has no response-cache or write-queue path and the proxy allowlist is exact.
-- **Verified** Worker behavior tests passed, and `npm run verify:release` passed lint, typecheck, 515 tests across 100 files, production build, 4/4 disposable-runner guards, and 16/16 HTTP smoke routes.
-- **Limits** No offline personal data, reads, or writes are supported. Browser install and real device offline launch remain unverified; only worker behavior and production asset delivery were checked locally.
-- **Next** Confirm install and offline navigation in a browser/device on the actual HTTPS host. Keep offline writes disabled until an explicit privacy and synchronization design is reviewed.
+- **Verified** Worker behavior tests passed; a local Chromium run installed the worker, went offline, loaded the static page, confirmed its cache contained only `/offline.html`, then restored connectivity and loaded sign-in. `npm run verify:release` passed lint, typecheck, 515 tests across 100 files, production build, 4/4 disposable-runner guards, and 16/16 HTTP smoke routes.
+- **Limits** No offline personal data, reads, or writes are supported. Real HTTPS-host installation and physical-device behavior remain unverified.
+- **Next** Confirm install and offline navigation on the actual HTTPS host and a physical device. Keep offline writes disabled until an explicit privacy and synchronization design is reviewed.
 
 ## 2026-12-29 bounded-history, provider-retry, and runtime-error follow-up
 

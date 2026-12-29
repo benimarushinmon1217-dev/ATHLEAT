@@ -6,6 +6,7 @@
 | --- | --- |
 | Worker behavior | Passed 3/3 tests. Install precaches only `/offline.html`; failed GET navigations use the static fallback; write requests, API-mode requests, and successful online navigations pass through. |
 | Public asset route policy | Passed exact-path tests for the offline page and worker. The production smoke test initially exposed the offline page being sent to login; after the proxy bypass fix, both `/offline.html` and `/service-worker.js` returned 200. Protected route redirects and unauthenticated API 401 responses also passed. |
+| Local PWA browser check | Passed in Chromium. After the production worker activated, the test confirmed Cache Storage contained only `/offline.html`, switched the browser offline, loaded the fallback through a failed `/nutrition` navigation, then restored connectivity and reloaded sign-in. No account or live service was used. |
 | `npm run verify:release` | Passed lint, typecheck, 515 tests across 100 files, production build, 4/4 disposable-runner guards, and 16/16 production HTTP smoke routes. Live Supabase, authenticated browser, and external provider checks were skipped. |
 | Privacy boundary | No authenticated HTML, Supabase API response, user data, or write is stored by the service worker. Real HTTPS installation and offline launch remain unverified. |
 
