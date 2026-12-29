@@ -2,6 +2,7 @@
 
 - **Finding** Current [Open Food Facts API guidance](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/) puts `/cgi/search.pl` and API search under the same 10-request-per-minute-per-IP limit and warns against search-as-you-type. The official [API cheat sheet](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/ref-cheatsheet/) says `/cgi/search.pl` supports keyword search but is not recommended for new integrations; server-side API v2 search is structured and does not provide plain-text search.
 - **Decision** Kept the existing keyword-search adapter and its process-local pacing. Moving directly to `/api/v2/search` would remove the current free-text behavior. Search-a-licious documents a `/search` endpoint, but its response and product-data fit for ATHLEAT's portion and nutrient fields have not been validated. No live provider request was made.
+- **CI** GitHub Actions release verification passed in [run 52569253970](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52569253970) for commit `de00940`.
 - **Next** Evaluate the Search-a-licious response against ATHLEAT's existing food normalization in an isolated contract before considering an adapter change; retain the current search path until that passes.
 
 # 2026-12-30 hosted schema read-only refresh

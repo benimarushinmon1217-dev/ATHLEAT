@@ -8,6 +8,7 @@
 | API v2 alternative | The official API notes that server-side v2 search is structured/filter search and does not support plain-text search, so it is not a drop-in replacement for ATHLEAT's free-text query. |
 | Search-a-licious | It documents a dedicated `/search` API. Its response mapping and completeness for ATHLEAT's required nutrition and serving fields have not been checked. No live request was made. |
 | Decision | Keep the paced `/cgi/search.pl` adapter until an isolated response-contract check verifies a replacement. Sources: [API guidance](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/) and [API cheat sheet](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/ref-cheatsheet/). |
+| GitHub Actions | Release verification passed in [run 52569253970](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52569253970) for commit `de00940`. |
 
 ## 2026-12-30 account deletion scheduler HTTP verification
 
