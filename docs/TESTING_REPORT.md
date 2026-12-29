@@ -6,6 +6,7 @@
 | --- | --- |
 | Theme regression | Passed 6/6 tests covering remote allowed theme values, unrelated storage keys, storage clear fallback to Blue, same-tab notifications, and unsubscription. |
 | `npm run verify:release` | Passed lint, typecheck, 504 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 local production HTTP smoke routes. |
+| GitHub Actions | Run [52430344680](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52430344680) for commit `5e16c81` on `main` passed the full release gate. |
 | Independent review | Confirmed the previous provider only notified its own tab and that the browser storage event closes the gap while retaining same-tab updates. |
 | Live interaction | A real multi-tab browser test was not run. Docker access was denied and Supabase ports had no listeners; authenticated and external-provider checks were skipped. |
 
