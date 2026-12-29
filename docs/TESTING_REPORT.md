@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-30 Next.js and React security update
+
+| Check | Result |
+| --- | --- |
+| Dependency versions | `next` and `eslint-config-next` 16.5.3; `react` and `react-dom` 19.3.1. The install audit reported zero vulnerabilities. |
+| `npm run verify:release` | Passed lint, typecheck, 521 tests across 102 files, production build, 4/4 disposable-runner guards, and 19/19 production HTTP smoke checks. |
+| Development server | Restart reported an existing Next dev lock/PID. No Node process or port 3000 listener was visible; the lock could not be read, so it was left untouched. Production build/smoke passed, but the development server was not confirmed on the updated version. |
+| GitHub Actions | Pending for this dependency checkpoint; a clean CI install will verify the lockfile after push. |
+
 ## 2026-12-30 Open Food Facts endpoint compatibility review
 
 | Check | Result |

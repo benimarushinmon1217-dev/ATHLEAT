@@ -1,3 +1,10 @@
+# 2026-12-30 Next.js and React security update
+
+- **Updated** Pinned Next.js and `eslint-config-next` to 16.5.3 and React/React DOM to 19.3.1. This removes the stale Next.js version currently named in the user's browser screenshots and brings the framework/runtime to the current security release.
+- **Verified** `npm run verify:release` passed lint, typecheck, 521 tests across 102 files, the production build, 4/4 disposable-runner guards, and 19/19 HTTP smoke checks. The install audit reported zero vulnerabilities. The package graph also updated Next's platform packages and Sharp from the lockfile.
+- **Local dev limitation** A Next 16.5.3 dev restart reports an existing dev lock/PID, but no Node process or port 3000 listener was visible and the lock could not be read. No process was stopped and no lock was deleted. The built production smoke passed; the running development server was not confirmed on 16.5.3.
+- **Next** Push the dependency checkpoint and confirm clean-install GitHub CI. Recheck `npm run dev` after the existing local server is stopped or the machine is restarted; do not remove the lock while its owner is unknown.
+
 # 2026-12-30 Open Food Facts endpoint compatibility review
 
 - **Finding** Current [Open Food Facts API guidance](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/) puts `/cgi/search.pl` and API search under the same 10-request-per-minute-per-IP limit and warns against search-as-you-type. The official [API cheat sheet](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/ref-cheatsheet/) says `/cgi/search.pl` supports keyword search but is not recommended for new integrations; server-side API v2 search is structured and does not provide plain-text search.
