@@ -203,8 +203,60 @@ try {
       );
     }
 
-    const estimatePanel = page.locator("details").filter({ hasText: "Estimate a meal from a description" });
-    await estimatePanel.locator("summary").click();
+    const savedMealsSection = page.getByRole("region", { name: "Saved meals" });
+    const saveMealDetails = savedMealsSection.locator("details").filter({ hasText: "Save a meal from this day" });
+    await saveMealDetails.locator("summary").click();
+    const recipeName = `Synthetic browser recipe ${Date.now()}`;
+    const saveMealForm = saveMealDetails.locator("form");
+    await saveMealForm.getByLabel("Recipe name").fill(recipeName);
+    await saveMealForm.getByLabel("Meal to save").selectOption("breakfast");
+    await saveMealForm.getByRole("button", { name: "Save meal", exact: true }).click();
+    await savedMealsSection.getByRole("status").filter({ hasText: "Meal saved." }).waitFor();
+
+    const planner = page.getByRole("region", { name: "Meal planner" });
+    const planRecipeDetails = planner.locator("details").filter({ hasText: "Plan a saved recipe" });
+    await planRecipeDetails.locator("summary").click();
+    const planRecipeForm = planRecipeDetails.locator("form");
+    await planRecipeForm.getByLabel("Recipe").selectOption({ label: recipeName });
+    const plannedDateField = planRecipeForm.getByLabel("Planned date");
+    const plannerToday = await plannedDateField.getAttribute("min");
+    assert.ok(plannerToday, "Meal planner did not expose its local minimum date");
+    await plannedDateField.fill(plannerToday);
+    const tomorrow = new Date(`${plannerToday}T00:00:00.000Z`);
+    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+    const tomorrowDate = tomorrow.toISOString().slice(0, 10);
+    await planRecipeForm.locator('select[name="meal"]').selectOption("dinner");
+    await planRecipeForm.getByLabel("Servings", { exact: true }).fill("2");
+    await planRecipeForm.getByRole("button", { name: "Add to plan" }).click();
+    await planner.getByRole("status").filter({ hasText: `Meal planned for ${plannerToday}.` }).waitFor();
+    const plannerTodayUrl = new URL("/nutrition", base);
+    plannerTodayUrl.searchParams.set("date", plannerToday);
+    plannerTodayUrl.searchParams.set("planDate", plannerToday);
+    plannerTodayUrl.hash = "meal-planner";
+    await page.goto(plannerTodayUrl.href);
+
+    const copyDayDetails = planner.locator("details").filter({ hasText: "Copy this day’s meal plan" });
+    await copyDayDetails.locator("summary").click();
+    await copyDayDetails.locator('input[name="destination"]').fill(tomorrowDate);
+    await copyDayDetails.getByRole("button", { name: "Copy planned meals" }).click();
+    await planner.getByRole("status").filter({ hasText: `copied to ${tomorrowDate}.` }).waitFor();
+    const plannerDates = planner.getByRole("navigation", { name: "Meal planning dates" });
+    await plannerDates.getByRole("link", { name: "Next day" }).click();
+    await page.waitForURL((url) => url.searchParams.get("planDate") === tomorrowDate);
+    const copiedPlan = planner.getByRole("listitem").filter({ hasText: recipeName });
+    await copiedPlan.waitFor();
+    await plannerDates.getByRole("link", { name: "Previous day" }).click();
+    await page.waitForURL((url) => url.searchParams.get("planDate") === plannerToday);
+    const currentPlan = planner.getByRole("listitem").filter({ hasText: recipeName });
+    await currentPlan.locator("summary").click();
+    const dinnerCard = page.getByRole("region", { name: "Dinner", exact: true });
+    const previousRiceLogs = await dinnerCard.getByRole("listitem").filter({ hasText: "Cooked white rice" }).count();
+    await currentPlan.getByRole("button", { name: "Confirm and log meal" }).click();
+    await planner.getByRole("status").filter({ hasText: "Meal added to your food log." }).waitFor();
+    await page.reload();
+    await dinnerCard.getByRole("listitem").filter({ hasText: "Cooked white rice" }).nth(previousRiceLogs).waitFor();
+
+    await page.locator("#main-content").getByText("Estimate a meal from a description", { exact: true }).click();
     const estimateSection = page.locator('section[aria-labelledby="ai-meal-heading"]');
     await estimateSection.getByLabel("Describe your meal").fill("100 g synthetic test meal");
     const estimatePayload = {
@@ -312,7 +364,7 @@ try {
     ]) {
       await exerciseSearch.fill(exercise.name);
       await page.getByRole("button", { name: `Add ${exercise.name} to workout` }).click();
-      const activeWorkout = page.locator('section[aria-labelledby="active-workout-heading"]');
+      const activeWorkout = page.locator('#main-content section[aria-labelledby="active-workout-heading"]');
       const exerciseCard = activeWorkout.locator("article").filter({ hasText: exercise.name }).first();
       await exerciseCard.getByRole("button", { name: "Add set", exact: true }).click();
       await exerciseCard.getByLabel("Repetitions").fill(exercise.repetitions);
@@ -320,6 +372,41 @@ try {
       await exerciseCard.getByRole("button", { name: "Complete set 1" }).click();
       await exerciseCard.getByRole("button", { name: "Mark set 1 incomplete" }).waitFor();
     }
+    const activeWorkout = page.locator('#main-content section[aria-labelledby="active-workout-heading"]');
+    const pushupCard = activeWorkout.locator("article").filter({ hasText: "Push-up" }).first();
+    await pushupCard.getByLabel("Repetitions").fill("15");
+    await pushupCard.getByRole("button", { name: "Save set" }).click();
+    await pushupCard.getByRole("button", { name: "Mark set 1 incomplete" }).waitFor();
+    await page.reload();
+    const restoredWorkout = page.locator('#main-content section[aria-labelledby="active-workout-heading"]');
+    await restoredWorkout.waitFor({ state: "visible" });
+    const restoredPushup = restoredWorkout.locator("article").filter({ hasText: "Push-up" }).first();
+    assert.equal(await restoredPushup.getByLabel("Repetitions").inputValue(), "15", "Edited set repetitions did not survive refresh");
+    await restoredPushup.getByRole("button", { name: "Mark set 1 incomplete" }).click();
+    await restoredPushup.getByRole("button", { name: "Complete set 1" }).waitFor();
+    await restoredPushup.getByRole("button", { name: "Complete set 1" }).click();
+    await restoredPushup.getByRole("button", { name: "Mark set 1 incomplete" }).waitFor();
+
+    const restTimer = restoredWorkout.getByRole("region", { name: "Rest timer" });
+    await restTimer.getByRole("button", { name: "Pause" }).waitFor();
+    await page.reload();
+    const restoredTimer = restoredWorkout.getByRole("region", { name: "Rest timer" });
+    await restoredTimer.getByRole("button", { name: "Pause" }).waitFor();
+    const timerText = await restoredTimer.getByRole("timer").innerText();
+    const timerMatch = timerText.match(/^(\d+):(\d{2})$/);
+    assert.ok(timerMatch, `Rest timer did not restore a valid display: ${timerText}`);
+    const remainingSeconds = Number(timerMatch[1]) * 60 + Number(timerMatch[2]);
+    assert.ok(remainingSeconds > 0 && remainingSeconds <= 90, "Rest timer did not restore its running deadline");
+    await restoredTimer.getByRole("button", { name: "Pause" }).click();
+    await restoredTimer.getByRole("button", { name: "Resume" }).waitFor();
+    await restoredTimer.getByRole("button", { name: "Resume" }).click();
+    await restoredTimer.getByRole("button", { name: "Reset" }).click();
+    await restoredTimer.getByRole("button", { name: "Start rest" }).waitFor();
+    await restoredTimer.locator('input[type="number"]').fill("45");
+    await restoredTimer.getByRole("button", { name: "Start rest" }).click();
+    await restoredTimer.getByRole("button", { name: "Pause" }).waitFor();
+    await restoredTimer.getByRole("button", { name: "Reset" }).click();
+
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Finish workout" }).click();
     await page.getByRole("button", { name: "Start workout" }).waitFor();
@@ -328,12 +415,41 @@ try {
     const reloadedHistory = page.locator("details").filter({ hasText: /^Progress and workout history/ }).first();
     await reloadedHistory.locator("summary").first().click();
     await trainingSummary.getByRole("heading", { name: "Training summary" }).waitFor();
-    for (const [label, increase] of [["Workouts", 1], ["Completed sets", 2], ["Repetitions", 20]]) {
+    for (const [label, increase] of [["Workouts", 1], ["Completed sets", 2], ["Repetitions", 23]]) {
       assert.equal(await metricValue(label), initialTrainingMetrics[label] + increase, `${label} did not reflect the completed workout`);
     }
     await page.getByRole("heading", { name: "Exercise progression" }).waitFor();
     await page.getByRole("heading", { name: "Push-up", exact: true }).waitFor();
     await page.getByRole("heading", { name: "Goblet squat", exact: true }).waitFor();
+
+    await page.goto(new URL("/settings/profile?section=targets", base).href);
+    await page.getByLabel("Calories (kcal)").fill("2300");
+    await page.getByLabel("Protein (g)").fill("130");
+    await page.getByLabel("Carbohydrates (g)").fill("288");
+    await page.getByLabel("Fat (g)").fill("70");
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("heading", { name: "Review", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Confirm and save" }).click();
+    await page.getByRole("heading", { name: "Nutrition target history" }).waitFor();
+    await page.getByText("2,300 kcal/day", { exact: true }).waitFor();
+
+    await page.goto(new URL("/progress?view=reports", base).href);
+    const reportPeriod = page.getByRole("group", { name: "Report period" });
+    const weekReport = reportPeriod.getByRole("button", { name: "Last complete week", exact: true });
+    const monthReport = reportPeriod.getByRole("button", { name: "Last complete month", exact: true });
+    await weekReport.waitFor();
+    assert.equal(await weekReport.getAttribute("aria-pressed"), "true");
+    const reportDates = page.getByRole("status").filter({ hasText: /days in your local calendar/ });
+    const weekDates = await reportDates.innerText();
+    await monthReport.click();
+    assert.equal(await monthReport.getAttribute("aria-pressed"), "true");
+    await page.waitForFunction((previousDates) => {
+      const status = [...document.querySelectorAll('[role="status"]')].find(
+        (element) => /days in your local calendar/.test(element.innerText),
+      );
+      return Boolean(status && status.innerText.trim() !== previousDates.trim());
+    }, weekDates);
+    assert.notEqual(await reportDates.innerText(), weekDates, "Changing report period did not update the reporting dates");
   }
   assert.deepEqual(cases, [], "Responsive verification found regressions");
   assert.deepEqual(runtimeErrors, [], "Browser runtime errors were logged.");

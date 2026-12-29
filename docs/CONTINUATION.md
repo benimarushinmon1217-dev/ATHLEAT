@@ -1,9 +1,17 @@
 ## 2026-12-29 ATHLEAT tab icon and local development recovery
 
 - **Fixed** Replaced the default Next.js `src/app/favicon.ico` with a 32×32 ICO rendered from the existing ATHLEAT app icon. The root metadata already points at ATHLEAT artwork; this also makes `/favicon.ico` match and removes the competing default icon.
-- **Fixed and checked** The root install now resolves `@tailwindcss/turbopack`; a fresh `next dev` reached Ready after the stale server process was stopped. `npm run verify:release` passed lint, typecheck, all 515 tests, production build, 4/4 runner guards, and 17/17 production HTTP checks including `/favicon.ico`.
+- **Fixed and checked** The root install now resolves `@tailwindcss/turbopack`; a fresh `next dev` reached Ready after the stale server process was stopped. `npm run verify:release` passed lint, typecheck, all 515 tests, production build, 4/4 runner guards, and 17/17 production HTTP checks including `/favicon.ico`. GitHub Actions run [52488611492](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52488611492) passed on `509b454`, which remains the current remote `main` tip.
 - **Limits** The VS Code embedded browser retained the earlier error overlay after reload, and this process-isolated runner could not confirm the host browser’s rendered page or tab icon. The source asset and production HTTP route are verified; a host browser visual check remains open.
 - **Next** Start `npm run dev` in the ATHLEAT VS Code terminal and hard-reload `http://localhost:3000/` to clear the stale overlay and cached icon. Continue with authenticated browser and hosted release gates.
+
+## 2026-12-29 authenticated E2E follow-up
+
+- **Verified** `npm run verify:release` passed lint, typecheck, 515 tests across 100 files, production build, 4/4 disposable-runner guards, and 17/17 production HTTP smoke checks including `/favicon.ico`.
+- **Improved** The extended browser journey now covers saved meals, planning/copy/conversion, persisted workout set edits and rest timer, confirmed nutrition targets, and report-period changes. The target form accepts whole grams; the test value was corrected from 287.5 g to 288 g. `node --check` and `git diff --check` passed.
+- **Blocked** Authenticated browser execution could not reach local Auth: Playwright recorded a timed-out POST to `http://127.0.0.1:54321`. The 12 disposable Supabase containers had host listeners, but local Auth was unreachable while the inbound block was enabled. Windows returned `Access is denied` when this session tried to refine the rule's remote-address filter.
+- **Verified and cleaned up** The public production preview passed 72 route/theme/viewport combinations across eight widths and three themes with no horizontal overflow or browser runtime errors. Stopped the preview and only `athleat-journeys-b59c2ca9` containers with volumes preserved; ports 54321–54324, 3528, and 3529 have no listeners. Removal of `ATHLEAT_LocalSupabase_Inbound_Block` was denied, so the rule remains enabled. No hosted project or production data was accessed.
+- **Next** In elevated PowerShell, exclude the IPv4-mapped loopback range from the rule, verify loopback access, rerun the signed-in journey, then remove the rule after stopping the disposable stack. Hosted Auth/email, scheduler, privacy/terms, support contact, license, hosting, live provider, and physical-device gates remain open.
 
 ## 2026-12-29 populated migration 20–23 upgrade rehearsal
 

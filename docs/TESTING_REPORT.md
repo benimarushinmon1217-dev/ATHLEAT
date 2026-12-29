@@ -9,6 +9,16 @@
 | `npm run verify:release` | Passed lint, typecheck, 515 tests across 100 files, production build, 4/4 disposable-runner guards, and 17/17 production HTTP routes, including `/favicon.ico`. |
 | Browser limitation | The VS Code embedded browser retained its prior error overlay after reload. This runner could not verify the host browser’s rendered page or tab icon, so a manual hard reload after restarting the local dev server remains open. |
 
+## 2026-12-29 extended authenticated E2E attempt
+
+| Check | Result |
+| --- | --- |
+| Release gate | Passed lint, typecheck, 515 tests across 100 files, production build, 4/4 disposable-runner guards, and 17/17 production HTTP smoke checks. |
+| Extended journey | The script adds saved-meal planning/conversion, workout set and rest-timer persistence, nutrition target history, and report-period checks. Its target input now uses 288 whole grams, matching the profile schema. `node --check` and `git diff --check` passed. |
+| Public responsive preview | Passed 72 combinations for sign-in, registration, and password recovery across eight viewport widths and all three themes. No horizontal overflow or browser runtime errors were reported; outbound browser requests were restricted to the local preview. |
+| Authenticated browser | Blocked before sign-in: the browser's POST to the local Auth port 54321 timed out. The inbound ATHLEAT firewall rule was enabled. Attempts to refine its address filter and remove it returned `Access is denied`; this session could not isolate whether the firewall or Docker loopback forwarding caused the timeout. |
+| Cleanup | Stopped the 12 named disposable journey containers with volumes preserved. Ports 54321–54324 and 3528 have no listeners. No hosted data or live providers were used. The firewall rule remains enabled. |
+
 ## 2026-12-29 populated migration 20–23 upgrade rehearsal
 
 | Check | Result |
