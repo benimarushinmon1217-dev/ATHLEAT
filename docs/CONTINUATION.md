@@ -1,3 +1,11 @@
+# 2026-12-29 hosted nutrition schema cross-check
+
+- **Finding** Read-only hosted catalog metadata confirmed that `food_logs_source_check` only accepts `usda`, `open_food_facts`, and `custom`; hosted `food_logs` lacks `estimation_confidence` and `estimation_note`; and `food_favorites` is absent. Repository local and estimated meal actions write these missing source values/columns, so local-food and estimated-meal saves and favorite persistence are expected to fail against the current hosted schema. The local-food migration also alters the absent favorites table and cannot be applied unchanged.
+- **Change** Added the blocker to [hosted schema reconciliation](HOSTED_SCHEMA_RECONCILIATION.md) and [release readiness](RELEASE_READINESS.md), and strengthened the local migration contract to require both estimate source values.
+- **Verification** The focused migration contract passed 1/1. `npm run verify:release` passed lint, typecheck, 518 tests across 101 files, production build, 4/4 disposable-runner guards, and 18/18 HTTP smoke requests. GitHub Actions run [52550679852](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52550679852) passed for commit `853ab49`.
+- **Safety** No hosted write or user-row read was made. `.serena/` remains untracked and preserved. The hourly ATHLEAT readiness task was resumed and is active through 18:00 Asia/Manila on December 30.
+- **Next** Obtain a protected schema-only inventory and verify backup/restore, then rehearse a complete additive alignment plan on an isolated copy before any hosted migration. Do not replay the local migration chain against the mixed hosted schema.
+
 # 2026-12-29 Philippines metric-default alignment
 
 - **Change** New profile onboarding now defaults to metric through the shared profile defaults helper. Added `20261229150000_default_metric_profile_units.sql` to align PostgreSQL's default for future profile rows. The migration does not update existing profiles; saved imperial settings still hydrate as imperial. The hosted project already had a metric default, but its empty migration ledger and missing app tables still block hosted migration work.
