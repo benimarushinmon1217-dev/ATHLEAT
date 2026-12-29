@@ -8,7 +8,8 @@
 | Database guard | Migration `20261230100000_restrict_completed_workout_set_changes` restricts update/delete policies to sets on an owned `in_progress` workout. |
 | Focused tests | Workout action and migration-contract tests passed as part of the release gate. |
 | `npm run verify:release -- --live` | Passed lint, typecheck, 525 tests across 102 files, production build, 4/4 disposable-runner guards, 21/21 HTTP smoke checks, and two-user local Supabase integration, including completed workout history update/delete rejection. |
-| Scope | Migration was applied and recorded only in the disposable local Supabase stack. All 12 test containers were stopped with volumes preserved. Hosted data and browser-visible authenticated flows were not tested or changed. |
+| Hosted signup helper ACL | Read-only catalog checks confirmed `anon` and `authenticated` cannot execute `public.handle_new_user()` and the `on_auth_user_created` signup trigger remains attached. The approved ACL change was already present; no hosted SQL was executed. |
+| Scope | Migration was applied and recorded only in the disposable local Supabase stack. All 12 test containers were stopped with volumes preserved. Hosted user rows and browser-visible authenticated flows were not tested or changed. |
 
 ## 2026-12-30 ATHLEAT favicon cache refresh
 
