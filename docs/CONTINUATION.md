@@ -1,3 +1,10 @@
+# 2026-12-30 hosted schema read-only refresh
+
+- **Finding** The connected project is active and healthy on PostgreSQL 17.11, but its migration ledger is empty. Eleven public app tables remain RLS-enabled, no app tables are present in `athleat_private`, and seven later repository tables are absent. The hosted default for new profiles is `metric`, matching the owner-confirmed Philippines setting; existing account values were not inspected or changed. Table-count metadata confirms existing food and workout records.
+- **Security and performance** Current advisor checks report four authenticated profile/check-in SECURITY DEFINER RPCs used by the app, leaked-password protection disabled, four unindexed foreign keys, and five unused indexes. No grant or Auth setting was changed in this check.
+- **Safety** Metadata-only inspection: no user row contents were queried, no backup was created, and no hosted SQL was written.
+- **Next** Preserve the full local migration chain for protected backup/restore and schema-alignment rehearsal. Do not replay migrations against the mixed hosted schema.
+
 # 2026-12-30 account deletion scheduler HTTP verification
 
 - **Change** Added a production HTTP smoke check for a scheduler that sends GET. The account deletion endpoint returns `405` even with the right bearer. A POST with the wrong bearer still returns `401`.
