@@ -59,6 +59,7 @@ try {
       method: "POST", headers: { Authorization: "Bearer athleat-smoke-wrong-token" },
     }],
     ["/api/nutrition/barcode?code=3017620422003", 401, /"error"/],
+    ["/api/nutrition/foods/open_food_facts/3017620422003", 401, /"error":"Sign in to view food details\."/],
     ["/api/nutrition/search?q=rice", 401, /"error"/],
     ["/api/nutrition/interpret", 401, /"error"/, jsonPost],
     ["/api/intelligence", 401, /"error"/, jsonPost],

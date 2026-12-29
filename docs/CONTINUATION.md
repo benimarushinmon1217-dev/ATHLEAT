@@ -11,6 +11,12 @@
 - **CI** GitHub Actions [run 52574212629](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52574212629) passed on `c37ddac`, including a clean install and the release gate.
 - **Next** Recheck `npm run dev` after the existing local server is stopped or the machine is restarted; do not remove the lock while its owner is unknown.
 
+# 2026-12-30 food detail HTTP verification
+
+- **Change** Added the dynamic Open Food Facts detail route to the production smoke suite. A signed-out request for a valid product ID returned `401` with the food-detail sign-in error.
+- **Verification** `npm run verify:release` passed lint, typecheck, 521 tests across 102 files, the production build, 4/4 disposable-runner guards, and 20/20 HTTP smoke checks using synthetic loopback Supabase configuration.
+- **Remaining** Signed-in provider detail, hosted schema reconciliation, and scheduler delivery still need their separate release checks.
+
 # 2026-12-30 Open Food Facts endpoint compatibility review
 
 - **Finding** Current [Open Food Facts API guidance](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/) puts `/cgi/search.pl` and API search under the same 10-request-per-minute-per-IP limit and warns against search-as-you-type. The official [API cheat sheet](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/ref-cheatsheet/) says `/cgi/search.pl` supports keyword search but is not recommended for new integrations; server-side API v2 search is structured and does not provide plain-text search.

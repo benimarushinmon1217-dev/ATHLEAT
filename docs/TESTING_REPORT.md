@@ -17,6 +17,14 @@
 | Development server | Restart reported an existing Next dev lock/PID. No Node process or port 3000 listener was visible; the lock could not be read, so it was left untouched. Production build/smoke passed, but the development server was not confirmed on the updated version. |
 | GitHub Actions | Passed in [run 52574212629](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52574212629) on `c37ddac`, including `npm ci` and the release gate. |
 
+## 2026-12-30 food detail HTTP verification
+
+| Check | Result |
+| --- | --- |
+| Signed-out product detail | The production build returned `401` with `Sign in to view food details.` for `GET /api/nutrition/foods/open_food_facts/3017620422003`. |
+| `npm run verify:release` | Passed lint, typecheck, 521 tests across 102 files, production build, 4/4 disposable-runner guards, and 20/20 production HTTP smoke checks. |
+| Scope | The check used synthetic loopback Supabase configuration. Signed-in browser, live Supabase, and live provider checks were outside this run. |
+
 ## 2026-12-30 Open Food Facts endpoint compatibility review
 
 | Check | Result |
