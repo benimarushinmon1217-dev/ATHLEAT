@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-29 hosted schema and local runtime follow-up
+
+| Check | Result |
+| --- | --- |
+| Git and local app | `main` matched `origin/main` at `a605015`. The signed-in local dashboard loaded on port 3000 and the browser tab showed the ATHLEAT favicon. Existing nutrition and workout summaries rendered; planned meals and training schedule showed safe load-error states. |
+| Hosted schema, read-only | The configured project reported healthy service status. Its migration-history query returned no recorded versions, and the visible schema inventory lacked `meal_plans` and `workout_schedule`, both queried by the dashboard. This confirms a hosted schema mismatch; it does not establish the full state of all hosted objects. No SQL writes, migrations, settings changes, or direct SQL row-data inspections were made; the signed-in app read dashboard data through normal authenticated requests. |
+| Safe boundary | All 23 local migrations were previously verified on disposable projects only. No hosted migration was attempted. Reconcile the full schema, confirm backup/restore, and stage an owner-reviewed plan before touching the hosted project. |
+| Local services | `supabase status` could not run because the Supabase CLI is missing; Docker had no running containers. Authenticated local end-to-end checks therefore remain blocked. The temporary inbound firewall rule still requires elevated PowerShell cleanup. |
+| Security review | Supabase reported leaked-password protection disabled and security-definer routine grant warnings. Two inspected definitions are trigger routines; effective deployed grants still need review. No hosted Auth setting or grant was changed. |
+| Dependency audit | `npm audit` could not resolve `registry.npmjs.org` because DNS lookup failed. The dependency advisory report is unavailable; no dependencies were changed. |
+
 ## 2026-12-29 ATHLEAT favicon and local development recovery
 
 | Check | Result |
