@@ -29,7 +29,7 @@ Follow the [production runbook](PRODUCTION_DEPLOYMENT.md) after the release gate
 
 ## Signed-in and responsive verification
 
-All 23 fresh migrations, local two-user integration, the 16-set routine persistence check, and authenticated browser coverage passed. Ports 54321–54324, 3528, and 3530 had no listener at the final check; the exact temporary firewall rule was absent. Docker API access was denied, so the dedicated containers' state and synthetic browser-fixture Auth deletion were not verified. An upgrade rehearsal through migrations 21–23, authenticated logged-food export, external provider calls, hosted callbacks, SMTP/recovery delivery, and production scheduler operation remain open. No hosted project or production data was used; continue with synthetic local fixtures as described in the [migration guide](LOCAL_MIGRATION_VERIFICATION.md).
+All 23 fresh migrations, local two-user integration, the 16-set routine persistence check, and authenticated browser coverage passed. Ports 54321–54324, 3528, and 3530 had no listener at the final check; the exact temporary firewall rule was absent. The 12 dedicated test containers are stopped with volumes preserved. The synthetic browser-fixture Auth deletion remains open because its loopback health request timed out. An upgrade rehearsal through migrations 21–23, authenticated logged-food export, external provider calls, hosted callbacks, SMTP/recovery delivery, and production scheduler operation remain open. No hosted project or production data was used; continue with synthetic local fixtures as described in the [migration guide](LOCAL_MIGRATION_VERIFICATION.md).
 
 ```powershell
 $env:ATHLEAT_TEST_DISPOSABLE = '1'

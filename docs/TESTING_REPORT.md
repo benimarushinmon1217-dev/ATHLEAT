@@ -12,7 +12,7 @@
 | Authenticated production-browser E2E | Passed 216 route/theme/viewport combinations over 8 widths × 3 themes. The end-to-end journey verified second-query replacement and top-ranked home-cooked pork adobo; logging in all 4 meal categories; a mocked AI 503 retry followed by signed synthetic estimate/save; and completed bodyweight and loaded workouts with persisted progression checks. Page errors were zero. |
 | Dashboard visual | 1280px and 1440px production screenshots showed no horizontal overflow or macro overlap. |
 | GitHub Actions | Release verification run [52448559246](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52448559246) passed on commit `fe70970`, including clean `npm ci` and `npm run verify:release`. |
-| Providers and cleanup | No live OpenAI or food-provider calls were made. The firewall rule was absent and test ports had no listeners. Docker API access was denied at cleanup, leaving container state and synthetic browser-fixture Auth deletion unverified; its ignored local metadata is retained to permit deletion later. |
+| Providers and cleanup | No live OpenAI or food-provider calls were made. The firewall rule was absent; all 12 dedicated test containers were stopped with volumes preserved and ports closed. The loopback Auth health request timed out, so deletion of the synthetic browser user remains unverified; its password and email were removed from ignored metadata, leaving only the ID for later cleanup. |
 
 ## 2026-12-29 dashboard macro responsive layout
 

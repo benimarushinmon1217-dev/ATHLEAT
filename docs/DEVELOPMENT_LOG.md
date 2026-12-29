@@ -6,7 +6,7 @@
 - Expanded the authenticated local browser flow to cover second-query food search, four meal categories, mocked AI retry and save, bodyweight and loaded workout completion, and persisted Progress deltas. Expanded responsive coverage to eight widths and three themes. Added a migration integration assertion for a 16-set routine and materialized set numbering.
 - Independent auth and end-to-end reviews found no blocking issue. Full lint, typecheck, and 508 tests across 98 files passed; the post-fix isolated production build passed. All 23 migrations and the two-user integration passed on loopback. The authenticated production-browser run passed 216 route/theme/viewport combinations.
 - Commit `fe70970` was fast-forwarded to local and GitHub `main`; hosted release verification run [52448559246](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52448559246) passed clean `npm ci` and `npm run verify:release`.
-- No live provider or hosted data was used. Docker API access denied cleanup, so the synthetic browser fixture and container state need follow-up when local Docker access returns. The exact temporary firewall rule was absent and all test ports had no listener.
+- No live provider or hosted data was used. The exact test containers were stopped with volumes preserved, and the temporary firewall rule was absent. The loopback Auth health request timed out, leaving the synthetic browser user for later cleanup; its stored email/password were removed from ignored metadata.
 
 ## 2026-12-29 cross-review reliability fixes
 
