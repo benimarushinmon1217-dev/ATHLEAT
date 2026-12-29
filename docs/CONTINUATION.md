@@ -1,3 +1,9 @@
+# 2026-12-30 PWA offline navigation fix
+
+- The prior browser check displayed the offline page at `/manifest.webmanifest`. The worker now passes direct manifest and `/api` navigations through to the browser, including query strings. App pages still show the static fallback when their network request fails.
+- The six worker tests passed. `npm run verify:release` passed lint, typecheck, 528 tests, production build, 4/4 disposable-runner guards, and 21/21 HTTP smoke checks. A fresh Chromium session on the loopback production build verified both direct URL cases, the offline app page, static-only caching, and recovery when connectivity returned.
+- Next, rerun the authenticated browser journey with a reachable disposable Supabase stack. The hosted schema and backup/restore gates remain open.
+
 # 2026-12-30 local host-browser recovery check
 
 - **Observed from the actual host browser** The disposable local Supabase Auth health endpoint at `http://127.0.0.1:54321/auth/v1/health` returned GoTrue v2.199.0 health JSON. This confirms the Auth gateway is reachable from the browser host; it does not verify database queries, migrations, or authenticated app behavior.

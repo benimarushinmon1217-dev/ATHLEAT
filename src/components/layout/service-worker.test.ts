@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 type WorkerEvent = {
   waitUntil?: (task: Promise<unknown>) => void;
-  request?: { method: string; mode: string };
+  request?: { method: string; mode: string; url: string };
   respondWith?: (task: Promise<Response>) => void;
 };
 
@@ -27,7 +27,7 @@ function loadWorker(fetchImpl: typeof fetch, offlinePage: Response) {
   };
   const source = readFileSync(join(process.cwd(), "public", "service-worker.js"), "utf8");
 
-  runInNewContext(source, { self, caches, fetch: fetchImpl, Response });
+  runInNewContext(source, { self, caches, fetch: fetchImpl, Response, URL });
   return { listeners, cache, caches, self };
 }
 
@@ -53,7 +53,7 @@ describe("static offline service worker", () => {
     const { listeners, cache } = loadWorker(networkFetch, offlinePage);
     let responseTask: Promise<Response> | undefined;
     listeners.get("fetch")?.({
-      request: { method: "GET", mode: "navigate" },
+      request: { method: "GET", mode: "navigate", url: "https://athleat.example/nutrition" },
       respondWith: (task: Promise<Response>) => { responseTask = task; },
     });
 
@@ -69,11 +69,11 @@ describe("static offline service worker", () => {
     const respondWith = vi.fn();
     const fetchListener = listeners.get("fetch");
 
-    fetchListener?.({ request: { method: "POST", mode: "navigate" }, respondWith });
-    fetchListener?.({ request: { method: "GET", mode: "cors" }, respondWith });
+    fetchListener?.({ request: { method: "POST", mode: "navigate", url: "https://athleat.example/login" }, respondWith });
+    fetchListener?.({ request: { method: "GET", mode: "cors", url: "https://athleat.example/api/nutrition/search" }, respondWith });
     let responseTask: Promise<Response> | undefined;
     fetchListener?.({
-      request: { method: "GET", mode: "navigate" },
+      request: { method: "GET", mode: "navigate", url: "https://athleat.example/login" },
       respondWith: (task: Promise<Response>) => { responseTask = task; },
     });
 
@@ -82,4 +82,22 @@ describe("static offline service worker", () => {
     expect(networkFetch).toHaveBeenCalledOnce();
     expect(cache.match).not.toHaveBeenCalled();
   });
+
+  it.each(["/api", "/api/account/export?kind=account", "/manifest.webmanifest"])(
+    "lets the browser handle a direct navigation to %s",
+    (path) => {
+      const networkFetch = vi.fn(async () => new Response("online"));
+      const { listeners, caches } = loadWorker(networkFetch, new Response("offline page"));
+      const respondWith = vi.fn();
+
+      listeners.get("fetch")?.({
+        request: { method: "GET", mode: "navigate", url: `https://athleat.example${path}` },
+        respondWith,
+      });
+
+      expect(respondWith).not.toHaveBeenCalled();
+      expect(networkFetch).not.toHaveBeenCalled();
+      expect(caches.open).not.toHaveBeenCalled();
+    },
+  );
 });

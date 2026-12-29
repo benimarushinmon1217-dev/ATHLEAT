@@ -16,6 +16,9 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || event.request.mode !== "navigate") return;
 
+  const { pathname } = new URL(event.request.url);
+  if (pathname === "/api" || pathname.startsWith("/api/") || pathname === "/manifest.webmanifest") return;
+
   event.respondWith(
     fetch(event.request).catch(async () => {
       const cache = await caches.open(OFFLINE_CACHE);

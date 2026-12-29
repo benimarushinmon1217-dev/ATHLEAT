@@ -64,11 +64,19 @@ try {
   await page.getByRole("heading", { name: "You’re offline" }).waitFor();
   assert.match(await page.locator("body").innerText(), /does not store or show personal information/);
 
+  for (const path of ["/api/account/export?kind=account", "/manifest.webmanifest?offline-check=1"]) {
+    await assert.rejects(
+      page.goto(new URL(path, origin).href, { timeout: 10_000 }),
+      /net::ERR_INTERNET_DISCONNECTED/,
+      `Offline navigation to ${path} should report a network error.`,
+    );
+  }
+
   await context.setOffline(false);
   const recovered = await page.goto(new URL("/login", origin).href);
   assert.equal(recovered?.status(), 200, "Navigation did not recover after connectivity returned.");
   await page.locator(".app-page-enter").waitFor();
-  console.log("PASS PWA offline navigation, static-only cache, and online recovery");
+  console.log("PASS PWA offline navigation, API and manifest bypass, static-only cache, and online recovery");
 } finally {
   await browser?.close();
   if (server.exitCode === null && server.signalCode === null) {

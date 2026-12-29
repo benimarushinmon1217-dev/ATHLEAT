@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-30 PWA offline navigation fix
+
+| Check | Result |
+| --- | --- |
+| Worker regression | The three direct navigation checks failed before the fix. All six worker tests passed after it, including direct requests to `/api`, the account export URL with a query, and the manifest. |
+| Loopback production Chromium | With the worker controlling a fresh session, offline Nutrition displayed the fallback. A direct export URL and a manifest URL with a cache-busting query returned Chromium's disconnected-network error. Only `/offline.html` was cached, and sign-in loaded after connectivity returned. |
+| `npm run verify:release` | Passed lint, typecheck, 528 tests across 102 files, production build, 4/4 disposable-runner guards, and 21/21 HTTP smoke checks with synthetic loopback Supabase configuration. The updated browser script also passed focused lint. |
+| Scope | The browser check was signed out. Live Supabase, providers, and authenticated browser journeys remain separate release checks. |
+
 ## 2026-12-30 local host-browser recovery check
 
 | Check | Result |
