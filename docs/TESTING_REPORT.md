@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-29 dashboard macro responsive layout
+
+| Check | Result |
+| --- | --- |
+| Dashboard summary regression | Passed 3/3 focused tests. Coverage verifies the summary stays within one dashboard column and places long macro labels above wrapping partial values. |
+| `npm run verify:release` | Passed lint, typecheck, 505 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 local production HTTP smoke routes. |
+| Independent review | Confirmed the dashboard and summary used nested wide-screen column splits; the summary now keeps full card width for its macro group. |
+| Live interaction | No signed-in 1280px/1440px visual check was run because local Supabase/Docker is unavailable. |
+
 ## 2026-12-29 cross-tab theme synchronization
 
 | Check | Result |

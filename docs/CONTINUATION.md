@@ -1,3 +1,11 @@
+## 2026-12-29 dashboard macro responsive layout
+
+- **Fixed** The nutrition summary no longer divides its calories and macro areas at the same `xl` breakpoint as the dashboard's two-column grid. Macro labels now sit above wrapping values, keeping long labels and partial values readable in the narrower dashboard card.
+- **Cross-checked** An independent review traced the squeeze to the nested `xl` layouts and checked the simpler stacked layout. Focused markup tests cover the removed split and the long carbohydrate/partial-value case.
+- **Verified** The focused dashboard summary tests passed 3/3. `npm run verify:release` passed lint, typecheck, 505 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 local production HTTP smoke routes.
+- **Not verified** A signed-in browser layout check at 1280px and 1440px was not run because Docker access is denied and the local Supabase ports have no listeners. No hosted service or data was accessed.
+- **Next** Verify the dashboard at 1280px and 1440px in a signed-in disposable browser when local Supabase is available, then continue migration 23 and authenticated meal/workout verification.
+
 ## 2026-12-29 cross-tab theme synchronization
 
 - **Fixed** The theme provider now listens for browser storage changes so a theme selected in one ATHLEAT tab updates other same-origin tabs, including the root theme, dark class, switcher state, and browser theme color. It accepts only the `athleat-theme` key or a storage-clear event, validates values, falls back to Blue for removed or invalid values, and keeps the existing same-tab event.

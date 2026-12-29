@@ -25,10 +25,10 @@ function MacroProgress({
       ? Math.min((consumed / target) * 100, 100)
       : 0;
   return (
-    <div>
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-medium text-deep-ocean">{label}</span>
-        <span className="text-slate-600">
+    <div className="min-w-0">
+      <div className="text-xs">
+        <span className="block font-medium text-deep-ocean">{label}</span>
+        <span className="mt-1 block break-words text-slate-600">
           {consumed === null ? "—" : `${Number(consumed.toFixed(1))} g`}
           {incomplete ? " · partial" : ""}
           {target === null ? "" : ` / ${target} g`}
@@ -109,7 +109,7 @@ export function TodayNutritionSummary({
         </p>
       ) : (
         <>
-          <div className="mt-5 grid items-center gap-6 xl:grid-cols-[auto_1fr]">
+          <div className="mt-5 grid items-center gap-6">
             <div className="flex items-center gap-4">
               <div className="relative size-28 shrink-0">
                 <svg
