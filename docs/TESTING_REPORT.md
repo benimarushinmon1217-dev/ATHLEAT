@@ -1,5 +1,13 @@
 # Testing report
 
+## 2026-12-30 hosted backup capability check
+
+| Check | Result |
+| --- | --- |
+| Hosted plan | Read-only Supabase metadata confirms ATHLEAT is on the Free plan. Current Supabase guidance says it has no automatic daily backups and recommends owner-run CLI exports stored off-site. |
+| Local backup tools | `supabase` and `pg_dump` are absent. `docker info` fails with permission denied to the Docker Desktop engine. |
+| Data safety | No production export or restore was attempted; no user data, project setting, or billing plan changed. Backup and restore rehearsal remain release blockers. |
+
 ## 2026-12-30 hosted Auth signup grant recheck
 
 | Check | Result |
@@ -14,7 +22,7 @@
 | --- | --- |
 | Dependency versions | `next` and `eslint-config-next` 16.5.3; `react` and `react-dom` 19.3.1. The install audit reported zero vulnerabilities. |
 | `npm run verify:release` | Passed lint, typecheck, 521 tests across 102 files, production build, 4/4 disposable-runner guards, and 19/19 production HTTP smoke checks. |
-| Development server | Restart reported an existing Next dev lock/PID. No Node process or port 3000 listener was visible; the lock could not be read, so it was left untouched. Production build/smoke passed, but the development server was not confirmed on the updated version. |
+| Development server | Restart reported an existing Next dev lock/PID. A retry with a separate output directory on port 3011 reported another server and exited. No process/listener remained afterward; the unknown lock was left untouched and temporary output removed. Production build/smoke passed, but the development server was not confirmed on the updated version. |
 | GitHub Actions | Passed in [run 52574212629](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52574212629) on `c37ddac`, including `npm ci` and the release gate. |
 
 ## 2026-12-30 food detail HTTP verification

@@ -1,3 +1,9 @@
+# 2026-12-30 hosted backup capability check
+
+- **Finding** Supabase project/org metadata confirms the hosted ATHLEAT project is on the Free plan. Supabase says Free projects do not receive automatic daily backups; its recommended path is an owner-run CLI dump stored off-site ([backup guide](https://supabase.com/docs/guides/platform/backups), [Free plan FAQ](https://supabase.com/kb/faqs/platform/free-plan-backups)).
+- **Local blocker** `supabase` and `pg_dump` are not installed, and `docker info` returns permission denied for the Docker Desktop engine. No production export or restore rehearsal was attempted; no user data, project settings, or billing plan changed.
+- **Next** The owner needs to run a manual backup into protected private storage and verify a restore into a safe staging target before hosted schema reconciliation. Never put database exports in the public GitHub repository ([Supabase backup guidance](https://supabase.com/docs/guides/deployment/ci/backups)).
+
 # 2026-12-30 hosted Auth signup grant recheck
 
 - **Rechecked after approval** Ran the approved `REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated` against the hosted ATHLEAT project. The pre-check already showed no effective `anon` or `authenticated` execute, so this was idempotent and introduced no new privilege change.
@@ -7,7 +13,7 @@
 
 - **Updated** Pinned Next.js and `eslint-config-next` to 16.5.3 and React/React DOM to 19.3.1. This removes the stale Next.js version currently named in the user's browser screenshots and brings the framework/runtime to the current security release.
 - **Verified** `npm run verify:release` passed lint, typecheck, 521 tests across 102 files, the production build, 4/4 disposable-runner guards, and 19/19 HTTP smoke checks. The install audit reported zero vulnerabilities. The package graph also updated Next's platform packages and Sharp from the lockfile.
-- **Local dev limitation** A Next 16.5.3 dev restart reports an existing dev lock/PID, but no Node process or port 3000 listener was visible and the lock could not be read. No process was stopped and no lock was deleted. The built production smoke passed; the running development server was not confirmed on 16.5.3.
+- **Local dev limitation** A Next 16.5.3 dev restart reports an existing dev lock/PID, but no Node process or port 3000 listener was visible and the lock could not be read. A retry with a separate output directory on port 3011 also reported another server, then exited; afterward no process or listener remained. No process was stopped and no lock was deleted, and the temporary output was removed. The built production smoke passed; the running development server was not confirmed on 16.5.3.
 - **CI** GitHub Actions [run 52574212629](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52574212629) passed on `c37ddac`, including a clean install and the release gate.
 - **Next** Recheck `npm run dev` after the existing local server is stopped or the machine is restarted; do not remove the lock while its owner is unknown.
 

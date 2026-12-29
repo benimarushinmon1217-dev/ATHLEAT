@@ -15,3 +15,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Authenticate and scope private requests server-side. Preserve RLS, canonical units, saved snapshots, and user-local dates. Capture schema changes in additive migrations and keep the typed database contract aligned.
 - Add focused tests alongside changed behavior and run npm run lint, npm run typecheck, npm test, and npm run build. Use synthetic accounts in disposable environments for auth, RPC, and RLS integration checks.
 - Work on a dedicated branch when Git metadata is available. Preserve unrelated edits and update the continuation checkpoint before handing off.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

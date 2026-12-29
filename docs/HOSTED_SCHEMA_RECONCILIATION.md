@@ -8,6 +8,8 @@ The active hosted database reports PostgreSQL 17 and healthy status, but its mig
 
 `body_measurements`, `custom_exercises`, `daily_targets`, `exercise_library`, `food_items`, `food_logs`, `goals`, `profiles`, `workout_exercises`, `workout_sets`, and `workouts`.
 
+The connected Supabase organization is on the Free plan. Supabase's current guidance says Free projects do not get automatic daily backups; the owner must use the CLI dump path and keep an off-site backup ([backup guide](https://supabase.com/docs/guides/platform/backups), [Free plan FAQ](https://supabase.com/kb/faqs/platform/free-plan-backups)). On the current workstation, the Supabase CLI and `pg_dump` are absent, and the installed Docker client cannot access the Docker Desktop engine (`docker info` returns permission denied). No production dump was attempted. The backup and verified-restore gate therefore remains open; exported data must stay out of this public repository.
+
 The later repository tables `saved_meals`, `workout_routines`, `workout_routine_exercises`, `food_favorites`, `workout_schedule`, `meal_plans`, and `account_deletion_requests` were not present. Existing food/workout tables have records; no user row contents were queried.
 
 The hosted nutrition schema has a confirmed functional mismatch: `food_logs_source_check` only accepts `usda`, `open_food_facts`, and `custom`, while repository actions write `local`, `ai_estimated`, and `user_estimated`. Hosted `food_logs` also lacks `estimation_confidence` and `estimation_note`, which estimate actions include in inserts. The `food_favorites` table is absent. Local migration `20261206010000_local_philippine_foods.sql` allows the additional log sources but also alters `food_favorites`, so it cannot be applied unchanged to this hosted schema. Local-food and estimated-meal saves, plus favorite persistence, are therefore expected to fail against the current hosted schema. This conclusion is based on catalog metadata and source inspection; no production write was attempted.
@@ -34,7 +36,7 @@ This is a mixed schema state with no version ledger. The empty ledger does not m
 ## Safe reconciliation sequence
 
 1. Confirm the project identity and preserve the current application release.
-2. Capture the provider backup and a schema-only catalog export in protected storage. Verify the provider-supported restore procedure without exposing production user rows to public CI or disposable accounts.
+2. For this Free-plan project, create owner-managed CLI dumps in private protected off-site storage and verify a restore into a safe staging target. Do not place data dumps in this public repository. This cannot proceed on the current workstation until backup tooling is available and Docker access is restored; no production user rows should enter public CI or disposable accounts.
 3. Inventory every schema, table, column, constraint, index, policy, effective table/function grant, trigger, event trigger, and extension. Classify each repository migration as present, absent, partially present, or ambiguous. Treat data-transforming migrations separately from additive DDL.
 4. Preserve the confirmed metric default for new profiles. Do not rewrite existing preferences while aligning migrations.
 5. On a protected staging copy or equivalent isolated environment, rehearse a baseline-alignment plan that preserves existing rows and objects. Verify Auth signup, RLS isolation, application RPCs, account deletion, and migrations 25–27 there.
