@@ -172,6 +172,18 @@ describe("nutrition page section order", () => {
     );
   });
 
+  it("keeps the food editor open until a save succeeds", () => {
+    const foodLogRow = source.slice(
+      source.indexOf("function FoodLogRow("),
+      source.indexOf("function quantityLabel(", source.indexOf("function FoodLogRow(")),
+    );
+    expect(foodLogRow).toMatch(
+      /const saved = await onSave\(log\.id, quantity, mealType\);\s*if \(saved\) setEditing\(false\);/,
+    );
+    expect(foodLogRow).toMatch(/type="number"[\s\S]*?disabled=\{disabled\}/);
+    expect(foodLogRow).toMatch(/<select\s+disabled=\{disabled\}/);
+  });
+
   it("keeps the planner and saved-meal reset keys distinct when their dates match", () => {
     expect(source).toContain('key={`meal-planner-${planDate}`}');
     expect(source).toContain('key={`saved-meals-${localDate}`}');

@@ -579,21 +579,30 @@ export function NutritionTracker({
     id: string,
     nextQuantity: string,
     nextMealType: MealType,
-  ) {
+  ): Promise<boolean> {
     setFeedback("");
-    startTransition(async () => {
-      const result = await runNutritionActionSafely(() =>
-        updateFoodLog({
-          id,
-          quantity: nextQuantity,
-          mealType: nextMealType,
-        }),
-      );
-      if (!result.ok) {
-        setFeedback(result.error);
-        return;
-      }
-      router.refresh();
+    return new Promise((resolve) => {
+      startTransition(async () => {
+        try {
+          const result = await runNutritionActionSafely(() =>
+            updateFoodLog({
+              id,
+              quantity: nextQuantity,
+              mealType: nextMealType,
+            }),
+          );
+          if (!result.ok) {
+            setFeedback(result.error);
+            resolve(false);
+            return;
+          }
+          router.refresh();
+          resolve(true);
+        } catch {
+          setFeedback("The update could not be confirmed. Refresh to check whether it was saved.");
+          resolve(false);
+        }
+      });
     });
   }
 
@@ -1466,7 +1475,7 @@ function FoodLogRow({
 }: {
   log: FoodLog;
   disabled: boolean;
-  onSave: (id: string, quantity: string, mealType: MealType) => void;
+  onSave: (id: string, quantity: string, mealType: MealType) => Promise<boolean>;
   onDelete: (id: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -1537,7 +1546,7 @@ function FoodLogRow({
       {editing && (
         <form
           className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]"
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault();
             const value = Number(quantity);
             if (!Number.isFinite(value) || value <= 0 || value > 10000) {
@@ -1545,8 +1554,8 @@ function FoodLogRow({
               return;
             }
             setError("");
-            onSave(log.id, quantity, mealType);
-            setEditing(false);
+            const saved = await onSave(log.id, quantity, mealType);
+            if (saved) setEditing(false);
           }}
         >
           <label className="text-xs font-medium text-deep-ocean">
@@ -1556,6 +1565,7 @@ function FoodLogRow({
               min="0.001"
               max="10000"
               step="any"
+              disabled={disabled}
               value={quantity}
               onChange={(event) => setQuantity(event.target.value)}
               className={`${fieldClass()} mt-1`}
@@ -1564,6 +1574,7 @@ function FoodLogRow({
           <label className="text-xs font-medium text-deep-ocean">
             Meal
             <select
+              disabled={disabled}
               value={mealType}
               onChange={(event) => setMealType(event.target.value as MealType)}
               className={`${fieldClass()} mt-1`}

@@ -1,10 +1,11 @@
 ## 2026-12-29 nutrition request recovery and release follow-up
 
 - **Fixed** Food logging, custom-food save, meal edits/deletes, and AI-estimated meal confirmation now turn rejected server requests into visible retry feedback while keeping the selected food, form values, or estimate available.
+- **Improved** The food edit panel now stays open on failure, and its quantity and meal fields lock during the request so the saved snapshot cannot diverge from later edits.
 - **Fixed** Routine validation retains the existing 1–16 UI contract. Added migration `20261229001000_workout_routine_set_count_range.sql` to widen the database check without rewriting existing rows.
 - **Clarified** Settings export copy explains account JSON exclusions, CSV category limits, summary-only workout CSVs, and where date filters apply.
-- **Cross-checked** Independent read-only reviews verified the nutrition caller coverage, export scope against returned fields, and the migration's generated constraint name. `.serena/` remains untracked and untouched.
-- **Verified** Focused tests passed 27/27. `npm run verify:release` passed lint, typecheck, 498 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 HTTP smoke routes.
+- **Cross-checked** Independent read-only reviews verified nutrition caller coverage, edit pending/failure behavior, export scope against returned fields, and the migration's generated constraint name. `.serena/` remains untracked and untouched.
+- **Verified** Focused tests passed 27/27 for the first fixes and 17/17 for the edit follow-up. The latest `npm run verify:release` passed lint, typecheck, 499 tests across 98 files, production build, 4/4 disposable-runner guards, and 14/14 HTTP smoke routes.
 - **Not verified** Migration 23 and a 16-set save/start journey have not been run on a disposable database because the local Supabase/Docker stack is unavailable. The runner skipped live Supabase and authenticated browser/provider checks. No hosted data or production database was accessed.
 - **Next** Apply migration 23 on the disposable stack and verify saving and starting a 16-set routine, then resume authenticated meal/workout browser checks.
 
