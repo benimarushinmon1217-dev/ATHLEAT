@@ -7,7 +7,7 @@
 | Tab icon source | Replaced the default Next.js `src/app/favicon.ico` with a valid 32×32 ICO generated from the existing ATHLEAT app mark. Root metadata and the manifest already referenced ATHLEAT assets. |
 | Dependency and dev startup | `@tailwindcss/turbopack` resolves and imports from the repository root. Stopped the stale Next.js PID 7244; a fresh `next dev` reached Ready on port 3000 in the isolated runner. |
 | `npm run verify:release` | Passed lint, typecheck, 515 tests across 100 files, production build, 4/4 disposable-runner guards, and 17/17 production HTTP routes, including `/favicon.ico`. |
-| Browser limitation | The VS Code embedded browser retained its prior error overlay after reload. This runner could not verify the host browser’s rendered page or tab icon, so a manual hard reload after restarting the local dev server remains open. |
+| Browser verification | The initial embedded-browser view retained its prior error overlay. After starting a fresh `npm run dev` on port 3000, the signed-in dashboard loaded and `/favicon.ico` visibly showed the ATHLEAT heartbeat mark with no build overlay. The planned-meals and training-schedule dashboard cards still reported that their data could not be loaded; those backend paths were not re-tested in this pass. |
 
 ## 2026-12-29 extended authenticated E2E attempt
 
