@@ -8,7 +8,7 @@
 - Commit `fe70970` was fast-forwarded to local and GitHub `main`; hosted release verification run [52448559246](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52448559246) passed clean `npm ci` and `npm run verify:release`.
 - A follow-up made the CSV assertion safe for reruns and added all three macro values. The revised assertion passed `node --check` and the release gate but could not be rerun in a browser because Playwright tooling is unavailable locally.
 - Commit `e4d244e` was fast-forwarded to local and GitHub `main`; GitHub Actions run [52454902941](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52454902941) passed. CI does not execute the separate signed-in browser suite.
-- No live provider or hosted data was used. The exact 12 test containers are stopped with volumes preserved, the temporary firewall rule is absent, and the local Auth admin listing returned zero visual-fixture users. Ports 54321–54324, 3528, and 3530 are closed.
+- No live provider or hosted data was used. The exact 12 test containers are stopped with volumes preserved, and the local Auth admin listing returned zero visual-fixture users. The temporary inbound firewall rule remains enabled with loopback excluded; removal returned `Access is denied` in this non-elevated session and needs elevated PowerShell. Ports 54321–54324, 3528, and 3530 have no listener.
 
 ## 2026-12-29 cross-review reliability fixes
 
