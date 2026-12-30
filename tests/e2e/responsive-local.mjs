@@ -16,7 +16,11 @@ if (Boolean(email) !== Boolean(password) || (email && !/@example\.com$/i.test(em
 }
 const requirePackage = toolRoot ? createRequire(resolve(toolRoot, "package.json")) : createRequire(import.meta.url);
 const { chromium } = requirePackage("playwright");
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  ...(process.env.ATHLEAT_CHROMIUM_EXECUTABLE
+    ? { executablePath: process.env.ATHLEAT_CHROMIUM_EXECUTABLE }
+    : {}),
+});
 const context = await browser.newContext({ acceptDownloads: true });
 const allowedOrigins = new Set([base.origin, "http://127.0.0.1:54321", "http://localhost:54321"]);
 await context.route("**/*", (route) =>

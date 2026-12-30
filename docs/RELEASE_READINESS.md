@@ -42,7 +42,7 @@ Follow the [production runbook](PRODUCTION_DEPLOYMENT.md) after the release gate
 
 All 23 fresh migrations, local two-user integration, the populated migration-20-to-23 upgrade, 16-set persistence, and the earlier authenticated browser run passed. The repeat-safe nutrition CSV assertion verified one additional session-owned row per meal type with local source and macros. The expanded browser journey has not passed: its last local Auth attempt timed out while `ATHLEAT_LocalSupabase_Inbound_Block` was enabled. The 12 journey containers remain stopped with volumes preserved. The named firewall rule was not found in the latest lookup, and no listeners were found on the checked app/test ports; local Auth has not been rerun. External provider calls, hosted callbacks, SMTP/recovery delivery, production scheduler operation, and the expanded browser journey remain open. No hosted project or production data was used; continue with synthetic local fixtures as described in the [migration guide](LOCAL_MIGRATION_VERIFICATION.md).
 
-For the public static offline fallback, build the app and set `ATHLEAT_PLAYWRIGHT_ROOT` to an existing Playwright package root. Run `node tests/e2e/pwa-offline-local.mjs`. The script starts and stops a local production server, uses a synthetic loopback Supabase configuration, and verifies installation, navigation while offline, static-only cache contents, and recovery. It does not test authenticated offline content or writes.
+For the public static offline fallback, build the app and set `ATHLEAT_PLAYWRIGHT_ROOT` to an existing Playwright package root. Set `ATHLEAT_CHROMIUM_EXECUTABLE` when using an already installed system Chromium; otherwise Playwright uses its bundled browser. Run `node tests/e2e/pwa-offline-local.mjs`. The script starts and stops a local production server, uses a synthetic loopback Supabase configuration, and verifies installation, navigation while offline, static-only cache contents, and recovery. It does not test authenticated offline content or writes.
 
 ```powershell
 $env:ATHLEAT_TEST_DISPOSABLE = '1'
@@ -59,6 +59,7 @@ $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $browserTools 'browsers'
 & (Join-Path $browserTools 'node_modules/.bin/playwright.cmd') install chromium --only-shell
 $env:ATHLEAT_PLAYWRIGHT_ROOT = $browserTools
 $env:ATHLEAT_VISUAL_URL = 'http://127.0.0.1:3528'
+$env:ATHLEAT_CHROMIUM_EXECUTABLE = 'C:\Program Files\Chromium\Application\chrome.exe' # optional existing browser
 node tests/e2e/responsive-local.mjs
 ```
 

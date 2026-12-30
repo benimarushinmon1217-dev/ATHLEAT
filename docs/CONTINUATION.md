@@ -1,3 +1,11 @@
+# 2026-12-30 local public browser and release checks
+
+- **Checkout** Work started from clean `main` at `0953565e1cc501ce2c8ce0b67601b5b302b76d93`. Added optional `ATHLEAT_CHROMIUM_EXECUTABLE` support to the two local Playwright checks so they can use an already installed browser without a browser download.
+- **Browser checks** Both modified scripts passed `node --check`. With the existing Playwright runtime and `/usr/bin/chromium`, `tests/e2e/pwa-offline-local.mjs` passed offline navigation, API/manifest bypass, static-only caching, and online recovery. `tests/e2e/responsive-local.mjs` passed all 72 public route, viewport, and theme combinations on the loopback production server. No credentials, hosted services, or account data were used.
+- **Release gate** `npm run verify:release` passed lint, typecheck, 540 tests across 103 files, production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase and authenticated browser/provider checks were skipped.
+- **Database blocker** Supabase CLI and `psql` are unavailable, Docker has no containers, and `127.0.0.1:54321` refuses connections. The workout-completion race migration was not applied and its disposable two-user integration was not run. No hosted project was contacted.
+- **Next** Run the synthetic workout completion race integration when an already available disposable local Supabase stack is present. Hosted schema reconciliation still requires protected backup/restore and owner-approved operational work.
+
 # 2026-12-30 workout completion race coverage
 
 - **Change** Extended the guarded disposable two-user integration to race an owned workout-set update and delete against competing workout completion requests. It checks both valid serialized outcomes and the final saved history. Added a focused contract test to retain both scenarios.

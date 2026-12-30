@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-30 local public browser and release checks
+
+| Check | Result |
+| --- | --- |
+| Browser runner | Both local Playwright scripts passed `node --check`. They now accept `ATHLEAT_CHROMIUM_EXECUTABLE` for an existing system browser. Used the existing Playwright runtime and `/usr/bin/chromium`; no tools were installed. |
+| PWA offline check | Passed public offline navigation, API and manifest network-error bypass, static-only cache contents, and online recovery. The script used a loopback Next server and synthetic Supabase placeholders. |
+| Public responsive check | Passed 72 combinations across 8 widths (320, 360, 390, 430, 768, 1024, 1280, 1440), 3 themes, and 3 public routes. It reported no horizontal overflow or page errors. No account was used. |
+| `npm run verify:release` | Passed lint, typecheck, 540 tests across 103 files, production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase and authenticated browser/provider checks were skipped. |
+| Local race integration | Blocked: Supabase CLI and `psql` are unavailable, Docker lists no containers, and `127.0.0.1:54321` refuses connections. The migration was not applied and hosted Supabase was not contacted. |
+
 ## 2026-12-30 workout completion race coverage
 
 | Check | Result |

@@ -41,7 +41,11 @@ try {
     });
   });
 
-  browser = await chromium.launch();
+  browser = await chromium.launch({
+    ...(process.env.ATHLEAT_CHROMIUM_EXECUTABLE
+      ? { executablePath: process.env.ATHLEAT_CHROMIUM_EXECUTABLE }
+      : {}),
+  });
   const context = await browser.newContext();
   const page = await context.newPage();
   const login = await page.goto(new URL("/login", origin).href);
