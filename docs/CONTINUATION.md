@@ -1,9 +1,9 @@
 # 2026-12-30 Cloud handoff and workout completion race
 
-- **Cloud handoff** The saved ATHLEAT Cloud environment is marked runnable and points to GitHub `main`. Local `main` has five commits beyond `origin/main`; pushing them failed because this workspace could not resolve `github.com`. A read-only `codex exec --cloud` handoff returned a gRPC start error with an unknown outcome, so no Cloud session is confirmed and the request was not retried. Cloud cannot see unpushed source or local-only credentials/data.
+- **Cloud handoff** The saved ATHLEAT Cloud environment is marked runnable and points to GitHub `main`. Local `main` is pushed and synchronized at `74e1e21`. Both a read-only and a work-task `codex exec --cloud` launch returned gRPC start errors with unknown outcomes; no Cloud session ID or running status was confirmed. Cloud cannot see local-only credentials/data.
 - **Workout history race** Added migration `20261230110000_protect_completed_workout_set_races.sql`. Its set trigger locks the parent workout and checks that it remains active before allowing changes; set owner and exercise linkage cannot be rewritten. A focused migration-contract test covers the lock, state check, cascade bypass, and immutable linkage.
 - **Verification** The focused migration-contract suite passed 12/12. `npm run verify:release` passed lint, typecheck, 539 tests across 103 files, production build, 4/4 disposable-runner guards, and 25/25 HTTP smoke checks. Live Supabase and authenticated browser checks were skipped.
-- **Next** When GitHub connectivity returns, commit/push the verified local changes under the existing authorization, then resume work in the ATHLEAT Cloud environment from the updated `main`. Apply the new migration only to a disposable local database first and verify concurrent set-save/delete versus workout completion there. Do not send local secrets or data to Cloud.
+- **Next** Start a Cloud task from the Codex UI with the saved ATHLEAT environment and `main`; confirm it shows as running before powering off the PC. Apply the new migration only to a disposable local database first and verify concurrent set-save/delete versus workout completion there. Do not send local secrets or data to Cloud.
 
 # 2026-12-30 workout discard status check
 

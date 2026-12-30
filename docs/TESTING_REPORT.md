@@ -7,7 +7,7 @@
 | Focused migration contract | 12/12 passed. Confirms parent workout row locking, active-state rejection, cascade-trigger bypass, and immutable set ownership/exercise linkage in migration `20261230110000_protect_completed_workout_set_races.sql`. |
 | `npm run verify:release` | Passed lint, typecheck, 539 tests across 103 files, production build, 4/4 disposable-runner guards, and 25/25 HTTP smoke checks. |
 | Database concurrency | Not run. Supabase CLI is unavailable and the new migration was not applied; live Supabase was explicitly skipped by the release command. |
-| Cloud handoff | Saved ATHLEAT environment is marked runnable on GitHub `main`. Local push failed at DNS resolution for `github.com`; Cloud start returned a gRPC error with an unknown outcome, so a session is not confirmed. |
+| Cloud handoff | Saved ATHLEAT environment is marked runnable on GitHub `main`, synchronized at `74e1e21`. Two Cloud CLI starts returned gRPC errors with unknown outcomes; no session ID or running status was confirmed. |
 | Scope | No hosted database, production rows, credentials, deployment, firewall, or `.serena/` content was changed. Authenticated browser and provider checks remain separate gates. |
 
 ## 2026-12-30 workout discard status check
