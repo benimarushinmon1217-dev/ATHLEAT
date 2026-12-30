@@ -8,6 +8,7 @@
 | PWA offline check | Passed public offline navigation, API and manifest network-error bypass, static-only cache contents, and online recovery. The script used a loopback Next server and synthetic Supabase placeholders. |
 | Public responsive check | Passed 72 combinations across 8 widths (320, 360, 390, 430, 768, 1024, 1280, 1440), 3 themes, and 3 public routes. It reported no horizontal overflow or page errors. No account was used. |
 | `npm run verify:release` | Passed lint, typecheck, 540 tests across 103 files, production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase and authenticated browser/provider checks were skipped. |
+| Production dependency audit | `npm audit --omit=dev --no-fund` passed on `main` at `ae8a2872c5ed11b1577cfacf9bddfab35f8cc73f`, reporting zero vulnerabilities. `package.json` and `package-lock.json` were unchanged. |
 | GitHub Actions | Run [52678981569](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52678981569) on commit `df1754aa21650fae2dae21268b1cab8f77908f69` passed `npm ci` and `npm run verify:release`. |
 | Local race integration | Blocked: Supabase CLI and `psql` are unavailable, Docker lists no containers, and `127.0.0.1:54321` refuses connections. The migration was not applied and hosted Supabase was not contacted. |
 
