@@ -1,3 +1,10 @@
+# 2026-12-30 profile/check-in RPC access contract
+
+- **Change** Added a focused offline migration contract for all four profile and check-in RPCs that the application still calls. It checks `SECURITY DEFINER`, an empty `search_path`, identity from `auth.uid()`, unauthenticated rejection, and execute grants restricted to `authenticated` after revoking `PUBLIC` and `anon`.
+- **Verification** The new contract passed 1/1. `npm run verify:release` passed lint, typecheck, 542 tests across 104 files, production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external provider checks were skipped.
+- **Hosted boundary** This verifies repository SQL only; hosted effective grants and Auth settings remain unverified. No hosted project was contacted.
+- **Next** Run the workout race integration on an already available disposable local Supabase stack with synthetic accounts. Hosted schema reconciliation remains behind protected backup and restore.
+
 # 2026-12-30 workout race final-state contract
 
 - **Change** Extended the workout migration contract to preserve checks that each concurrent finish produces one winning completion and that the final set history matches the set update or delete that serialized first. This strengthens the offline guard around the disposable integration; it does not execute the SQL race.

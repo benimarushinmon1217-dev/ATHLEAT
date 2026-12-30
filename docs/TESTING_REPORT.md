@@ -1,5 +1,13 @@
 # Testing report
 
+## 2026-12-30 profile/check-in RPC access contract
+
+| Check | Result |
+| --- | --- |
+| Focused migration contract | Passed 1/1 for `save_profile_and_goals`, `create_body_progress_checkin`, `update_body_progress_checkin`, and `delete_body_progress_checkin`. Checks definer/search-path settings, `auth.uid()` identity, null-auth rejection, and `PUBLIC`/`anon` revoke plus `authenticated` execute grant. |
+| `npm run verify:release` | Passed lint, typecheck, 542 tests across 104 files, production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and provider checks were skipped. |
+| Hosted grants | Not checked. The contract covers repository SQL; no hosted project was contacted. |
+
 ## 2026-12-30 workout race final-state contract
 
 | Check | Result |
