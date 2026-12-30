@@ -694,12 +694,12 @@ function ActiveWorkout({
     );
   }
 
-  function closeSession(action: typeof finishWorkout | typeof deleteWorkout, message: string) {
-    runAction(async (input) => {
-      const result = await action(input);
+  function closeSession(action: () => Promise<WorkoutActionResult>, message: string) {
+    runAction(async () => {
+      const result = await action();
       if (result.ok) writeWorkoutRest(workout.id, null);
       return result;
-    }, { workoutId: workout.id }, message);
+    }, undefined, message);
   }
 
   return (
@@ -730,7 +730,10 @@ function ActiveWorkout({
             disabled={pending || reordering}
             onClick={() => {
               if (window.confirm("Discard this unfinished workout and its sets?")) {
-                closeSession(deleteWorkout, "Workout discarded.");
+                closeSession(
+                  () => deleteWorkout({ workoutId: workout.id, expectedStatus: "in_progress" }),
+                  "Workout discarded.",
+                );
               }
             }}
           >
@@ -743,7 +746,7 @@ function ActiveWorkout({
             disabled={pending || reordering}
             onClick={() => {
               if (window.confirm("Finish and save this workout?")) {
-                closeSession(finishWorkout, "Workout completed and saved.");
+                closeSession(() => finishWorkout({ workoutId: workout.id }), "Workout completed and saved.");
               }
             }}
           >
@@ -1683,7 +1686,7 @@ function WorkoutHistoryCard({
               if (window.confirm(`Delete "${workout.name}" and all recorded sets?`)) {
                 runAction(
                   deleteWorkout,
-                  { workoutId: workout.id },
+                  { workoutId: workout.id, expectedStatus: "completed" },
                   "Workout deleted.",
                 );
               }

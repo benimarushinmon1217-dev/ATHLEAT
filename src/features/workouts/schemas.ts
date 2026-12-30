@@ -85,6 +85,7 @@ export const renameWorkoutSchema = z.object({
 
 export const deleteWorkoutSchema = z.object({
   workoutId: z.string().uuid(),
+  expectedStatus: z.enum(["in_progress", "completed"]),
 });
 
 export const workoutExerciseChangeSchema = z.object({

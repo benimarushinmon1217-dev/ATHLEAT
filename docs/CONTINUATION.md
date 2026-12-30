@@ -1,3 +1,9 @@
+# 2026-12-30 workout discard status check
+
+- Discard now deletes only an owned workout that is still in progress. If another tab already finished it, the action asks the user to refresh. The separate history delete still accepts completed workouts.
+- All 26 workout action tests passed. `npm run verify:release` passed lint, typecheck, 538 tests, the production build, 4/4 disposable-runner guards, and 25/25 HTTP smoke checks.
+- The disposable Auth endpoint was unreachable. Verify the signed-in two-tab flow when it is reachable. Hosted schema reconciliation and backup/restore remain release gates.
+
 # 2026-12-30 meal plan removal confirmation
 
 - The meal planner confirms removal only when the signed-in user's plan was deleted. If another tab already logged or removed the plan, the planner reports that it is unavailable and asks the user to refresh.

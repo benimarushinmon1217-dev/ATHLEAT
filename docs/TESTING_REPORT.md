@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-30 workout discard status check
+
+| Check | Result |
+| --- | --- |
+| Regression | Four new cases failed against the previous delete action. The fix requires the workout status and matches it together with the workout ID and owner in the delete query. A zero-row result asks the user to refresh. |
+| Focused tests | All 26 workout action tests passed, including active discard, completed history deletion, stale discard, and missing status. |
+| `npm run verify:release` | Passed lint, typecheck, 538 tests across 103 files, the production build, 4/4 disposable-runner guards, and 25/25 HTTP smoke checks with synthetic loopback Supabase settings. |
+| Scope | The disposable Auth endpoint was unreachable. The signed-in two-tab flow and live database deletion remain unverified. |
+
 ## 2026-12-30 meal plan removal confirmation
 
 | Check | Result |

@@ -488,19 +488,38 @@ describe("workout server actions", () => {
     expect(mocks.insertedSet).not.toHaveBeenCalled();
   });
 
-  it("supports renaming and deleting only records belonging to the signed-in user", async () => {
+  it("scopes workout renaming to the signed-in user", async () => {
     const renamed = await renameWorkout({
       workoutId,
       name: "Lower body",
     });
-    const deleted = await deleteWorkout({ workoutId });
 
     expect(renamed).toEqual({ ok: true });
-    expect(deleted).toEqual({ ok: true });
     expect(mocks.updatedWorkout).toHaveBeenCalledWith({ name: "Lower body" });
+    expect(mocks.workoutFilter).toHaveBeenCalledWith("id", workoutId);
+    expect(mocks.workoutFilter).toHaveBeenCalledWith("user_id", userId);
+  });
+
+  it.each(["in_progress", "completed"])("deletes only an owned workout with status %s", async (expectedStatus) => {
+    expect(await deleteWorkout({ workoutId, expectedStatus })).toEqual({ ok: true });
     expect(mocks.deletedWorkout).toHaveBeenCalledOnce();
     expect(mocks.workoutFilter).toHaveBeenCalledWith("id", workoutId);
     expect(mocks.workoutFilter).toHaveBeenCalledWith("user_id", userId);
+    expect(mocks.workoutFilter).toHaveBeenCalledWith("status", expectedStatus);
+  });
+
+  it("asks the user to refresh when a stale discard matches no workout", async () => {
+    mocks.workoutMutationResult.mockReturnValue({ data: null, error: null });
+    expect(await deleteWorkout({ workoutId, expectedStatus: "in_progress" })).toEqual({
+      ok: false,
+      error: "This workout may have changed. Refresh and try again.",
+    });
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("rejects a workout deletion without the displayed status", async () => {
+    expect(await deleteWorkout({ workoutId })).toMatchObject({ ok: false });
+    expect(mocks.deletedWorkout).not.toHaveBeenCalled();
   });
 
   it("persists an owned exercise move through the RPC and revalidates history", async () => {
