@@ -78,6 +78,10 @@ const workoutData = readFileSync(
   join(process.cwd(), "src", "features", "workouts", "data.ts"),
   "utf8",
 );
+const workoutRaceIntegration = readFileSync(
+  join(process.cwd(), "tests", "integration", "supabase-phase03.mjs"),
+  "utf8",
+);
 
 describe("workout migration security contract", () => {
   it("enables row-level security for every user-owned workout table", () => {
@@ -251,6 +255,21 @@ describe("workout migration security contract", () => {
     expect(activeWorkoutSetRaceMigration).toMatch(/not found or v_status <> 'in_progress'/i);
     expect(activeWorkoutSetRaceMigration).toMatch(
       /row\(new\.user_id, new\.workout_exercise_id\)[\s\S]*?row\(old\.user_id, old\.workout_exercise_id\)/i,
+    );
+  });
+
+  it("includes concurrent set update and delete checks in disposable workout integration", () => {
+    expect(workoutRaceIntegration).toMatch(
+      /const \[setUpdateRace, \.\.\.completions\] = await Promise\.all\(\[/,
+    );
+    expect(workoutRaceIntegration).toMatch(
+      /const \[setDeleteRace, \.\.\.unlinkedCompletions\] = await Promise\.all\(\[/,
+    );
+    expect(workoutRaceIntegration).toContain(
+      "set update versus workout completion returned an unexpected result",
+    );
+    expect(workoutRaceIntegration).toContain(
+      "set delete versus workout completion returned an unexpected result",
     );
   });
 });

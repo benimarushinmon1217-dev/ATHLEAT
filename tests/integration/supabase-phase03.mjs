@@ -28,6 +28,15 @@ function assertDeniedOrNoRows(result, operation) {
   );
 }
 
+function assertWorkoutSetRaceOutcome(result, operation) {
+  const changed = !result.error && Array.isArray(result.data) && result.data.length === 1;
+  const unchanged = !result.error && Array.isArray(result.data) && result.data.length === 0;
+  const triggerRejected = result.error?.code === "P0001" &&
+    result.error.message?.includes("Sets can only be changed during an active workout");
+  assert.ok(changed || unchanged || result.error?.code === "42501" || triggerRejected, operation);
+  return changed;
+}
+
 async function createSyntheticUser() {
   const connection = client();
   const email = `athleat-${randomUUID()}@example.com`;
@@ -320,14 +329,20 @@ const foreignInserts = await Promise.all([
 ]);
 assert.deepEqual(foreignInserts.map(({ error }) => error?.code), ["42501", "42501", "42501"]);
 
-must(await db.from("workout_sets").update({ completed: true }).eq("id", set.id)
-  .select("id").single(), "save completed set");
 must(await db.from("workout_sets").update({ completed: true }).eq("id", secondSet.id)
-  .select("id").single(), "save second completed set");
+  .select("id").single(), "save set that keeps the workout complete");
 const completedAt = new Date().toISOString();
-const completions = await Promise.all(Array.from({ length: 2 }, () => db.from("workouts")
-  .update({ status: "completed", completed_at: completedAt }).eq("id", workoutId)
-  .eq("status", "in_progress").select("id")));
+const [setUpdateRace, ...completions] = await Promise.all([
+  db.from("workout_sets").update({ repetitions: 10, completed: true })
+    .eq("id", set.id).select("id"),
+  ...Array.from({ length: 2 }, () => db.from("workouts")
+    .update({ status: "completed", completed_at: completedAt }).eq("id", workoutId)
+    .eq("status", "in_progress").select("id")),
+]);
+const setUpdatedBeforeFinish = assertWorkoutSetRaceOutcome(
+  setUpdateRace,
+  "set update versus workout completion returned an unexpected result",
+);
 assert.equal(completions.map((result) => must(result, "competing workout finish")).flat().length, 1);
 assert.equal(must(await db.from("workouts").select("status").eq("id", workoutId).single(), "verify finished workout").status, "completed");
 const completedSetUpdate = await db.from("workout_sets").update({ repetitions: 10 })
@@ -337,10 +352,14 @@ assert.ok(completedSetUpdate.error?.code === "42501" || completedSetUpdate.data?
 const completedSetDelete = await db.from("workout_sets").delete().eq("id", set.id).select("id");
 assert.ok(completedSetDelete.error?.code === "42501" || completedSetDelete.data?.length === 0,
   "completed workout set delete was allowed");
-const retainedCompletedSets = must(await db.from("workout_sets").select("id,completed")
+const retainedCompletedSets = must(await db.from("workout_sets").select("id,completed,repetitions")
   .eq("workout_exercise_id", startedExercise.id).in("id", [set.id, secondSet.id]), "verify completed workout history");
 assert.deepEqual(retainedCompletedSets.map(({ id }) => id).sort(), [set.id, secondSet.id].sort());
-assert.ok(retainedCompletedSets.every(({ completed }) => completed));
+const racedSet = retainedCompletedSets.find(({ id }) => id === set.id);
+const completionSet = retainedCompletedSets.find(({ id }) => id === secondSet.id);
+assert.equal(racedSet.completed, setUpdatedBeforeFinish);
+assert.equal(racedSet.repetitions, setUpdatedBeforeFinish ? 10 : 9);
+assert.equal(completionSet.completed, true);
 const routineStarts = await Promise.all([
   db.rpc("start_workout_routine", { p_id: routineId }),
   db.rpc("start_workout_routine", { p_id: duplicateId }),
@@ -352,10 +371,31 @@ assert.equal(must(await db.from("workouts").select("id")
 const unlinkedWorkoutId = newRoutineStarts[0].data;
 const unlinkedExercise = must(await db.from("workout_exercises").select("id")
   .eq("workout_id", unlinkedWorkoutId).single(), "unlinked workout exercise");
-must(await db.from("workout_sets").update({ completed: true }).eq("workout_exercise_id", unlinkedExercise.id)
-  .eq("set_number", 1).select("id").single(), "complete set in unlinked workout");
-must(await db.from("workouts").update({ status: "completed", completed_at: new Date().toISOString() })
-  .eq("id", unlinkedWorkoutId).select("id").single(), "finish unlinked workout");
+const deleteRaceSet = must(await db.from("workout_sets").select("id")
+  .eq("workout_exercise_id", unlinkedExercise.id).eq("set_number", 1).single(), "delete race set");
+const retainedRaceSet = must(await db.from("workout_sets").select("id")
+  .eq("workout_exercise_id", unlinkedExercise.id).eq("set_number", 2).single(), "retained race set");
+must(await db.from("workout_sets").update({ completed: true }).eq("id", retainedRaceSet.id)
+  .select("id").single(), "complete retained set before delete race");
+const deleteRaceAt = new Date().toISOString();
+const [setDeleteRace, ...unlinkedCompletions] = await Promise.all([
+  db.from("workout_sets").delete().eq("id", deleteRaceSet.id).select("id"),
+  ...Array.from({ length: 2 }, () => db.from("workouts")
+    .update({ status: "completed", completed_at: deleteRaceAt }).eq("id", unlinkedWorkoutId)
+    .eq("status", "in_progress").select("id")),
+]);
+const setDeletedBeforeFinish = assertWorkoutSetRaceOutcome(
+  setDeleteRace,
+  "set delete versus workout completion returned an unexpected result",
+);
+assert.equal(unlinkedCompletions.map((result) => must(result, "competing unlinked workout finish")).flat().length, 1);
+assert.equal(must(await db.from("workouts").select("status").eq("id", unlinkedWorkoutId).single(),
+  "verify completed unlinked workout").status, "completed");
+const unlinkedSetsAfterRace = must(await db.from("workout_sets").select("id,completed")
+  .eq("workout_exercise_id", unlinkedExercise.id).in("id", [deleteRaceSet.id, retainedRaceSet.id]),
+"verify workout set delete race");
+assert.ok(unlinkedSetsAfterRace.some(({ id, completed }) => id === retainedRaceSet.id && completed));
+assert.equal(unlinkedSetsAfterRace.some(({ id }) => id === deleteRaceSet.id), !setDeletedBeforeFinish);
 assert.equal((await db.from("workout_schedule").update({ workout_id: unlinkedWorkoutId })
   .eq("id", futureWorkout.id).select("id")).error?.code, "42501");
 assert.equal(must(await db.from("workout_schedule").select("workout_id").eq("id", futureWorkout.id)

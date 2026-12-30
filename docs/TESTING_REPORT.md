@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-30 workout completion race coverage
+
+| Check | Result |
+| --- | --- |
+| Disposable race cases | Added concurrent workout-set update and delete against workout completion, each with two simultaneous finish requests and final-state assertions. These cases require the guarded local two-user integration runner. |
+| Focused contract test | 13/13 passed. Confirms the migration guard and the presence of both concurrency scenarios in the disposable integration script. |
+| Syntax and release checks | `node --check tests/integration/supabase-phase03.mjs` passed. `npm run verify:release` passed lint, typecheck, 540 tests across 103 files, build, 4/4 disposable-runner guards, and 25/25 HTTP checks. |
+| Live database execution | Not run. The Supabase CLI and `psql` are unavailable, Docker has no containers, and local port `54321` is closed. The migration remains unapplied; no hosted Supabase was contacted. |
+
 ## 2026-12-30 current-main CI result
 
 | Check | Result |

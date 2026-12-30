@@ -1,3 +1,10 @@
+# 2026-12-30 workout completion race coverage
+
+- **Change** Extended the guarded disposable two-user integration to race an owned workout-set update and delete against competing workout completion requests. It checks both valid serialized outcomes and the final saved history. Added a focused contract test to retain both scenarios.
+- **Offline verification** The migration-contract suite passed 13/13; `node --check tests/integration/supabase-phase03.mjs` passed; `npm run verify:release` passed lint, typecheck, 540 tests across 103 files, production build, 4/4 disposable-runner guards, and 25/25 HTTP checks.
+- **Live database blocker** The two race scenarios were not executed. Supabase CLI and `psql` are unavailable, Docker has no containers, and `127.0.0.1:54321` is closed. No migration was applied and hosted Supabase was not contacted.
+- **Next** Run the synthetic race integration on an already available disposable local Supabase stack. Protected backup and restore remain prerequisites for later hosted schema reconciliation.
+
 # 2026-12-30 current-main CI result
 
 - **CI** GitHub Actions run [52667543503](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52667543503), run 78 on `main` at `36d768a9f85bf72ad142c3ff878bab1b38ea955f`, completed successfully. The `Release verification` job passed `npm ci` and `npm run verify:release`.
