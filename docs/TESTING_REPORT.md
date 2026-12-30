@@ -1,5 +1,13 @@
 # Testing report
 
+## 2026-12-30 workout race final-state contract
+
+| Check | Result |
+| --- | --- |
+| Focused migration contract | Passed 14/14. The added assertion contract covers one winning completion per race and final workout/set state after concurrent update and delete cases. |
+| `npm run verify:release` | Passed lint, typecheck, 541 tests across 103 files, production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and provider checks were skipped. |
+| Disposable race execution | Blocked. Supabase CLI and `psql` are unavailable, Docker lists no containers, and local `127.0.0.1:54321` refuses connections. No migration was applied or hosted project contacted. |
+
 ## 2026-12-30 local public browser and release checks
 
 | Check | Result |

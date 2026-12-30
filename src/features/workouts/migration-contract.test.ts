@@ -272,4 +272,21 @@ describe("workout migration security contract", () => {
       "set delete versus workout completion returned an unexpected result",
     );
   });
+
+  it("asserts serialized race winners and final workout history", () => {
+    for (const assertion of [
+      'assert.equal(completions.map((result) => must(result, "competing workout finish")).flat().length, 1);',
+      'assert.equal(must(await db.from("workouts").select("status").eq("id", workoutId).single(), "verify finished workout").status, "completed");',
+      "assert.deepEqual(retainedCompletedSets.map(({ id }) => id).sort(), [set.id, secondSet.id].sort());",
+      "assert.equal(racedSet.completed, setUpdatedBeforeFinish);",
+      "assert.equal(racedSet.repetitions, setUpdatedBeforeFinish ? 10 : 9);",
+      "assert.equal(completionSet.completed, true);",
+      'assert.equal(unlinkedCompletions.map((result) => must(result, "competing unlinked workout finish")).flat().length, 1);',
+      'assert.equal(must(await db.from("workouts").select("status").eq("id", unlinkedWorkoutId).single(),\n  "verify completed unlinked workout").status, "completed");',
+      "assert.ok(unlinkedSetsAfterRace.some(({ id, completed }) => id === retainedRaceSet.id && completed));",
+      "assert.equal(unlinkedSetsAfterRace.some(({ id }) => id === deleteRaceSet.id), !setDeletedBeforeFinish);",
+    ]) {
+      expect(workoutRaceIntegration).toContain(assertion);
+    }
+  });
 });

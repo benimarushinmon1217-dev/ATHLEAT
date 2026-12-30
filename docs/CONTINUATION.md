@@ -1,3 +1,10 @@
+# 2026-12-30 workout race final-state contract
+
+- **Change** Extended the workout migration contract to preserve checks that each concurrent finish produces one winning completion and that the final set history matches the set update or delete that serialized first. This strengthens the offline guard around the disposable integration; it does not execute the SQL race.
+- **Verification** The focused workout migration-contract suite passed 14/14. `npm run verify:release` passed lint, typecheck, 541 tests across 103 files, production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external provider checks were skipped.
+- **Database blocker** Supabase CLI and `psql` remain unavailable, Docker has no containers, and `127.0.0.1:54321` refuses connections. The migration remains unapplied and the two-user race integration remains unrun. No hosted project was contacted.
+- **Next** Run the race integration on an already available disposable local Supabase stack with synthetic accounts. Hosted schema reconciliation remains behind protected backup and restore.
+
 # 2026-12-30 local public browser and release checks
 
 - **Checkout** Work started from clean `main` at `0953565e1cc501ce2c8ce0b67601b5b302b76d93`. Added optional `ATHLEAT_CHROMIUM_EXECUTABLE` support to the two local Playwright checks so they can use an already installed browser without a browser download.
