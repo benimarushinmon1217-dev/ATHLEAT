@@ -243,6 +243,9 @@ describe("workout migration security contract", () => {
   });
 
   it("serializes set changes against workout completion and cascade deletion", () => {
+    expect(migration).toMatch(
+      /create trigger keep_completed_workout_recorded_before_write\s+before update or delete on public\.workout_sets\s+for each row execute function public\.keep_completed_workout_recorded\(\);/i,
+    );
     expect(activeWorkoutSetRaceMigration).toContain("pg_catalog.pg_trigger_depth() > 1");
     expect(activeWorkoutSetRaceMigration).toMatch(/for update of w/i);
     expect(activeWorkoutSetRaceMigration).toMatch(/not found or v_status <> 'in_progress'/i);

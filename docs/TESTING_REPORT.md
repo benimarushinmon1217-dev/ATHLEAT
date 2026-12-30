@@ -1,5 +1,15 @@
 # Testing report
 
+# 2026-12-30 GitHub main release verification
+
+| Check | Result |
+| --- | --- |
+| Repository | Clean checkout `work` at `3671662` was verified against the authorized ATHLEAT GitHub origin. Fetched `main` at `b8f732e736c230bfa5e0312657830d7067a1d58e`, then fast-forwarded a clean local `main` to it. `.serena/` was absent and untouched. |
+| `npm run verify:release` | Passed lint, typecheck, 539 tests across 103 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Used the CI's synthetic loopback Supabase variables. An initial run without those variables stopped at build configuration; the rerun with the CI fixtures passed. |
+| Workout migration contract | Passed 12/12 focused tests. Added an assertion that the base workout migration attaches `keep_completed_workout_recorded()` to workout-set updates and deletes. The latest migration replaces that attached function. |
+| Local Supabase execution | Blocked. The Supabase CLI was not installed, Docker listed no containers, and `127.0.0.1:54321` refused connections. Did not install tools, apply the migration, or contact hosted Supabase. The two-user concurrency integration was skipped. |
+| Next release gate | Apply `20261230110000_protect_completed_workout_set_races.sql` and run concurrent set save/delete against workout completion on an available disposable local Supabase database. Protected backup/restore still gates hosted schema reconciliation. |
+
 ## 2026-12-30 workout completion race and Cloud handoff
 
 | Check | Result |

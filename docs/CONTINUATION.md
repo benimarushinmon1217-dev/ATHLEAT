@@ -1,3 +1,11 @@
+# 2026-12-30 current-main release check
+
+- **Checkout** Confirmed the ATHLEAT origin and fetched GitHub `main` at `b8f732e736c230bfa5e0312657830d7067a1d58e`. The initial clean checkout was on `work` at `3671662`; local `main` was created there and fast-forwarded to the authorized remote. `.serena/` was absent and untouched.
+- **Release gate** The current `npm run verify:release` passed lint, typecheck, 539 tests across 103 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. It ran with the CI's synthetic loopback Supabase variables. The initial attempt without those variables stopped at build configuration; the configured rerun passed.
+- **Migration review** `20261230110000_protect_completed_workout_set_races.sql` replaces the function already attached to `workout_sets` by `20261106194000_workout_tracking.sql`. Added a focused contract assertion that the base migration installs that trigger. The migration-contract suite passed 12/12.
+- **Disposable database blocker** The Supabase CLI is absent, Docker has no containers, and `127.0.0.1:54321` refuses connections. The new migration was not applied and the live two-user race test did not run. No tools were installed and no hosted project was contacted.
+- **Next** Apply the migration and test concurrent set save/delete versus workout completion on an available disposable local Supabase stack. Keep hosted schema reconciliation behind a protected backup and restore rehearsal.
+
 # 2026-12-30 Cloud handoff and workout completion race
 
 - **Cloud handoff** The saved ATHLEAT Cloud environment is marked runnable and points to GitHub `main`. Local `main` is pushed and synchronized at `74e1e21`. Both a read-only and a work-task `codex exec --cloud` launch returned gRPC start errors with unknown outcomes; no Cloud session ID or running status was confirmed. Cloud cannot see local-only credentials/data.
