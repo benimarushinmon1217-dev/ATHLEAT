@@ -1,5 +1,13 @@
 # Testing report
 
+## 2026-12-30 production dependency audit
+
+| Check | Result |
+| --- | --- |
+| `npm audit --omit=dev --cache /tmp/athleat-npm --no-fund` | Passed. The locked production dependency graph has zero reported vulnerabilities. |
+| Repository changes | `package.json` and `package-lock.json` are unchanged. The checkout remains on `main` at `f9f4b39`. |
+| Pending integration | No disposable database is available, so the workout race migration remains unapplied and its two-user concurrency check is still blocked. No hosted Supabase access occurred. |
+
 ## 2026-12-30 published Cloud release check
 
 | Check | Result |

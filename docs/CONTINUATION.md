@@ -1,3 +1,9 @@
+# 2026-12-30 production dependency audit
+
+- **Check** In the published ATHLEAT Cloud checkout on `main` at `f9f4b39`, `npm audit --omit=dev --cache /tmp/athleat-npm --no-fund` reported zero production dependency vulnerabilities. `package.json` and `package-lock.json` remain unchanged.
+- **Database gate** Local Supabase is still unavailable. The CLI and `psql` are absent, Docker has no containers, and port `54321` refuses connections. No migration was applied and no hosted project was contacted.
+- **Next** Run the workout completion race integration against an already available disposable local Supabase stack with synthetic accounts. The local backup and restore rehearsal remains required before hosted schema reconciliation.
+
 # 2026-12-30 published Cloud release check
 
 - **Environment and checkout** Cloud reports the ATHLEAT environment's source configuration matches the latest published version. Its repository is `github-1484295508` at `main`. The checkout is clean on `main` at `9f780d5ae8a3c718fb956211817b89a877c97439`; `.serena/` is absent.
