@@ -1,5 +1,13 @@
 # Testing report
 
+## 2026-12-30 GitHub CI confirmation
+
+| Check | Result |
+| --- | --- |
+| Commit | `main` at `b9de2f1164031aebe584191cb603829e37c43fcf`. |
+| GitHub Actions | [Run 52665073012](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52665073012) completed successfully on this commit. The `Release verification` job passed `npm ci` and `npm run verify:release`. |
+| Remaining gate | The local disposable Supabase race test remains blocked because the CLI and `psql` are absent, no Docker containers are running, and port `54321` is closed. No hosted project was contacted. |
+
 ## 2026-12-30 production dependency audit
 
 | Check | Result |
