@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-30 published Cloud release check
+
+| Check | Result |
+| --- | --- |
+| Published environment | Environment status reports the ATHLEAT source configuration matches the latest published version. Repository `github-1484295508` is configured at `main`. The checkout was clean at `9f780d5ae8a3c718fb956211817b89a877c97439`. |
+| `npm run verify:release` | Passed lint, typecheck, 539 tests across 103 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Used the CI's synthetic loopback Supabase variables. |
+| Live integration | Skipped by the non-live command. The Supabase CLI and `psql` are unavailable, Docker has no containers, and `127.0.0.1:54321` refused connections. The race migration was not applied; no tools were installed and hosted Supabase was not contacted. |
+| Scope | No code or database changes were made during this check. `.serena/` was absent. |
+
 # 2026-12-30 GitHub main release verification
 
 | Check | Result |

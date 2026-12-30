@@ -1,3 +1,10 @@
+# 2026-12-30 published Cloud release check
+
+- **Environment and checkout** Cloud reports the ATHLEAT environment's source configuration matches the latest published version. Its repository is `github-1484295508` at `main`. The checkout is clean on `main` at `9f780d5ae8a3c718fb956211817b89a877c97439`; `.serena/` is absent.
+- **Safe readiness work** Reran the non-live `npm run verify:release` in this published Cloud environment with the CI's synthetic loopback Supabase variables. Lint, typecheck, all 539 tests across 103 files, production build, 4/4 disposable-runner guards, and 25/25 HTTP smoke checks passed. Live Supabase, authenticated browser, and provider checks were skipped by the script.
+- **Database blocker** The Supabase CLI and `psql` are unavailable, Docker lists no containers, and the local Supabase Auth health request to `127.0.0.1:54321` is refused. Migration `20261230110000_protect_completed_workout_set_races.sql` was not applied. No tool was installed and no hosted project was contacted.
+- **Next** Apply the migration and exercise concurrent set save/delete versus workout completion with synthetic users when a disposable local Supabase stack is already available. Protected backup and restore still gate any later hosted schema reconciliation.
+
 # 2026-12-30 current-main release check
 
 - **Checkout** Confirmed the ATHLEAT origin and fetched GitHub `main` at `b8f732e736c230bfa5e0312657830d7067a1d58e`. The initial clean checkout was on `work` at `3671662`; local `main` was created there and fast-forwarded to the authorized remote. `.serena/` was absent and untouched.
