@@ -65,6 +65,15 @@ const activeWorkoutSetMigration = readFileSync(
   ),
   "utf8",
 );
+const activeWorkoutSetRaceMigration = readFileSync(
+  join(
+    process.cwd(),
+    "supabase",
+    "migrations",
+    "20261230110000_protect_completed_workout_set_races.sql",
+  ),
+  "utf8",
+);
 const workoutData = readFileSync(
   join(process.cwd(), "src", "features", "workouts", "data.ts"),
   "utf8",
@@ -231,5 +240,14 @@ describe("workout migration security contract", () => {
     }
     expect(activeWorkoutSetMigration).toMatch(/for update[\s\S]*?with check/i);
     expect(activeWorkoutSetMigration).toMatch(/for delete[\s\S]*?using/i);
+  });
+
+  it("serializes set changes against workout completion and cascade deletion", () => {
+    expect(activeWorkoutSetRaceMigration).toContain("pg_catalog.pg_trigger_depth() > 1");
+    expect(activeWorkoutSetRaceMigration).toMatch(/for update of w/i);
+    expect(activeWorkoutSetRaceMigration).toMatch(/not found or v_status <> 'in_progress'/i);
+    expect(activeWorkoutSetRaceMigration).toMatch(
+      /row\(new\.user_id, new\.workout_exercise_id\)[\s\S]*?row\(old\.user_id, old\.workout_exercise_id\)/i,
+    );
   });
 });
