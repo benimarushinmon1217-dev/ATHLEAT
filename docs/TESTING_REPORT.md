@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Disable legacy USDA detail calls in Philippines mode
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `1676ce0461acc179d3b551a6410ea18e4d7db9c7`, matching `origin/main`; `.serena/` was not accessed. |
+| Finding and fix | Selecting a historical USDA favorite/recent item called the USDA detail adapter despite USDA search being disabled. The client now shows a Philippines-only message; the API rejects USDA detail providers; the service blocks valid legacy USDA IDs before fetch. Stored food-log snapshots stay available, while saved USDA favorites/discovery entries remain stored but cannot trigger USDA to load details. |
+| Focused tests | `npm run test -- 'src/app/api/nutrition/foods/[provider]/[providerId]/route.test.ts' src/services/food-data/provider-detail-cancellation.test.ts src/services/food-data/provider-detail-id-validation.test.ts src/features/nutrition/components/nutrition-layout.test.ts src/services/food-data/providers.test.ts` passed 56/56 across five files. The mocks verify route/service/UI blocking and zero provider fetches for valid legacy IDs; malformed USDA IDs remain rejected. |
+| Focused lint and patch | ESLint passed for the changed route, service, component, and tests. `git -c core.whitespace=cr-at-eol diff --check` passed. No USDA or other live provider was contacted. |
+| Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 669 tests across 134 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+
 ## 2026-12-31 Keep nutrition search feedback tied to the current query
 
 | Check | Result |

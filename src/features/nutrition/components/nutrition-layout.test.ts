@@ -273,6 +273,20 @@ describe("nutrition page section order", () => {
     );
   });
 
+  it("does not request USDA details for historical saved foods", () => {
+    const start = source.indexOf("function selectDiscoveredFood(");
+    const end = source.indexOf("function favoriteSelectedFood(", start);
+    const selection = source.slice(start, end);
+
+    expect(selection).toMatch(
+      /if \(food\.provider === "usda"\) \{[\s\S]*?setFeedback\([\s\S]*?return;[\s\S]*?\}/,
+    );
+    expect(selection).toContain("USDA-backed food details are disabled in this Philippines-only setup.");
+    expect(selection.indexOf('if (food.provider === "usda")')).toBeLessThan(
+      selection.indexOf("void selectFood("),
+    );
+  });
+
   it("allows a retry after packaged search errors without removing local foods", () => {
     expect(source).toMatch(
       /if \(preserveLocalResults && warnings\.length > 0\) \{\s*setPackagedSearchAttempted\(false\);\s*\}/,

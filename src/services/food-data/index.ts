@@ -3,7 +3,6 @@ import {
   getOpenFoodFactsProduct,
   searchOpenFoodFacts,
 } from "./open-food-facts";
-import { getUSDAFood } from "./usda";
 import {
   getLocalPhilippineFood,
   searchLocalPhilippineFoods,
@@ -41,7 +40,14 @@ export async function getFoodProviderDetail(
   providerId: string,
   signal?: AbortSignal,
 ) {
-  if (provider === "usda") return getUSDAFood(providerId, signal);
+  if (provider === "usda") {
+    if (!/^\d+$/.test(providerId)) {
+      throw new FoodProviderError("The USDA food identifier is invalid.", 400);
+    }
+    throw new FoodProviderConfigurationError(
+      "USDA detail lookup is disabled for ATHLEAT's local Philippines setup.",
+    );
+  }
   if (provider === "local") {
     const food = getLocalPhilippineFood(providerId);
     if (!food) throw new FoodProviderError("That local food reference could not be found.", 404);

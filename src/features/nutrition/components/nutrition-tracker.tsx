@@ -495,6 +495,13 @@ export function NutritionTracker({
       else setFeedback({ message: "That custom food is no longer available.", role: "alert" });
       return;
     }
+    if (food.provider === "usda") {
+      setFeedback({
+        message: "USDA-backed food details are disabled in this Philippines-only setup.",
+        role: "alert",
+      });
+      return;
+    }
     void selectFood({ provider: food.provider, providerId: food.id }, food);
   }
 

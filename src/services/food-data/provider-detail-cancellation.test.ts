@@ -39,10 +39,18 @@ async function expectUpstreamAbort(
 }
 
 describe("food provider detail cancellation", () => {
-  it("aborts a USDA detail fetch when its caller cancels", async () => {
+  it("blocks legacy USDA detail lookups without contacting the provider", async () => {
     vi.stubEnv("USDA_FDC_API_KEY", "test-only-key");
+    const fetchMock = vi.fn().mockResolvedValue(
+      Response.json({ fdcId: 88, description: "Old saved food", foodNutrients: [] }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
 
-    await expectUpstreamAbort((signal) => getFoodProviderDetail("usda", "88", signal));
+    await expect(getFoodProviderDetail("usda", "88")).rejects.toMatchObject({
+      status: 503,
+      message: expect.stringContaining("USDA detail lookup is disabled"),
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("aborts an Open Food Facts detail fetch when its caller cancels", async () => {

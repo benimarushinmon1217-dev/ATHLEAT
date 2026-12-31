@@ -1,3 +1,11 @@
+# 2026-12-31 Disable legacy USDA detail calls in Philippines mode
+
+- **Checkout** Clean `main` at `1676ce0461acc179d3b551a6410ea18e4d7db9c7`, matching `origin/main`. `.serena/` was not accessed.
+- **Finding and fix** Text search already rejected USDA, but selecting an old USDA-backed favorite/recent food called the USDA detail route; the server service dispatched valid IDs to the USDA adapter. The UI now shows a clear Philippines-only message, the detail route rejects `usda`, and the service rejects valid legacy USDA IDs before any fetch. Historical food-log snapshots remain readable/editable; legacy USDA favorites and discovery entries remain stored but cannot be reloaded for a new log through USDA.
+- **Focused checks** `npm run test -- 'src/app/api/nutrition/foods/[provider]/[providerId]/route.test.ts' src/services/food-data/provider-detail-cancellation.test.ts src/services/food-data/provider-detail-id-validation.test.ts src/features/nutrition/components/nutrition-layout.test.ts src/services/food-data/providers.test.ts` passed 56/56 across five files. Route, service no-fetch, malformed-ID, and saved-food UI guards use mocks/local data. Focused ESLint and `git -c core.whitespace=cr-at-eol diff --check` passed. No live USDA or other provider was called.
+- **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 669 tests across 134 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. The latest user-supplied usage snapshot at 2026-12-31 17:27 UTC showed 3% five-hour usage, 37% weekly usage, and no reset credits.
+- **Next check** Review the exact diff, refresh `origin/main`, commit/push only as a safe fast-forward, then verify GitHub CI and the clean final worktree. No hosted service, production data, or database was accessed.
+
 # 2026-12-31 Keep nutrition search feedback tied to the current query
 
 - **Checkout** Clean `main` at `023edab260e12b57a19268d562f0d5754cd3e70e`, matching `origin/main`. `.serena/` was not accessed.

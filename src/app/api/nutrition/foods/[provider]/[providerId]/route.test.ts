@@ -17,6 +17,9 @@ function request(signal?: AbortSignal) {
 const context = {
   params: Promise.resolve({ provider: "open_food_facts", providerId: "12345678" }),
 };
+const legacyUsdaContext = {
+  params: Promise.resolve({ provider: "usda", providerId: "88" }),
+};
 
 describe("nutrition food detail route", () => {
   beforeEach(() => {
@@ -77,5 +80,17 @@ describe("nutrition food detail route", () => {
 
     expect(response.status).toBe(404);
     await expect(response.json()).resolves.toEqual({ error: "That food was not found." });
+  });
+
+  it("rejects a legacy USDA detail lookup before calling any provider", async () => {
+    vi.mocked(getFoodProviderDetail).mockResolvedValue({ provider: "usda" } as Awaited<ReturnType<typeof getFoodProviderDetail>>);
+
+    const response = await GET(
+      new Request("http://localhost/api/nutrition/foods/usda/88"),
+      legacyUsdaContext,
+    );
+
+    expect(response.status).toBe(400);
+    expect(getFoodProviderDetail).not.toHaveBeenCalled();
   });
 });
