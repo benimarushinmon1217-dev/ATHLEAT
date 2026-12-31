@@ -1158,7 +1158,7 @@ function SetEditor({
 
   function report(message: string) {
     setLocalFeedback(message);
-    onFeedback(message);
+    onFeedback("");
   }
 
   function mutate(operation: () => Promise<void>) {

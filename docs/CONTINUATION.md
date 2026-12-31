@@ -1,8 +1,13 @@
+# 2026-12-31 Scheduled ATHLEAT Cloud run handoff blocker
+
+- **Verified run history** The 4:00 PM Asia/Manila scheduled run completed blocked. The `automations_peek` result confirmed its inherited Cloud workspace had no ATHLEAT checkout, Git, `AGENTS.md`, `docs/CONTINUATION.md`, or `docs/TESTING_REPORT.md`; it made no edits and ran no tests. Its environment selection is inherited, and the environments are unavailable.
+- **Recovery limitation** This Cloud thread exposes no schedule or run-history inspection/edit control, so the run cannot be rebound here. No replacement or duplicate was created. The current Cloud task has the ATHLEAT checkout and is continuing the work.
+
 # 2026-12-31 Announce workout set save failures promptly
 
 - **Checkout** Continued from `main` at `f020e8ff41a945c805fa300b1b7b820673705584`, matching `origin/main` before this change; the worktree was otherwise clean. `.serena/` was not changed.
-- **Finding and change** `SetEditor` stores local feedback only when a set save fails or its response cannot be confirmed, but announced that failure with `role="status"`. It now uses `role="alert"`.
-- **Focused test** `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 8/8. The source contract checks both result-error and thrown-error paths alongside the alert markup.
+- **Finding and change** `SetEditor` stores local feedback only when a set save fails or its response cannot be confirmed, but announced that failure with `role="status"`. It now uses `role="alert"` and clears the parent status message to avoid duplicate announcements.
+- **Focused test** `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 8/8. The source contract checks result-error and thrown-error paths, alert markup, and clearing the parent message.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 610 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
 - **Scope and next gate** No database, hosted service, production data, or provider was contacted. The workout completion race migration remains blocked on an already available disposable local Supabase stack.
 

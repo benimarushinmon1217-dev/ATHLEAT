@@ -51,6 +51,7 @@ describe("training page layout", () => {
     );
 
     expect(setEditor).toContain('<p role="alert" className="col-span-2 text-xs font-medium text-destructive sm:col-span-4">');
+    expect(setEditor).toContain('onFeedback("");');
     expect(setEditor).toContain("if (!result.ok) {\n        report(result.error);\n        return;\n      }");
     expect(setEditor).toContain('report("The request could not be confirmed. Check your connection and try again.")');
   });

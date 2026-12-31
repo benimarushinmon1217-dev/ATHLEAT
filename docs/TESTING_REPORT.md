@@ -1,12 +1,19 @@
 # Testing report
 
+## 2026-12-31 Scheduled ATHLEAT Cloud run handoff blocker
+
+| Check | Result |
+| --- | --- |
+| Automation run history | The 4:00 PM Asia/Manila run completed blocked. The `automations_peek` result confirmed that the inherited Cloud workspace lacked ATHLEAT checkout, Git, `AGENTS.md`, `docs/CONTINUATION.md`, and `docs/TESTING_REPORT.md`; it made no edits and ran no tests. Environment selection is inherited and the environments are unavailable. |
+| Recovery | No automation schedule/run inspection or editing control is exposed in this Cloud thread. No replacement or duplicate was created; work continues in the current ATHLEAT Cloud checkout. |
+
 ## 2026-12-31 Announce workout set save failures promptly
 
 | Check | Result |
 | --- | --- |
 | Starting checkout | Continued from `main` at `f020e8ff41a945c805fa300b1b7b820673705584`, matching `origin/main` before this change; the worktree was otherwise clean and `.serena/` was not changed. |
-| Change | Local workout set save errors now use `role="alert"`; ordinary success feedback remains separate. |
-| Focused test | `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 8/8; source assertions cover result-error and thrown-error paths and alert markup. |
+| Change | Local workout set save errors now use `role="alert"`, and clear the parent status to prevent duplicate announcements. Ordinary success feedback remains separate. |
+| Focused test | `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 8/8; source assertions cover result-error and thrown-error paths, alert markup, and clearing parent feedback. |
 | `npm run verify:release` | Passed lint, typecheck, 610 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with synthetic loopback Supabase values. Live Supabase, authenticated browser, and provider stages were skipped. |
 | Scope and remaining gate | No database or hosted service was contacted. Set-save behavior against authenticated Supabase and the completed-workout race migration remain unverified without an already available disposable local stack. |
 
