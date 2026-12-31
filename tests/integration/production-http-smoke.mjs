@@ -89,6 +89,9 @@ try {
       assert.equal(response.headers.get("x-content-type-options"), "nosniff");
       assert.equal(response.headers.get("x-frame-options"), "DENY");
       assert.equal(response.headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+      if (path === "/auth/callback") {
+        assert.equal(response.headers.get("cache-control"), "private, no-store");
+      }
       if (path.startsWith("/api/")) {
         assert.equal(response.headers.get("cache-control"), "private, no-store");
       }

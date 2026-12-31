@@ -1,5 +1,17 @@
 # Testing report
 
+## 2026-12-31 Prevent caching auth callback redirects
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Before edits, clean `main` at `99fdefac7050a46f95ba665073b058b88f452050`, matching `origin/main`; GitHub Actions run [52957429658](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52957429658) passed on that SHA. |
+| Cache/security source review | On installed Next.js 16.5.3, reviewed route handlers, Cache Components, authentication/data security, public-folder caching, prefetching, self-hosting, Server Actions, cookies, and router-cache docs. Authenticated routes use request-time auth; `/api/:path*` has `private, no-store`; no shared private data cache or offline response cache was found. |
+| Reproduced gap | Before the fix, a local production request to `/auth/callback?next=%2Freset-password` returned HTTP 307 with no `Cache-Control`. The route’s successful code-exchange branch uses the same redirect helper after creating the auth session cookie. Adding focused expectations produced 4 failing callback assertions before the header fix. |
+| Focused regression tests | `npm run test -- src/app/auth/callback/route.test.ts src/components/layout/service-worker.test.ts src/features/workouts/rest-timer-store.test.ts src/app/api/account/export/route.test.ts src/app/api/nutrition/search/route.test.ts` passed 34/34 across 5 files. |
+| Release verification | `npm run verify:release` passed using synthetic localhost Supabase public configuration: lint, typecheck, 634 tests across 130 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. The HTTP smoke now asserts the callback redirect is `private, no-store`. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Browser storage and limits | Only theme preference is in `localStorage`; `sessionStorage` contains workout rest-timer duration/deadline state keyed by workout UUID. The service worker caches only `/offline.html`; no user response is cached. No live account, hosted DB, or deployed CDN was accessed, so real two-user switching and intermediary/CDN behavior remain unverified. |
+| Scope | Added endpoint-specific `private, no-store` on auth callback redirects plus focused unit and production HTTP coverage. |
+
 ## 2026-12-31 Audit runtime dependencies and license metadata
 
 | Check | Result |

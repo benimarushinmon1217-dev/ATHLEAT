@@ -15,7 +15,10 @@ export async function GET(request: NextRequest) {
     // Keep the browser's origin even when Next.js normalizes the request host.
     return new Response(null, {
       status: 307,
-      headers: { Location: location.startsWith("//") ? `/.${location}` : location },
+      headers: {
+        Location: location.startsWith("//") ? `/.${location}` : location,
+        "Cache-Control": "private, no-store",
+      },
     });
   };
   const callbackError = () => redirect("/login?error=callback");

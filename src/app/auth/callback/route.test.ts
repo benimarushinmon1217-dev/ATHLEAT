@@ -29,6 +29,7 @@ describe("GET auth callback", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe(expected);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(exchangeCodeForSession).toHaveBeenCalledWith("valid");
   });
 
@@ -38,6 +39,7 @@ describe("GET auth callback", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe("/login?error=callback");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 
   it("uses the callback error redirect when the exchange rejects", async () => {
@@ -46,6 +48,7 @@ describe("GET auth callback", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe("/login?error=callback");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 
   it("uses the callback error redirect when the server client fails to initialize", async () => {
