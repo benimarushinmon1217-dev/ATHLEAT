@@ -1,3 +1,11 @@
+# 2026-12-31 Account deletion RPC execution contract
+
+- **Checkout** Started from clean `main` at `e815ea756b74412c8c61b673dc6c66b566748c66`, matching `origin/main`. `.serena/` was absent and untouched.
+- **Finding and change** Existing account-deletion migration tests covered caller identity, service-role enforcement, bounded locking, and foreign-key-safe deletion order, but did not assert the privileged routines pin an empty `search_path` or explicitly revoke purge execution from app roles. Added those focused source-contract assertions. No migration SQL defect was found and no SQL was applied.
+- **Focused tests** `npm run test -- src/features/account/account-deletion-migration-contract.test.ts` passed 3/3.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 561 tests across 108 files, the Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using CI's synthetic loopback Supabase values.
+- **Scope and next gate** No hosted Supabase, production data, or provider was contacted. `supabase` and `psql` are unavailable, Docker reports no running containers, and `127.0.0.1:54321` refuses connections, so live migration/Auth checks remain blocked. Hosted schema reconciliation still requires a protected backup/restore rehearsal.
+
 # 2026-12-31 Durable AI quota access contract
 
 - **Checkout** Started from clean main at 9f38d3d243ddcd838c5f0f2d32fe412d38eb22a0; fetched origin/main matched. Work is isolated on codex/ai-quota-rpc-contract. .serena/ was absent and untouched.

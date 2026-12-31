@@ -19,6 +19,8 @@ describe("account deletion migration contract", () => {
   it("limits request and cancellation RPCs to the caller and preserves cancellation before the deadline", () => {
     expect(sql).toContain("v_user_id uuid := auth.uid()");
     expect(sql).toContain("delete_after > clock_timestamp()");
+    expect(sql).toMatch(/create function public\.request_account_deletion\(\)[\s\S]*?language plpgsql\s+security definer\s+set search_path = ''/);
+    expect(sql).toMatch(/create function public\.cancel_account_deletion\(\)[\s\S]*?language plpgsql\s+security definer\s+set search_path = ''/);
     expect(sql).toContain("grant execute on function public.request_account_deletion() to authenticated");
     expect(sql).toContain("grant execute on function public.cancel_account_deletion() to authenticated");
     expect(sql).toMatch(/revoke all on function public\.request_account_deletion\(\) from public, anon, authenticated/);
@@ -26,8 +28,10 @@ describe("account deletion migration contract", () => {
   });
 
   it("purges a locked batch of due users in foreign-key-safe order for service role only", () => {
+    expect(sql).toMatch(/create function public\.purge_due_account_deletions\(\)[\s\S]*?language plpgsql\s+security definer\s+set search_path = ''/);
     expect(sql).toMatch(/limit 50\s+for update of request skip locked/);
     expect(sql).toContain("if auth.role() is distinct from 'service_role'");
+    expect(sql).toMatch(/revoke all on function public\.purge_due_account_deletions\(\) from public, anon, authenticated/);
     expect(sql).toContain("grant execute on function public.purge_due_account_deletions() to service_role");
     expect(sql).toMatch(/delete from public\.workout_routine_exercises[\s\S]*?delete from public\.workout_exercises[\s\S]*?delete from public\.custom_exercises[\s\S]*?delete from auth\.users/);
   });
