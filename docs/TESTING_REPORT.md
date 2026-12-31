@@ -8,6 +8,7 @@
 | Journey contract | The summary component’s active/idle CTA destinations match `WorkoutTracker`’s `active-workout-heading` and `start-workout-name` IDs. Added component tests for both states and the error fallback link. |
 | Focused test | `npm exec vitest -- run src/features/workouts/components/workout-dashboard-summary.test.ts` passed 2/2. |
 | Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 679 tests across 136 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Post-push CI | GitHub Actions [run 53025974417](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53025974417) passed `npm run verify:release` for exact SHA `662fcc29bab81c95e29e55c690318fd390914ab8`. |
 | Limits | This verifies rendered link destinations, not authenticated live navigation. The migration race runtime gate remains blocked by the unavailable disposable local database; no hosted service, account, production data, secret, or provider was accessed. |
 
 ## 2026-12-31 Strengthen workout set race migration contract
