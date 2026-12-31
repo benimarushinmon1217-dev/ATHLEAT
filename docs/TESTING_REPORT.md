@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Verify stale meal-plan edit protection on current main
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `578f6433136f94e947577895182c03986ae1c84b`, matching `origin/main`; GitHub CI run [52942233807](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52942233807) passed. |
+| Source review | Current Cloud main already submits and validates the original plan snapshot, keys the edit form to it, conditions updates on owner and original values, and requests refresh when no row matches. No source patch was needed; the divergent local commit was not imported. |
+| Focused test | `npm run test -- src/features/nutrition/meal-plan-actions.test.ts` passed 6/6. |
+| `npm run verify:release` | Passed lint, typecheck, 628 tests across 129 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
+| Scope and remaining gates | No hosted service was contacted. The workout completion race migration remains blocked without an already available disposable local Supabase stack; authenticated and live-provider checks remain unverified. The scheduled automation attachment remains unresolved. |
+
 ## 2026-12-31 Announce calendar profile-load failures promptly
 
 | Check | Result |

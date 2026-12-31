@@ -1,3 +1,11 @@
+# 2026-12-31 Verify stale meal-plan edit protection on current main
+
+- **Checkout** Clean `main` at `578f6433136f94e947577895182c03986ae1c84b`, matching `origin/main`; GitHub CI run [52942233807](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52942233807) passed on this commit.
+- **Source review** The requested stale-edit protection was already present on Cloud main. The form submits the displayed original date, meal type, and servings and is keyed by those values; the server validates the snapshot and scopes update predicates to plan ID, owner, and all three original values. A zero-row match returns refresh guidance.
+- **Focused test** `npm run test -- src/features/nutrition/meal-plan-actions.test.ts` passed 6/6, including snapshot validation before database access, owner/original-value predicates, and stale zero-row handling.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 628 tests across 129 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **Scope and next gates** No source change was needed and no divergent local commit was imported. The workout completion race migration and scheduled automation attachment remain unresolved. No hosted database or production data was accessed.
+
 # 2026-12-31 Announce calendar profile-load failures promptly
 
 - **Checkout** Continued from clean `main` at `995e6431bf07aeccd3afc4242a1a363755192480`, matching `origin/main`; the starting docs-only CI run [52940894907](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52940894907) passed. `.serena/` was not changed.
