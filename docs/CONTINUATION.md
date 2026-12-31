@@ -1,3 +1,12 @@
+# 2026-12-31 Guard profile and check-in RPC signature parity
+
+- **Checkout** Continued from clean `main` at `58441dee2719feef985e72a8c1fb9794fcea178a`, matching `origin/main` before edits.
+- **Disposable stack check** Docker daemon 29.9.2 is available but has no running containers. `supabase`, `psql`, and `pg_isready` are unavailable, and no listener is present on local Supabase ports 54321–54324. No database or container was started, stopped, or changed; no hosted service was contacted.
+- **Source review** The release-readiness row for required profile/check-in RPCs had existing migration tests for caller identity, `SECURITY DEFINER`, empty `search_path`, and execute grants, plus mocked action tests. Those tests did not compare SQL argument names/types and return types against generated `Database.public.Functions` definitions. The four SQL signatures currently match their generated types and action call sites. Added focused source-contract coverage for that parity; no runtime RPC behavior changed and no mismatch was found.
+- **Focused checks** `npm run test -- src/lib/supabase/profile-checkin-rpc-migration-contract.test.ts` passed 2/2. `npm run typecheck` passed.
+- **Release verification** With fake loopback-only Supabase public settings, `npm run verify:release` passed lint, typecheck, 636 tests across 131 files, Next.js 16.5.3 build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **Next gate** Reset callback/password update, two-user export/RLS isolation, and the workout set completion race migration still require an already available disposable local Supabase/Auth stack with synthetic accounts. Do not substitute hosted services or production data.
+
 # 2026-12-31 Align sign-in password guidance
 
 - **Checkout** Started from clean `main` at `f30a8f80ddb176e929bae19372023e5d5710a6c8`, matching `origin/main`. No unrelated work was present; `.serena/` was not accessed.
