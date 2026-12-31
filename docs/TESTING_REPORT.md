@@ -1,14 +1,15 @@
-## 2027-01-01 Local public-route browser smoke
+## 2027-01-01 Public-route and PWA browser smoke
 
 | Check | Result |
 | --- | --- |
-| Checkout and cleanup | Clean `main` at `757d69c5d4cca86e488f966cfd2eae77c87e7a65`, matching `origin/main`. Temporary production server was stopped and port 3528 is closed. `.serena/` was not accessed. |
+| Checkout and cleanup | Clean `main` at `911daac0d2eb2e0a2908d69512642e259966dd8c`, matching `origin/main`. Temporary production servers were stopped and their loopback ports are closed. `.serena/` was not accessed. |
 | Production build | `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run build` passed. The placeholders were synthetic and loopback-only. |
 | Repository responsive smoke | `ATHLEAT_VISUAL_URL=http://127.0.0.1:3528 ATHLEAT_PLAYWRIGHT_ROOT=/opt/codex/cua_node/lib/node_modules ATHLEAT_CHROMIUM_EXECUTABLE=/usr/bin/chromium node tests/e2e/responsive-local.mjs` passed 72 public viewport/theme/route combinations. |
 | Additional Chromium check | 36 public layouts across 320/390/768/1280 px and three themes; 7 protected-route unauthenticated redirects; ATHLEAT manifest, favicon, and 192/512 icons. Result: 0 console errors, 0 page errors, 0 unexpected failed requests, and 0 non-loopback requests allowed. `ERR_ABORTED` from expected navigation cancellation was excluded. |
 | Production HTTP smoke | `node tests/integration/production-http-smoke.mjs` passed all 25 checks: public login/forgot/reset/callback responses, protected redirects, unauthenticated APIs, cron method/auth gate, manifest, offline page, service worker, favicon, and both icon sizes. |
-| Outcome and limits | No reproducible public UI issue was found and no code changed. Auth forms were not submitted; no real account, hosted Supabase, external provider, or production data was accessed. These checks do not establish signed-in behavior, effective RLS, migration concurrency, or live deployment state. Full `npm run verify:release` was not run in this docs-only turn. |
-| Exact-SHA CI | GitHub Actions [run 53045939517](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53045939517) passed `npm run verify:release` on documentation checkpoint `f2cbcf6d1df2082202e4098a195cb300e02102df`. |
+| PWA runtime | `tests/e2e/pwa-offline-local.mjs` passed. Additional loopback-only Playwright verified active/controller state, ATHLEAT manifest and 192/512 icons, offline fallback on `/register`, and an update activation using a harmless query-versioned service-worker response. After `GET /api/account/export?kind=account` returned 401 with `private, no-store`, Cache Storage contained only `/offline.html`. No non-loopback request was allowed. |
+| Outcome and limits | No reproducible public UI/PWA defect was found and no app code changed. Auth forms were not submitted; no real account, hosted Supabase, external provider, or production data was accessed. The API test was unauthenticated, so it does not establish behavior for a signed-in private response. Effective RLS, migration concurrency, and live deployment state remain unverified. |
+| Exact-SHA CI | GitHub Actions [run 53046160668](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53046160668) passed `npm run verify:release` on `911daac0d2eb2e0a2908d69512642e259966dd8c`. |
 
 # Testing report
 

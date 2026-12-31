@@ -1,10 +1,11 @@
-# 2027-01-01 Local public-route browser smoke
+# 2027-01-01 Public-route and PWA browser smoke
 
-- **Checkout** Clean `main` at `757d69c5d4cca86e488f966cfd2eae77c87e7a65`, matching `origin/main`. Temporary server stopped; loopback port 3528 is closed. `.serena/` was not accessed.
+- **Checkout** Clean `main` at `911daac0d2eb2e0a2908d69512642e259966dd8c`, matching `origin/main`. Temporary servers were stopped; their loopback ports are closed. `.serena/` was not accessed.
 - **Browser and HTTP checks** Built and served the production app using synthetic public Supabase placeholders bound to loopback only. The repository responsive script passed 72 viewport/theme/route combinations. Additional Chromium checks passed 36 layouts (320, 390, 768, and 1280 px; three themes; `/login`, `/register`, `/forgot-password`), seven unauthenticated protected-route redirects, ATHLEAT manifest identity, favicon and 192/512 icons, with 0 console errors, 0 page errors, and 0 unexpected failed requests. Repository production HTTP smoke passed 25/25, including public auth pages, protected redirects, unauthenticated API responses, manifest, offline page, service worker, and icons. Requests to non-loopback origins were blocked; no sign-in or provider/database request was made.
-- **CI** GitHub Actions [run 53045939517](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53045939517) passed `npm run verify:release` on the documentation checkpoint `f2cbcf6d1df2082202e4098a195cb300e02102df`.
-- **Finding** No reproducible low-risk public UI defect was found and no app code changed. The local build and browser/HTTP checks above also passed.
-- **Next gate** Authenticated journeys, effective RLS, and migration concurrency still require an already available disposable local Supabase/Auth database with synthetic accounts. The CLI/database remain unavailable in this environment; do not use hosted services. Continue with another independent source-backed release-readiness review.
+- **PWA runtime** The repository PWA script passed. An additional local Playwright run verified service-worker registration/activation, manifest and both icons, offline public-route fallback, and a forced worker update using a harmless query-versioned local script. After an unauthenticated account-export request returned 401 with `private, no-store`, Cache Storage still contained only `/offline.html`. No signed-in user data was requested; zero non-loopback requests occurred.
+- **CI** GitHub Actions [run 53046160668](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53046160668) passed `npm run verify:release` on `911daac0d2eb2e0a2908d69512642e259966dd8c`.
+- **Finding** No reproducible public UI or PWA defect was found and no app code changed. The local build and browser/HTTP checks above passed.
+- **Next gate** Authenticated journeys and private user-data caching under a signed-in session, effective RLS, and migration concurrency still need an already available disposable local Supabase/Auth database with synthetic accounts. The CLI/database remain unavailable; do not use hosted services. Continue with another independent release-readiness review.
 
 # 2026-12-31 Recheck account export completeness and boundaries
 
