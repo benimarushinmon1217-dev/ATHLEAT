@@ -1,3 +1,10 @@
+## 2027-01-01 Recheck authenticated request boundary
+
+- **Checkout** Clean `main` at `1a82551272c62c876808afd64191facbfb53e47e`, matching `origin/main`; `.serena/` was not accessed.
+- **Source review** The authenticated app layout keeps `getAuthenticatedUser()` inside `AuthenticatedPageBoundary`; that boundary awaits Next.js `connection()` under Suspense before children render. Missing sessions redirect to login, while non-session auth errors remain visible failures. Individual dashboard, nutrition, workouts, progress, calendar, and profile routes retain their server-side user checks. No deterministic source defect was found.
+- **Focused tests** `npm run test -- 'src/app/(app)/request-time.test.ts' src/components/layout/authenticated-page-boundary.test.ts src/components/layout/app-shell.test.ts` passed 10/10 across 3 files.
+- **Limits and next gate** These tests assert source contracts, not signed-in streaming or redirect behavior in a real browser. That remains unverified without a disposable local Supabase/Auth stack and browser session; no hosted service or production data was accessed.
+
 ## 2027-01-01 Review profile save and measurement boundaries
 
 - **Checkout** Clean `main` at `76f777e33d21dee6d5ab3c9a888b6104f3690f4d`, matching `origin/main`; `.serena/` was not accessed.

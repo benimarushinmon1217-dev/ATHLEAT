@@ -1,3 +1,12 @@
+## 2027-01-01 Recheck authenticated request boundary
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `1a82551272c62c876808afd64191facbfb53e47e`, matching `origin/main`; `.serena/` was not accessed. |
+| Source review | The shared authenticated layout defers user lookup to the request-time Suspense boundary. Missing sessions redirect; other auth failures propagate. The six page routes retain explicit server user checks. No deterministic source defect was found. |
+| Focused tests | Request-time boundary, boundary component, and app-shell suites passed 10/10 across 3 files. |
+| Runtime boundary | This is a source-contract review. Signed-in streaming, redirect behavior, and effective RLS remain unverified without a disposable local Supabase/Auth stack and browser session. No hosted service or production data was accessed. |
+
 ## 2027-01-01 Review profile save and measurement boundaries
 
 | Check | Result |
