@@ -41,9 +41,8 @@ export function convertEstimateQuantity(
   if (unitDimension(from) !== unitDimension(to)) {
     throw new RangeError("Only equivalent measurement units can be converted.");
   }
-  return Number(
-    ((quantity * unitFactors[from]) / unitFactors[to]).toFixed(3),
-  );
+  const converted = (quantity * unitFactors[from]) / unitFactors[to];
+  return Math.sign(converted) * roundNutrition(Math.abs(converted));
 }
 
 export function calculateEstimatedMealItem(

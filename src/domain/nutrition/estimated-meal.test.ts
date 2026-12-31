@@ -21,6 +21,11 @@ describe("estimated meal quantities", () => {
     expect(convertEstimateQuantity(2, "lb", "oz")).toBe(32);
   });
 
+  it("rounds converted fractional quantities to the stored three-decimal precision", () => {
+    expect(convertEstimateQuantity(0.072, "oz", "lb")).toBe(0.005);
+    expect(convertEstimateQuantity(-0.072, "oz", "lb")).toBe(-0.005);
+  });
+
   it("rejects conversions across different dimensions", () => {
     expect(() => convertEstimateQuantity(1, "g", "ml")).toThrow(RangeError);
     expect(() => estimateQuantityToBasis(1, "oz", "ml")).toThrow(RangeError);

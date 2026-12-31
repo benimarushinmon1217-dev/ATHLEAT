@@ -18,6 +18,7 @@ import {
   estimateQuantityToBasis,
   type EstimateDisplayUnit,
 } from "@/domain/nutrition/estimated-meal";
+import { roundNutritionForDisplay } from "@/domain/nutrition/calculations";
 import type { MealType, NutritionUnit } from "@/domain/nutrition/types";
 import { logEstimatedMeal } from "@/features/nutrition/estimated-actions";
 import { runNutritionActionSafely } from "@/features/nutrition/nutrition-action-safety";
@@ -103,7 +104,7 @@ function itemTotals(item: ReviewItem) {
 }
 
 function formatValue(value: number) {
-  return Number(value.toFixed(1)).toLocaleString("en-US");
+  return roundNutritionForDisplay(value).toLocaleString("en-US");
 }
 
 export function AiMealComposer({

@@ -10,6 +10,7 @@ import { z } from "zod";
 import {
   calculateNutrientsForQuantity,
   getRemainingCalories,
+  roundNutritionForDisplay,
   type NutritionTotals,
 } from "@/domain/nutrition/calculations";
 import { addCalendarDays } from "@/lib/dates/local-date";
@@ -94,11 +95,11 @@ function fieldClass() {
 }
 
 function formatNutrient(value: number | null, unit: string) {
-  return value === null ? "Unavailable" : `${Number(value.toFixed(1))} ${unit}`;
+  return value === null ? "Unavailable" : `${roundNutritionForDisplay(value)} ${unit}`;
 }
 
 function formatCalories(value: number | null) {
-  return value === null ? "Unavailable" : `${Number(value.toFixed(0))} kcal`;
+  return value === null ? "Unavailable" : `${roundNutritionForDisplay(value, 0)} kcal`;
 }
 
 function FoodThumbnail({ src }: { src: string }) {
@@ -1370,7 +1371,7 @@ function SummaryCard({
     <div className={`rounded-2xl border border-white/10 bg-white/5 p-4 ${prominent ? "sm:col-span-2 lg:col-span-1" : ""}`}>
       <p className="text-xs font-medium text-blue-100/70">{label}</p>
       <p className="mt-1 text-lg font-semibold text-white">
-        {consumed === null ? "Unavailable" : `${Number(consumed.toFixed(1))} ${unit}`}
+        {consumed === null ? "Unavailable" : `${roundNutritionForDisplay(consumed)} ${unit}`}
         {incomplete && consumed !== null ? " · partial" : ""}
       </p>
       <p className="mt-1 text-xs text-blue-100/60">
@@ -1636,10 +1637,10 @@ function FoodLogRow({
 }
 
 function quantityLabel(quantity: number, unit: string) {
-  return `${Number(quantity.toFixed(3))} ${unit}`;
+  return `${roundNutritionForDisplay(quantity, 3)} ${unit}`;
 }
 
 function subtotalValue(value: number | null, incomplete: boolean) {
-  const formatted = value === null ? "Unavailable" : `${Number(value.toFixed(1))} g`;
+  const formatted = value === null ? "Unavailable" : `${roundNutritionForDisplay(value)} g`;
   return incomplete && value !== null ? `partial ${formatted}` : formatted;
 }

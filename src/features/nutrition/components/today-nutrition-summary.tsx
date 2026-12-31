@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import {
   getRemainingCalories,
+  roundNutritionForDisplay,
   summarizeFoodLogs,
 } from "@/domain/nutrition/calculations";
 import type {
@@ -29,12 +30,12 @@ function MacroProgress({
       <div className="text-xs">
         <span className="block font-medium text-deep-ocean">{label}</span>
         <span className="mt-1 block break-words text-slate-600">
-          {consumed === null ? "—" : `${Number(consumed.toFixed(1))} g`}
+          {consumed === null ? "—" : `${roundNutritionForDisplay(consumed)} g`}
           {incomplete ? " · partial" : ""}
           {target === null ? "" : ` / ${target} g`}
         </span>
       </div>
-      {target !== null && consumed !== null && (
+      {target !== null && target > 0 && consumed !== null && (
         <div
           className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-blue-50"
           role="progressbar"
@@ -172,19 +173,19 @@ export function TodayNutritionSummary({
                 <p className="mt-1 text-2xl font-semibold text-midnight">
                   {calories === null
                     ? "Calories unavailable"
-                    : `${summary.incomplete.calories ? "Partial · " : ""}${Number(calories.toFixed(0)).toLocaleString("en-US")} kcal`}
+                    : `${summary.incomplete.calories ? "Partial · " : ""}${roundNutritionForDisplay(calories, 0).toLocaleString("en-US")} kcal`}
                 </p>
                 <p className="mt-1 text-sm text-slate-600">
                   {targets
                     ? remaining === null
                       ? "Remaining unavailable"
-                      : `${Number(remaining.toFixed(0)).toLocaleString("en-US")} kcal remaining`
+                      : `${roundNutritionForDisplay(remaining, 0).toLocaleString("en-US")} kcal remaining`
                     : "No daily calorie target"}
                 </p>
                 {calorieTarget !== null && (
                   <p className="mt-1 text-xs text-slate-500">
                     Daily target{" "}
-                    {Number(calorieTarget.toFixed(0)).toLocaleString("en-US")} kcal
+                    {roundNutritionForDisplay(calorieTarget, 0).toLocaleString("en-US")} kcal
                   </p>
                 )}
               </div>

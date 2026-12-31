@@ -47,6 +47,29 @@ describe("dashboard nutrition summary", () => {
     expect(html).not.toContain(">Partial · 0 kcal</p>");
   });
 
+  it("does not render macro progress bars when valid macro targets are zero", () => {
+    const html = renderToStaticMarkup(createElement(TodayNutritionSummary, {
+      logs: [food],
+      targets: { calories: 1000, protein_g: 0, carbohydrates_g: 250, fat_g: 0 },
+    }));
+
+    expect(html).toContain("5 g / 0 g");
+    expect(html).toContain("2 g / 0 g");
+    expect(html).not.toContain('aria-label="Protein consumed"');
+    expect(html).not.toContain('aria-label="Fat consumed"');
+  });
+
+  it("rounds stored fractional macro totals consistently for display", () => {
+    const html = renderToStaticMarkup(createElement(TodayNutritionSummary, {
+      logs: [{ ...food, protein_g: 1.15, carbohydrates_g: 2.25, fat_g: 1.15 }],
+      targets: { calories: 1000, protein_g: 120, carbohydrates_g: 250, fat_g: 70 },
+    }));
+
+    expect(html).toContain("1.2 g / 120 g");
+    expect(html).toContain("2.3 g / 250 g");
+    expect(html).toContain("1.2 g / 70 g");
+  });
+
   it("announces nutrition loading failures as alerts", () => {
     const html = renderToStaticMarkup(createElement(TodayNutritionSummary, {
       logs: [],

@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-31 Correct nutrition rounding and zero-target progress
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `332ad06518092473357c5aeaae4b70486cfd5489`, matching `origin/main`. `.serena/` was not accessed. |
+| Calculation and date review | Food-log snapshots and quantities use three-decimal storage precision; fractional quantity scaling and aggregation matched that contract. Tracker/dashboard date selection uses the profile timezone and exact local date; the focused date suite passed coverage for timezone rollover and DST boundaries. No calculation or wrong-day defect was found in those paths. |
+| Reproduced issues and fixes | `toFixed(1)` under-rounded stored `1.150 g` to `1.1 g`; display formatting now uses a tie-safe precision helper and renders `1.2 g`. `convertEstimateQuantity(0.072, "oz", "lb")` returned `0.004` from `toFixed(3)` where the storage contract yields `0.005`; it now uses `roundNutrition`. Dashboard bars for zero-valued macro targets emitted invalid `aria-valuemax="0"`; the dashboard now omits those bars and retains the target text, matching the tracker. |
+| Focused tests | The 11 nutrition/date/profile suites passed 73/73. New assertions cover 37.5 g scaling from a 100 g basis, positive and negative fractional ounce conversion, positive/negative/whole-number display rounding, and zero macro targets. The zero-target and unit-conversion regressions failed before their respective fixes. |
+| Release verification | With `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321` and fake public placeholder keys, `npm run verify:release` passed lint, typecheck, 641 tests across 131 files, Next.js 16.5.3 production build, 4/4 disposable-runner guard checks, and 25/25 HTTP smoke checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Limits and remaining gates | No database was used. Workout completion/set-race migration runtime verification and remaining two-user Auth/RLS checks still need an already available disposable local Supabase/Auth stack with synthetic accounts. No hosted service, production data, or secret was accessed. |
+
 ## 2026-12-31 Guard profile and check-in RPC signature parity
 
 | Check | Result |

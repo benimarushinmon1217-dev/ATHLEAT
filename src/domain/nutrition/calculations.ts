@@ -13,6 +13,14 @@ export function roundNutrition(value: number) {
   return Math.round((value + Number.EPSILON) * factor) / factor;
 }
 
+export function roundNutritionForDisplay(value: number, decimalPlaces = 1) {
+  const factor = 10 ** decimalPlaces;
+  const scaledValue = value * factor;
+  const correction =
+    Math.sign(scaledValue) * Number.EPSILON * Math.max(1, Math.abs(scaledValue));
+  return Math.round(scaledValue + correction) / factor;
+}
+
 export function calculateNutrientsForQuantity(
   nutrients: Nutrients,
   quantity: number,

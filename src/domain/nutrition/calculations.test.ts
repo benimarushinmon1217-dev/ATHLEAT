@@ -4,6 +4,7 @@ import {
   calculateNutrientsForQuantity,
   getRemainingCalories,
   roundNutrition,
+  roundNutritionForDisplay,
   summarizeFoodLogs,
 } from "@/domain/nutrition/calculations";
 import type { FoodLog, Nutrients } from "@/domain/nutrition/types";
@@ -74,6 +75,28 @@ describe("nutrition calculations", () => {
     });
   });
 
+  it("scales fractional gram quantities to the stored three-decimal precision", () => {
+    expect(
+      calculateNutrientsForQuantity(
+        {
+          calories: 255.123,
+          proteinG: 12.345,
+          carbohydratesG: 28.677,
+          fatG: 9.876,
+        },
+        37.5,
+        100,
+        "g",
+        "g",
+      ),
+    ).toEqual({
+      calories: 95.671,
+      proteinG: 4.629,
+      carbohydratesG: 10.754,
+      fatG: 3.704,
+    });
+  });
+
   it("preserves unavailable nutrients instead of inventing values", () => {
     expect(
       calculateNutrientsForQuantity(
@@ -97,6 +120,14 @@ describe("nutrition calculations", () => {
         "g",
       ).calories,
     ).toBe(50);
+  });
+
+  it("rounds stored nutrients correctly at display precision", () => {
+    expect(roundNutritionForDisplay(1.149)).toBe(1.1);
+    expect(roundNutritionForDisplay(1.15)).toBe(1.2);
+    expect(roundNutritionForDisplay(1234.15)).toBe(1234.2);
+    expect(roundNutritionForDisplay(-1.15)).toBe(-1.2);
+    expect(roundNutritionForDisplay(1234.5, 0)).toBe(1235);
   });
 
   it.each([0, 0.0001, -1, 10001, Number.NaN, Number.POSITIVE_INFINITY])(
