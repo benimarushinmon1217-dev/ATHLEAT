@@ -1,3 +1,10 @@
+# 2026-12-31 Refresh dependency security baseline
+
+- **Checkout** Clean `main` at `657c6d557f60c84c6bdbfc7b25e8212bca0f9660`, matching `origin/main`; no release or test process was running. `.serena/` was not accessed.
+- **Audit** `npm audit --json` and `npm audit --omit=dev --json` both reported zero vulnerabilities across 696 dependency entries (60 production, 588 development, 117 optional, with npm's categories overlapping). `npm ls --depth=0` succeeded. Package/lock root names and versions match, and direct runtime/development dependency declarations match.
+- **Release metadata** No `license` field or tracked top-level license/copying file exists. The license remains an owner decision; no license was selected or added.
+- **Next gate** The workout completion/set-race migration remains the next technical blocker. Apply and exercise it only against an already available disposable local Supabase database with synthetic accounts; current CLI/database unavailability is recorded in the preceding source-contract entry.
+
 # 2026-12-31 Guard workout set completion race migration source contract
 
 - **Checkout** Started from clean `main` at `379eecb526b1a9ed7eebac38bd7f10e2aeb2da48`, matching `origin/main`. `.serena/` was not accessed.

@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Refresh dependency security baseline
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `657c6d557f60c84c6bdbfc7b25e8212bca0f9660`, matching `origin/main`; `.serena/` was not accessed. |
+| Advisories | `npm audit --json` and `npm audit --omit=dev --json` both exited successfully and reported zero vulnerabilities at info, low, moderate, high, and critical severities. npm reported 696 dependency entries (60 production, 588 development, and 117 optional; categories overlap). |
+| Installed tree and lockfile | `npm ls --depth=0` succeeded. `package.json` and lockfile root name/version matched; direct dependency and devDependency declarations matched. No dependency update was warranted. |
+| License metadata | `package.json` has no `license` field, and Git tracks no `LICENSE` or `COPYING` file. Selecting an open-source license remains an owner decision. |
+| Scope | This was a dependency/metadata audit only; no application code, database, account, provider, or secret was changed or accessed. |
+
 ## 2026-12-31 Guard workout set completion race migration source contract
 
 | Check | Result |
