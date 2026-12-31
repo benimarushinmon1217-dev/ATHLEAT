@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Protect login retry behavior
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `30f6a5cbf4631111be2d4398d202658b3c9c8bb7`, matching `origin/main`. `.serena/` was not accessed. |
+| Coverage addition | Added source contracts for clearing stale callback feedback before sign-in, staying on the form after failed authentication, and redirecting only on successful sign-in. No application source defect was reproduced. |
+| Focused tests | `npm exec vitest -- run src/features/auth/components/login-form.test.ts src/features/auth/components/register-form.test.ts src/features/auth/components/password-recovery-contract.test.ts src/app/auth/callback/route.test.ts src/features/auth/schemas.test.ts` passed 17/17 across 5 files. |
+| Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 704 tests across 142 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase and authenticated browser/external-provider checks were skipped. |
+| Limits | These source contracts do not verify live Auth or confirmation email behavior. No hosted service, production data, account, secret, or provider was accessed. |
+
 ## 2026-12-31 Recheck workout set race migration
 
 | Check | Result |
@@ -9,6 +19,7 @@
 | Focused tests | `npm exec vitest -- run src/features/workouts/completed-set-race-migration-contract.test.ts` passed 4/4. |
 | Runtime blocker | `supabase` and `psql` are unavailable; loopback port 54321 is closed. The migration and concurrent update/delete checks were not run. Apply/test only on an already available disposable local Supabase database with synthetic accounts. |
 | Report commit CI | Report commit `433c502d9c13841a37f1685013de13ee91a83df8` passed GitHub Actions [run 53039523428](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53039523428) on that exact SHA. |
+| Latest report commit CI | Follow-up report `30f6a5cbf4631111be2d4398d202658b3c9c8bb7` passed GitHub Actions [run 53039744785](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53039744785) on that exact SHA. |
 | Limits | Source tests do not prove transaction/concurrency behavior. No tool installation, hosted service, production data, account, secret, or provider access occurred. |
 
 ## 2026-12-31 Recheck account export boundaries

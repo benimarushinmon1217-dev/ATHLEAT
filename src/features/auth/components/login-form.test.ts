@@ -21,3 +21,32 @@ describe("login password guidance", () => {
     expect(passwordFieldSource).toContain('placeholder = "At least 8 characters"');
   });
 });
+
+describe("login submission recovery", () => {
+  it("clears stale callback feedback before attempting authentication", () => {
+    const handlerStart = loginFormSource.indexOf("async function onSubmit(");
+    const handlerEnd = loginFormSource.indexOf("\n  return (", handlerStart);
+    const handler = loginFormSource.slice(handlerStart, handlerEnd);
+
+    expect(loginFormSource).toContain("We couldn’t verify that email link.");
+    expect(handler.indexOf('setFeedback("");')).toBeGreaterThanOrEqual(0);
+    expect(handler.indexOf('setFeedback("");')).toBeLessThan(handler.indexOf("try {"));
+    expect(handler).toContain("supabase.auth.signInWithPassword(values)");
+  });
+
+  it("keeps failed sign-ins on the form and redirects only after success", () => {
+    const handlerStart = loginFormSource.indexOf("async function onSubmit(");
+    const handlerEnd = loginFormSource.indexOf("\n  return (", handlerStart);
+    const handler = loginFormSource.slice(handlerStart, handlerEnd);
+    const errorBranch = handler.indexOf("if (error)");
+    const feedback = handler.indexOf("setFeedback(getAuthErrorMessage(error))", errorBranch);
+    const errorReturn = handler.indexOf("return;", errorBranch);
+    const redirect = handler.indexOf("router.replace(nextPath)");
+
+    expect(feedback).toBeGreaterThan(errorBranch);
+    expect(errorReturn).toBeGreaterThan(feedback);
+    expect(redirect).toBeGreaterThan(errorReturn);
+    expect(handler).toContain("catch (error)");
+    expect(handler).toContain("setFeedback(getAuthErrorMessage(error));");
+  });
+});
