@@ -123,6 +123,27 @@ describe("loadProfileWizardData nutrition targets", () => {
     });
   });
 
+  it("scopes every profile wizard read to the supplied user", async () => {
+    const calls = { profiles: [] as string[], goals: [] as string[], daily_targets: [] as string[], body_measurements: [] as string[] };
+    const queries = {
+      profiles: createQuery(null, calls.profiles),
+      goals: createQuery(null, calls.goals),
+      daily_targets: createQuery(activeTarget, calls.daily_targets),
+      body_measurements: createQuery({ value: 72.5 }, calls.body_measurements),
+    };
+    const supabase = {
+      from: vi.fn((table: keyof typeof queries) => queries[table]),
+    } as unknown as SupabaseClient<Database>;
+
+    const result = await loadProfileWizardData(supabase, activeTarget.user_id);
+
+    expect(calls.profiles).toContain(`eq:id:${activeTarget.user_id}`);
+    expect(calls.goals).toContain(`eq:user_id:${activeTarget.user_id}`);
+    expect(calls.daily_targets).toContain(`eq:user_id:${activeTarget.user_id}`);
+    expect(calls.body_measurements).toContain(`eq:user_id:${activeTarget.user_id}`);
+    expect(result.data.currentWeightKg).toBe(72.5);
+  });
+
   it("uses the target version effective during the selected local day", async () => {
     const calls: string[] = [];
     const query = {

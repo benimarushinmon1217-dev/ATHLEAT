@@ -1,3 +1,11 @@
+# 2026-12-31 Assert profile wizard owner filters
+
+- **Checkout** Started from clean `main` at `876076603dd05912f2f6b0c08a8c395135818fab`, matching `origin/main`. `.serena/` was not accessed.
+- **Coverage addition** Added a synthetic regression asserting `loadProfileWizardData` scopes profile, goal, active-target, and latest-weight reads to the supplied user, and maps the latest weight value. No application source defect was reproduced.
+- **Focused tests** `npm exec vitest -- run src/features/profile/data.test.ts src/features/profile/profile-data-migration-contract.test.ts src/features/profile/defaults.test.ts src/features/profile/components/profile-wizard.test.ts` passed 22/22 across 4 files.
+- **Release gate** With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 699 tests across 141 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits and next gate** Synthetic owner predicates do not establish effective RLS or authenticated behavior. The local Supabase CLI/disposable database remains unavailable. No hosted service, production data, account, secret, or provider was accessed.
+
 # 2026-12-31 Cover meal-plan read paths
 
 - **Checkout** Started from clean `main` at `d17f737f4f0eefc9f1da3cac734f21c68c1d1e59`, matching `origin/main`. `.serena/` was not accessed.
