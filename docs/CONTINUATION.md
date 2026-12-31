@@ -1,3 +1,11 @@
+# 2026-12-31 Meal-plan RPC access contracts
+
+- **Checkout** Started from clean main at 16448349e74e919fb55e448ec3bb21dd24eeca6b; fetched origin/main matched. Work is isolated on codex/meal-plan-rpc-contracts. .serena/ was absent and untouched.
+- **Finding and change** The meal-plan SQL source already used caller-scoped invoker functions, but existing offline contracts did not assert the full access boundary. Strengthened contracts for day copy, week copy, and meal-plan conversion to verify auth.uid(), owner filtering, SECURITY INVOKER with an empty search_path, and execute grants only to authenticated.
+- **Focused tests** Meal-plan copy and conversion contract suites passed 14/14. These inspect repository SQL and mock caller RPCs; they did not connect to a database.
+- **Release verification** npm run verify:release passed lint, typecheck, 558 tests across 107 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase settings. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Next** Effective hosted grants and authenticated copy/convert flows remain unverified. Workout-race migration and signed-in journeys need an already available disposable Supabase/Auth stack with synthetic accounts; the latest recorded local check found no CLI, no psql, no Docker containers, and a closed port 54321. Hosted schema reconciliation still requires protected backup/restore.
+
 # 2026-12-31 Intelligence cancellation before quota and reply
 
 - **Checkout** Started from clean main at 65f17f82c11bd54be70aa72653d06a5b53b61085; fetched origin/main matched. Work is isolated on codex/intelligence-abort-before-quota. .serena/ was absent and untouched.

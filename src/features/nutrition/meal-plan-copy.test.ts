@@ -95,11 +95,15 @@ describe("copy migration contract", () => {
       new URL("../../../supabase/migrations/20261205017000_copy_meal_plans.sql", import.meta.url),
       "utf8",
     );
-    expect(sql).toContain("security invoker");
+    expect(sql).toMatch(/create function public\.copy_meal_plans[\s\S]*?security invoker\s+set search_path = ''/);
+    expect(sql).toContain("v_user_id uuid := auth.uid()");
+    expect(sql).toContain("if v_user_id is null then");
     expect(sql).toContain("source.user_id = v_user_id and source.planned_date = p_source_date");
     expect(sql).toContain("source.planned_servings, source.ingredients, source.id");
     expect(sql).toContain("create unique index meal_plans_copy_identity_idx");
     expect(sql).toMatch(/on conflict \(user_id, planned_date, copied_from_plan_id\)\s+where copied_from_plan_id is not null do nothing/);
+    expect(sql).toContain("revoke all on function public.copy_meal_plans(date, date) from public, anon, authenticated");
+    expect(sql).toContain("grant execute on function public.copy_meal_plans(date, date) to authenticated");
     expect(sql).not.toContain("food_logs");
   });
 
@@ -108,11 +112,15 @@ describe("copy migration contract", () => {
       new URL("../../../supabase/migrations/20261205020000_copy_meal_plan_week.sql", import.meta.url),
       "utf8",
     );
-    expect(sql).toContain("security invoker");
+    expect(sql).toMatch(/create function public\.copy_meal_plan_week[\s\S]*?security invoker\s+set search_path = ''/);
+    expect(sql).toContain("v_user_id uuid := auth.uid()");
+    expect(sql).toContain("if v_user_id is null then");
     expect(sql).toContain("for day_offset in 0..6 loop");
     expect(sql).toContain("p_source_week_start + day_offset");
     expect(sql).toContain("p_target_week_start + day_offset");
     expect(sql).toContain("p_target_week_start + 6 > v_today + 365");
+    expect(sql).toContain("revoke all on function public.copy_meal_plan_week(date, date) from public, anon, authenticated");
+    expect(sql).toContain("grant execute on function public.copy_meal_plan_week(date, date) to authenticated");
     expect(sql).not.toContain("food_logs");
   });
 });

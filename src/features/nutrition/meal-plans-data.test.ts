@@ -58,10 +58,12 @@ describe("meal plan conversion migration contract", () => {
     const insert = sql.indexOf("insert into public.food_logs");
     expect(claim).toBeGreaterThan(0);
     expect(insert).toBeGreaterThan(claim);
-    expect(sql).toContain("security invoker");
+    expect(sql).toMatch(/create function public\.log_meal_plan\(p_plan_id uuid\)[\s\S]*?security invoker\s+set search_path = ''/);
+    expect(sql).toContain("v_user_id uuid := auth.uid()");
     expect(sql).toContain("user_id = v_user_id and planned_date <= v_today");
     expect(sql).toContain("returning * into v_plan");
     expect(sql).toContain("round(food.quantity * v_plan.planned_servings / v_plan.recipe_servings, 3)");
+    expect(sql).toContain("revoke all on function public.log_meal_plan(uuid) from public, anon, authenticated");
     expect(sql).toContain("grant execute on function public.log_meal_plan(uuid) to authenticated");
   });
 });

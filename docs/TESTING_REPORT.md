@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Meal-plan RPC access contracts
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean main at 16448349e74e919fb55e448ec3bb21dd24eeca6b; fetched origin/main matched. Work was isolated on codex/meal-plan-rpc-contracts. .serena/ was absent. |
+| Contract coverage | Day copy, week copy, and meal-plan conversion tests assert auth.uid(), owner scoping, invoker mode, empty search_path, and authenticated-only execute grants. |
+| Focused tests | Meal-plan copy and conversion suites passed 14/14. No database was contacted. |
+| npm run verify:release | Passed lint, typecheck, 558 tests across 107 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with the CI's synthetic loopback Supabase settings. |
+| Scope and remaining gate | No live Supabase or provider was used. Effective hosted grants and authenticated copy/convert behavior remain unverified; the local CLI/Auth stack is unavailable. |
+
 ## 2026-12-31 Intelligence cancellation before quota and reply
 
 | Check | Result |
