@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Public table RLS inventory
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `571460c52432a5b9571fb5c9aeb2bf5ed02ce682`, matching `origin/main`; `.serena/` was absent and untouched. |
+| Contract coverage | Added an offline inventory that finds all 18 public tables created in repository migrations and requires each to enable RLS and define at least one policy. No SQL source defect was found. |
+| Focused tests | `npm run test -- src/lib/supabase/public-table-rls-inventory.test.ts` passed 2/2. No database was contacted. |
+| `npm run verify:release` | Passed lint, typecheck, 569 tests across 111 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped. |
+| Scope and remaining gate | No hosted Supabase or production data was used. Effective policies, grants, and authenticated RLS behavior remain unverified without the disposable local database/Auth stack. |
+
 ## 2026-12-31 Saved meal migration contract
 
 | Check | Result |
@@ -8,6 +18,7 @@
 | Contract coverage | Added migration assertions for authenticated owner policies, no update grant, bounded recipe fields and JSON ingredient arrays, and alignment with the app's 100-ingredient limit. No SQL source defect was found. |
 | Focused tests | `npm run test -- src/features/nutrition/saved-meal-migration-contract.test.ts` passed 2/2. No database was contacted. |
 | `npm run verify:release` | Passed lint, typecheck, 567 tests across 110 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. |
+| GitHub CI | Run [52911759023](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52911759023) passed `npm ci` and `npm run verify:release` on commit `571460c`. |
 | Scope and remaining gate | No hosted Supabase, production data, or external provider was used. `supabase` and `psql` are unavailable, Docker reports no running containers, and `127.0.0.1:54321` refuses connections; live RLS/Auth behavior remains blocked. |
 
 ## 2026-12-31 Food favorites migration contract
