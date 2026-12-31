@@ -8,6 +8,7 @@
 | Coverage addition | Added source contracts for clearing stale callback feedback before sign-in, staying on the form after failed authentication, and redirecting only on successful sign-in. No application source defect was reproduced. |
 | Focused tests | `npm exec vitest -- run src/features/auth/components/login-form.test.ts src/features/auth/components/register-form.test.ts src/features/auth/components/password-recovery-contract.test.ts src/app/auth/callback/route.test.ts src/features/auth/schemas.test.ts` passed 17/17 across 5 files. |
 | Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 704 tests across 142 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase and authenticated browser/external-provider checks were skipped. |
+| Commit and CI | Committed and safely pushed as `c7bfd480bba0db5486732b58b985aec47a4def4b`; GitHub Actions [run 53040223030](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53040223030) passed on that exact SHA. |
 | Limits | These source contracts do not verify live Auth or confirmation email behavior. No hosted service, production data, account, secret, or provider was accessed. |
 
 ## 2026-12-31 Recheck workout set race migration
