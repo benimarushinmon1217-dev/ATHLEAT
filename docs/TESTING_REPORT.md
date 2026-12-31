@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Saved meal migration contract
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `2cb81a9ce754f9c78a8edbe5add8e5cc8aed73b0`, matching `origin/main`; `.serena/` was absent and untouched. |
+| Contract coverage | Added migration assertions for authenticated owner policies, no update grant, bounded recipe fields and JSON ingredient arrays, and alignment with the app's 100-ingredient limit. No SQL source defect was found. |
+| Focused tests | `npm run test -- src/features/nutrition/saved-meal-migration-contract.test.ts` passed 2/2. No database was contacted. |
+| `npm run verify:release` | Passed lint, typecheck, 567 tests across 110 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. |
+| Scope and remaining gate | No hosted Supabase, production data, or external provider was used. `supabase` and `psql` are unavailable, Docker reports no running containers, and `127.0.0.1:54321` refuses connections; live RLS/Auth behavior remains blocked. |
+
 ## 2026-12-31 Food favorites migration contract
 
 | Check | Result |
@@ -8,7 +18,9 @@
 | Contract coverage | Added migration assertions for owner RLS and table grants, custom-food composite ownership, bounded portions, and the final provider allowlist after local-food support. No SQL source defect was found. |
 | Focused tests | `npm run test -- src/features/nutrition/favorite-food-migration-contract.test.ts` passed 3/3. No database was contacted. |
 | `npm run verify:release` | Passed lint, typecheck, 565 tests across 109 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. |
-| Scope and remaining gate | No hosted Supabase, production data, or external provider was used. `supabase` and `psql` are unavailable, Docker reports no running containers, and `127.0.0.1:54321` refuses connections; live RLS/Auth behavior remains blocked. |
+| GitHub CI | Run [52911207446](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52911207446) passed `npm ci` and `npm run verify:release` on commit `2cb81a9`. |
+| Scope and remaining gate | No hosted Supabase, production data, or external provider was used. `supabase` and `psql` are unavailable, Docker reports no running containers, and `127.0.0.1:54321` refuses connections; live RLS behavior remains blocked. |
+
 
 ## 2026-12-31 Auth signup trigger security contract
 

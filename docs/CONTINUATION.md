@@ -1,9 +1,18 @@
+# 2026-12-31 Saved meal migration contract
+
+- **Checkout** Continued on clean `main` at `2cb81a9ce754f9c78a8edbe5add8e5cc8aed73b0`, matching `origin/main`; `.serena/` was absent and untouched.
+- **Finding and change** Saved-meal actions already scope reads and writes to the authenticated user, but the table migration lacked focused contract coverage. Added assertions for authenticated owner policies, no update grant, bounded name/servings, valid JSON ingredient arrays, and agreement with the app's 100-ingredient limit. No SQL was changed or applied.
+- **Focused tests** `npm run test -- src/features/nutrition/saved-meal-migration-contract.test.ts` passed 2/2.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 567 tests across 110 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values.
+- **Scope and next gate** No hosted Supabase, production data, or external provider was used. `supabase` and `psql` are unavailable, Docker has no running containers, and `127.0.0.1:54321` refuses connections; live RLS/Auth behavior remains blocked. Hosted schema reconciliation still requires protected backup/restore.
+
 # 2026-12-31 Food favorites migration contract
 
 - **Checkout** Continued on clean `main` at `c4a3c8c5e8ac5445f0ad8112f34ae828a2682683`, matching `origin/main`; `.serena/` was absent and untouched.
 - **Finding and change** Favorite action tests covered authenticated writes, but no focused migration contract verified owner RLS, custom-food composite ownership, bounded portions, or the final provider list after local-food support. Added source-only assertions for those boundaries. No SQL was changed or applied.
 - **Focused tests** `npm run test -- src/features/nutrition/favorite-food-migration-contract.test.ts` passed 3/3.
 - **Release verification** `npm run verify:release` passed lint, typecheck, 565 tests across 109 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values.
+- **GitHub CI** Run [52911207446](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52911207446) passed `npm ci` and `npm run verify:release` on commit `2cb81a9`.
 - **Scope and next gate** No hosted Supabase, production data, or external provider was used. `supabase` and `psql` are unavailable, Docker has no running containers, and `127.0.0.1:54321` refuses connections; live RLS/Auth behavior remains blocked. Hosted schema reconciliation still requires protected backup/restore.
 
 # 2026-12-31 Auth signup trigger security contract
