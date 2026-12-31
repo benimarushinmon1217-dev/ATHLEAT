@@ -1,3 +1,11 @@
+# 2026-12-31 Audit account deletion and recovery lifecycle
+
+- **Checkout** Continued from clean `main` at `c5db85226169fc6b95412d7d07bb00ec3c7227f3`, matching `origin/main`; `.serena/` was not accessed.
+- **Source review** The request RPC is authenticated, idempotent, and uses a seven-day deadline. Cancellation is owner-scoped and closes at `clock_timestamp()` equality; purge is service-role-only, selects due rows in a bounded `FOR UPDATE SKIP LOCKED` batch of 50, removes dependent workout rows before deleting the Auth user, and returns only a count to the bearer-protected no-store route. The settings UI explains UTC deadline, recovery, server configuration, and provider backup retention; data export remains available while a request is pending. No source defect was reproduced.
+- **Focused tests** `npm run test -- src/features/account-deletion/actions.test.ts src/features/account-deletion/panel.test.ts src/features/account-deletion/availability.test.ts src/app/api/cron/account-deletions/route.test.ts src/features/account/account-deletion-migration-contract.test.ts src/features/account/data-export.test.ts src/app/api/account/export/route.test.ts` passed 44/44 across seven files.
+- **Runtime limits** `supabase` and `psql` are unavailable, Docker is installed with no running containers, and loopback port 54321 is closed. The earlier synthetic local lifecycle result remains recorded in the existing historical report; no fresh Auth, RLS, timing/concurrency, or purge run was possible here. No hosted service, production data, or secret was accessed.
+- **Next gate** Repeat the request/cancel/expiry/purge lifecycle and verify two-user isolation only on an already available disposable local Supabase database with synthetic accounts. Hosted scheduler and Auth/email settings, provider backup retention, and owner-approved privacy/terms decisions remain open.
+
 # 2026-12-31 Guard workout trigger privilege scope
 
 - **Checkout** Continued from clean `main` at `e527eb36d0eeae9ba23f0a59fb24acac1bef1567`, matching `origin/main`; `.serena/` was not accessed.

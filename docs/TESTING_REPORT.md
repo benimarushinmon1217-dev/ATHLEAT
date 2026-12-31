@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Audit account deletion and recovery lifecycle
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `c5db85226169fc6b95412d7d07bb00ec3c7227f3`, matching `origin/main`; `.serena/` was not accessed. |
+| Source review | Confirmed authenticated/idempotent seven-day requests, owner-scoped cancellation closed at the exact deadline, service-role-only bounded purge, dependency deletion order, timing-safe bearer gate, sanitized no-store response, and visible recovery/export guidance. No source defect was reproduced. |
+| Focused tests | Seven account-deletion, cron, export, and route suites passed 44/44. |
+| Limits | Supabase CLI and `psql` are unavailable, no Docker containers are running, and loopback 54321 is closed. This pass did not run Auth, RLS, deadline concurrency, or purge integration. Prior synthetic local lifecycle results remain in the historical entries below. No hosted service, production data, or secret was accessed. |
+
 ## 2026-12-31 Guard workout trigger privilege scope
 
 | Check | Result |
