@@ -4,6 +4,7 @@
 - **Finding and change** The broad workout migration test checked RLS presence and generic owner-filter presence, but did not validate the authenticated CRUD grant and per-action owner policy for each user-owned table. Added a source-only contract covering `custom_exercises`, `workouts`, `workout_exercises`, and `workout_sets`, including active-workout predicates on exercise/set mutations. No SQL was changed or applied.
 - **Focused tests** `npm run test -- src/features/workouts/workout-table-access-migration-contract.test.ts` passed 2/2.
 - **Release verification** `npm run verify:release` passed lint, typecheck, 579 tests across 116 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped.
+- **GitHub CI** Run [52916454463](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52916454463) passed `npm ci` and `npm run verify:release` on commit `04d84fd`.
 - **Scope and next gate** No database or hosted service was contacted. Effective grants and cross-user RLS behavior remain unverified without the disposable local Supabase/Auth stack.
 
 # 2026-12-31 Meal-plan table access contract
