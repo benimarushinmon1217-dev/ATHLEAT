@@ -8,7 +8,7 @@
 | Change | Initial schedule and saved-routine load failures now render `role="alert"`. |
 | Focused test | `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 10/10. |
 | `npm run verify:release` | Passed lint, typecheck, 622 tests across 127 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
-| GitHub CI | Pending on the code commit. |
+| GitHub CI | Run [52938390079](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52938390079) passed `npm ci` and `npm run verify:release` on `c7cd651`. |
 | Scope and remaining gate | No hosted service was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists. |
 
 ## 2026-12-31 Announce deletion purge misconfiguration promptly
