@@ -1,3 +1,10 @@
+# 2026-12-31 Measure dashboard nutrition macro layout
+
+- **Checkout** Started from clean `main` at `63a36f5742ff25ac187da05d3ffb7476bc7b70e5`, matching `origin/main`. The preceding auth audit’s exact-SHA CI passed as GitHub Actions [run 53022819014](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53022819014). `.serena/` was not accessed.
+- **Visual method** Rendered the actual `TodayNutritionSummary` with synthetic props in a temporary, local-only Next route using existing Chromium and Playwright. The fixture used the dashboard’s outer width/padding and was deleted after capture; no account or app auth flow was used.
+- **Measurements** Tested 320, 375, 430, 768, and 800 CSS-pixel widths under blue, dark, and wellness themes (15 layouts / 45 macro label-value pairs). `documentElement.scrollWidth` equaled the viewport each time. At 320px the macro area stacked vertically; at 768px each of three columns was 210px wide and at 800px 220.7px. Every label’s bounding box ended before its corresponding value began. Captured screenshots showed readable labels and values. No overlap reproduced, so no source change was indicated; the earlier screenshot may reflect an older layout, but its source revision cannot be confirmed here.
+- **Limits and next gates** This is a synthetic component-level browser check, not a signed-in dashboard, live data, authenticated shell, or pixel comparison against the earlier screenshot. Disposable Supabase/Auth, provider, scheduler, and owner-decision gates remain open. No hosted service, production data, secret, or external provider was accessed.
+
 # 2026-12-31 Recheck auth proxy and redirect boundaries
 
 - **Checkout** Started from clean `main` at `0ae626182e91bd0aa501f166883b98d6a3563258`, matching `origin/main`. `.serena/` was not accessed.

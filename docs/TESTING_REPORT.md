@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Measure dashboard nutrition macro layout
+
+| Check | Result |
+| --- | --- |
+| Starting checkout and CI | Clean `main` at `63a36f5742ff25ac187da05d3ffb7476bc7b70e5`, matching `origin/main`. GitHub Actions [run 53022819014](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53022819014) passed on that exact SHA. `.serena/` was not accessed. |
+| Visual harness | Rendered the actual `TodayNutritionSummary` with synthetic props in a temporary local Next route, using existing Chromium and Playwright. Matched the dashboard’s outer width/padding. Removed the route after capture; no real account or data was used. |
+| Viewports and themes | Tested 320, 375, 430, 768, and 800 CSS pixels in blue, dark, and wellness themes (15 layouts, 45 macro label/value pairs). `documentElement.scrollWidth` matched viewport width in all 15. The macro layout stacked at 320px; at 768px each of three columns measured 210px and at 800px 220.7px. Every label box ended before its value box began, and screenshots showed readable content. No overlap reproduced; no source change was needed. The prior screenshot may predate current layout, but its source revision is unknown. |
+| Limits | Synthetic component rendering does not prove signed-in dashboard behavior, live data, authenticated shell layout, or pixel match with the earlier screenshot. No hosted service, production data, secret, or provider was accessed. |
+
 ## 2026-12-31 Recheck auth proxy and redirect boundaries
 
 | Check | Result |
