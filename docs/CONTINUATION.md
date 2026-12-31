@@ -1,3 +1,11 @@
+# 2026-12-31 Cover saved food favorite reads
+
+- **Checkout** Started from clean `main` at `5bcef56110e44bc3292a08e67b54a22fb9f188d2`, matching `origin/main`. `.serena/` was not accessed.
+- **Coverage gap and tests** `loadFavoriteFoods` had no direct tests. Added synthetic coverage for the owner filter, newest-first/provider/id ordering, default and explicit limits, provider identity and serving-unit mapping, and query-error propagation with an empty failed-read result. The Nutrition page already forwards favorite availability separately. No application defect was reproduced; no application source changed.
+- **Focused tests** `npm exec vitest -- run src/features/nutrition/favorite-foods-data.test.ts src/features/nutrition/favorite-food-actions.test.ts src/features/nutrition/food-discovery.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 34/34 across 4 files.
+- **Release gate** With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 695 tests across 141 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Limits and next gate** Mocked favorite reads do not prove effective RLS or authenticated reuse in Nutrition. The disposable local Supabase/Auth environment remains unavailable. No hosted service, production data, account, secret, or provider was accessed.
+
 # 2026-12-31 Cover saved meal reads
 
 - **Checkout** Started from clean `main` at `784cdddc709c2a11eaf35f135ed81a357deae15d`, matching `origin/main`. `.serena/` was not accessed.
