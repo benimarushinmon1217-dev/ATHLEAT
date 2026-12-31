@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Fail fast for queued food searches after rate limits
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `7ac4bc0ce06c21e19865ffcf4a98295f6a2baba2`, matching `origin/main`; GitHub CI run [52946722796](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52946722796) passed. |
+| Audit and change | The authenticated route rejects USDA search; local Philippine results are checked first and packaged search calls Open Food Facts. Normalized successful queries are cached for five minutes, identical in-flight queries deduplicate, distinct requests are spaced by 6.1 seconds per process, and provider 429/503 responses start a 60-second cooldown. A reproduced issue left already queued distinct requests waiting each pacing slot after a 429. Cooldown now wakes the active wait and queued requests fail promptly without another provider fetch. |
+| Focused test | The new regression failed before the fix. `npm run test -- src/services/food-data/providers.test.ts` passed 21/21 after the fix. All provider responses were mocked. |
+| `npm run verify:release` | Passed lint, typecheck, 631 tests across 130 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
+| Scope and remaining gates | No external provider, hosted database, production data, or secrets were accessed. Authenticated/live-provider behavior and the workout completion race migration remain open. No Codex usage meter or schedule attachment control was exposed; no reset was requested and the paused hourly automation was not changed. |
+
 ## 2026-12-31 Announce Dashboard data-load failures promptly
 
 | Check | Result |

@@ -43,6 +43,23 @@ const pendingSearches = new Map<string, PendingSearch>();
 let searchRateLimitedUntil = 0;
 let nextSearchRequestAt = 0;
 let searchRequestQueue = Promise.resolve();
+const searchRateLimitWaiters = new Set<() => void>();
+
+function rateLimitError() {
+  return new FoodProviderError(
+    "Open Food Facts is temporarily rate-limiting requests. Try again later.",
+    429,
+  );
+}
+
+function throwIfSearchRateLimited() {
+  if (searchRateLimitedUntil > Date.now()) throw rateLimitError();
+}
+
+function startSearchRateLimitCooldown() {
+  searchRateLimitedUntil = Date.now() + SEARCH_RATE_LIMIT_COOLDOWN_MS;
+  for (const wake of [...searchRateLimitWaiters]) wake();
+}
 
 async function waitForSearchRequestSlot(signal?: AbortSignal) {
   const previous = searchRequestQueue;
@@ -56,19 +73,39 @@ async function waitForSearchRequestSlot(signal?: AbortSignal) {
     if (signal?.aborted) {
       throw signal.reason ?? new DOMException("The operation was aborted.", "AbortError");
     }
+    throwIfSearchRateLimited();
 
     const waitMs = nextSearchRequestAt - Date.now();
     if (waitMs > 0) {
       await new Promise<void>((resolve, reject) => {
-        const onAbort = () => {
-          clearTimeout(timeout);
-          reject(signal?.reason ?? new DOMException("The operation was aborted.", "AbortError"));
-        };
-        const timeout = setTimeout(() => {
-          signal?.removeEventListener("abort", onAbort);
+        const timeout: ReturnType<typeof setTimeout> = setTimeout(() => {
+          cleanup();
           resolve();
         }, waitMs);
+        const cleanup = () => {
+          clearTimeout(timeout);
+          signal?.removeEventListener("abort", onAbort);
+          searchRateLimitWaiters.delete(onRateLimit);
+        };
+        const fail = (error: unknown) => {
+          cleanup();
+          reject(error);
+        };
+        const onAbort = () => {
+          fail(
+            signal?.reason ?? new DOMException("The operation was aborted.", "AbortError"),
+          );
+        };
+        const onRateLimit = () => {
+          fail(rateLimitError());
+        };
+        searchRateLimitWaiters.add(onRateLimit);
         signal?.addEventListener("abort", onAbort, { once: true });
+        if (signal?.aborted) {
+          onAbort();
+        } else if (searchRateLimitedUntil > Date.now()) {
+          onRateLimit();
+        }
       });
     }
 
@@ -349,7 +386,7 @@ async function fetchOpenFoodFacts(
 
   if (!response.ok) {
     if (response.status === 429 || response.status === 503) {
-      searchRateLimitedUntil = Date.now() + SEARCH_RATE_LIMIT_COOLDOWN_MS;
+      startSearchRateLimitCooldown();
     }
     if (response.status === 404 && notFoundMessage) {
       throw new FoodProviderError(notFoundMessage, 404);
@@ -376,12 +413,7 @@ async function fetchOpenFoodFactsSearch(
   signal?: AbortSignal,
 ) {
   await waitForSearchRequestSlot(signal);
-  if (searchRateLimitedUntil > Date.now()) {
-    throw new FoodProviderError(
-      "Open Food Facts is temporarily rate-limiting requests. Try again later.",
-      429,
-    );
-  }
+  throwIfSearchRateLimited();
 
   const url = new URL(`${OPEN_FOOD_FACTS_BASE}/cgi/search.pl`);
   url.searchParams.set("search_terms", query);
@@ -417,12 +449,7 @@ export async function searchOpenFoodFacts(
   if (cached) searchCache.delete(key);
   const pending = pendingSearches.get(key);
   if (pending) return waitForSearch(key, pending, signal);
-  if (searchRateLimitedUntil > Date.now()) {
-    throw new FoodProviderError(
-      "Open Food Facts is temporarily rate-limiting requests. Try again later.",
-      429,
-    );
-  }
+  throwIfSearchRateLimited();
 
   const controller = new AbortController();
   const request = fetchOpenFoodFactsSearch(query, controller.signal);

@@ -1,3 +1,12 @@
+# 2026-12-31 Fail fast for queued food searches after rate limits
+
+- **Checkout** Started from clean `main` at `7ac4bc0ce06c21e19865ffcf4a98295f6a2baba2`, matching `origin/main`; GitHub CI run [52946722796](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52946722796) passed on this commit. `.serena/` and `.codex-attachments/` were not changed.
+- **Search audit** `/api/nutrition/search` authenticates, validates the query, rejects USDA search, and forwards cancellation. Local Philippine references are searched first; packaged lookup uses Open Food Facts only. Successful normalized queries are cached for five minutes and duplicate in-flight queries share one request. Distinct upstream searches are paced at 6.1 seconds per process; 429/503 responses start a 60-second cooldown. Search failures are returned with their provider status and announced as alerts in the tracker.
+- **Finding and change** Distinct searches already waiting in the pacing queue did not notice a new provider cooldown until their 6.1-second timer expired, so a burst of queued queries could take multiple slots to receive the known 429. The adapter now wakes the active queue waiter as soon as a mocked provider response starts a cooldown; following queued requests see the cooldown before taking another slot. No additional provider requests are sent.
+- **Focused test** The new deterministic mocked regression failed before the fix because the queued request remained pending. `npm run test -- src/services/food-data/providers.test.ts` passed 21/21 after the fix.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 631 tests across 130 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **Scope and remaining gates** All provider responses were deterministic mocks; no external provider, hosted Supabase, production data, or secrets were accessed. A Codex usage meter and schedule attachment control are not exposed here, so usage availability could not be read and the paused hourly automation was not changed. The workout completion race migration and authenticated/live-provider checks remain unresolved.
+
 # 2026-12-31 Announce Dashboard data-load failures promptly
 
 - **Checkout** Clean `main` at `e78773793fd291289f6a07d8be6918e78e467ce8`, matching `origin/main` after fetching the authorized ATHLEAT repository.

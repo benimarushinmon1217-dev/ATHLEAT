@@ -506,6 +506,42 @@ describe("local Philippines food search", () => {
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
+  it("rejects distinct searches already queued when a provider rate limit starts", async () => {
+    vi.resetModules();
+    const { searchOpenFoodFacts: freshSearch } = await import("./open-food-facts");
+    let resolveFirstResponse!: (response: Response) => void;
+    const firstResponse = new Promise<Response>((resolve) => {
+      resolveFirstResponse = resolve;
+    });
+    const fetchMock = vi.fn()
+      .mockReturnValueOnce(firstResponse)
+      .mockResolvedValue(json({ products: [] }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const first = freshSearch("queued cooldown first fixture");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(fetchMock).toHaveBeenCalledOnce();
+
+    const queued = freshSearch("queued cooldown second fixture");
+    let queuedError: unknown;
+    let queuedSettled = false;
+    void queued.catch((error: unknown) => {
+      queuedError = error;
+      queuedSettled = true;
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    resolveFirstResponse(json({ message: "temporarily limited" }, 429));
+    await expect(first).rejects.toMatchObject({ status: 429 });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(queuedSettled).toBe(true);
+    expect(queuedError).toMatchObject({ status: 429 });
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
   it("paces Open Food Facts searches at ten per minute and skips cancelled queued searches", async () => {
     vi.resetModules();
     const { searchOpenFoodFacts: freshSearch } = await import("./open-food-facts");
