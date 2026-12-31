@@ -8,6 +8,7 @@
 | Finding | A rejected saveProfileAndGoals Server Action escaped the Profile Wizard's pending transition. The new profile-specific wrapper returns neutral retry feedback so the transition can settle; the existing server result and validation behavior remain intact. |
 | Focused tests | npx vitest run src/features/profile/action-safety.test.ts src/features/profile/components/profile-wizard.test.ts src/features/profile/actions.test.ts passed 7/7. |
 | npm run verify:release | The first attempt stopped at build because Supabase build variables were unset. The rerun with the CI's synthetic loopback URL and placeholder key passed lint, typecheck, 556 tests across 107 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. |
+| GitHub CI | Run [52904773223](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52904773223) passed npm ci and npm run verify:release on commit 0fb4a8d. |
 | Other review | Existing Auth callback tests cover unsafe paths, exchange errors, and same-origin normalization. The durable AI quota migration's SQL security and per-user serialization were reviewed without finding a source defect. Neither review contacted a database or provider. |
 | Scope and remaining gate | No live Supabase, production data, or external provider was used. The latest local check found the Supabase CLI and psql unavailable, no Docker containers, and port 54321 closed, so migration/Auth integration remains blocked. |
 
