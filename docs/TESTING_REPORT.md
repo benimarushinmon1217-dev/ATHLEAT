@@ -8,6 +8,7 @@
 | Contract coverage | Day copy, week copy, and meal-plan conversion tests assert auth.uid(), owner scoping, invoker mode, empty search_path, and authenticated-only execute grants. |
 | Focused tests | Meal-plan copy and conversion suites passed 14/14. No database was contacted. |
 | npm run verify:release | Passed lint, typecheck, 558 tests across 107 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with the CI's synthetic loopback Supabase settings. |
+| GitHub CI | Run [52908274293](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52908274293) passed npm ci and npm run verify:release on commit 3a36b4c. |
 | Scope and remaining gate | No live Supabase or provider was used. Effective hosted grants and authenticated copy/convert behavior remain unverified; the local CLI/Auth stack is unavailable. |
 
 ## 2026-12-31 Intelligence cancellation before quota and reply

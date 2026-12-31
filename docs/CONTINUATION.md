@@ -4,6 +4,7 @@
 - **Finding and change** The meal-plan SQL source already used caller-scoped invoker functions, but existing offline contracts did not assert the full access boundary. Strengthened contracts for day copy, week copy, and meal-plan conversion to verify auth.uid(), owner filtering, SECURITY INVOKER with an empty search_path, and execute grants only to authenticated.
 - **Focused tests** Meal-plan copy and conversion contract suites passed 14/14. These inspect repository SQL and mock caller RPCs; they did not connect to a database.
 - **Release verification** npm run verify:release passed lint, typecheck, 558 tests across 107 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase settings. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **GitHub CI** Run [52908274293](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52908274293) passed npm ci and npm run verify:release on commit 3a36b4c.
 - **Next** Effective hosted grants and authenticated copy/convert flows remain unverified. Workout-race migration and signed-in journeys need an already available disposable Supabase/Auth stack with synthetic accounts; the latest recorded local check found no CLI, no psql, no Docker containers, and a closed port 54321. Hosted schema reconciliation still requires protected backup/restore.
 
 # 2026-12-31 Intelligence cancellation before quota and reply
