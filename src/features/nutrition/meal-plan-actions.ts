@@ -12,12 +12,13 @@ import { addCalendarDays, getLocalDateForTimeZone, isValidLocalDate } from "@/li
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const uuid = z.uuid();
-const planInput = z.object({
-  id: uuid,
+const planFields = z.object({
   date: z.string().refine(isValidLocalDate),
   meal: z.enum(mealTypes),
   servings: z.number().min(0.001).max(1000).transform(roundNutrition),
 });
+const planInput = planFields.extend({ id: uuid });
+const updatePlanInput = planInput.extend({ previous: planFields });
 const copyInput = z.object({
   sourceDate: z.string().refine(isValidLocalDate),
   targetDate: z.string().refine(isValidLocalDate),
@@ -72,19 +73,21 @@ export async function addMealPlan(input: unknown): Promise<NutritionActionResult
 }
 
 export async function updateMealPlan(input: unknown): Promise<NutritionActionResult> {
-  const parsed = planInput.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Choose a valid date, meal, and serving count." };
+  const parsed = updatePlanInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Refresh the planner and choose a valid date, meal, and serving count." };
   const user = await getAuthenticatedUser();
   if (!user) return { ok: false, error: "Sign in to edit meal plans." };
   const supabase = await createSupabaseServerClient();
-  const { id, date, meal, servings } = parsed.data;
+  const { id, date, meal, servings, previous } = parsed.data;
+  const stalePlan = "This plan changed or is no longer available. Refresh the planner.";
   const [today, plan] = await Promise.all([
     loadToday(supabase, user.id),
-    supabase.from("meal_plans").select("ingredients, recipe_servings, planned_date")
+    supabase.from("meal_plans").select("ingredients, recipe_servings")
       .eq("id", id).eq("user_id", user.id).maybeSingle(),
   ]);
-  if (plan.error || !plan.data) return { ok: false, error: "This plan is unavailable." };
-  if (!today || (date !== plan.data.planned_date && date < today) || date > addCalendarDays(today, 365)) {
+  if (plan.error) return { ok: false, error: "This plan is unavailable." };
+  if (!plan.data) return { ok: false, error: stalePlan };
+  if (!today || (date !== previous.date && date < today) || date > addCalendarDays(today, 365)) {
     return { ok: false, error: "Choose today or a future date within 365 days for rescheduling." };
   }
   const ingredients = mealIngredientsSchema.safeParse(plan.data.ingredients);
@@ -93,8 +96,11 @@ export async function updateMealPlan(input: unknown): Promise<NutritionActionRes
   }
   const { data, error } = await supabase.from("meal_plans")
     .update({ planned_date: date, meal_type: meal, planned_servings: servings })
-    .eq("id", id).eq("user_id", user.id).select("id").maybeSingle();
-  if (error || !data) return { ok: false, error: "The plan could not be updated." };
+    .eq("id", id).eq("user_id", user.id)
+    .eq("planned_date", previous.date).eq("meal_type", previous.meal).eq("planned_servings", previous.servings)
+    .select("id").maybeSingle();
+  if (error) return { ok: false, error: "The plan could not be updated." };
+  if (!data) return { ok: false, error: stalePlan };
   refreshPlans();
   return { ok: true };
 }

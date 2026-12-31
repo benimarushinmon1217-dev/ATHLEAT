@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-30 stale meal plan edit protection
+
+| Check | Result |
+| --- | --- |
+| Regression | Three new checks reproduced missing original-value filters, generic feedback on a zero-row update, and acceptance of an edit without original values. All three passed after the fix. |
+| Focused tests | All 20 meal plan action, copy and data tests passed. The edit checks cover owner scoping, original date, meal and servings, refresh guidance, and missing original values. |
+| Prior local release gate | At `5b586e9` (parent `b8f732e`), passed lint, typecheck, 542 tests across 103 files, production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with synthetic loopback settings. This does not verify the patch on current `main`. |
+| Current-main PR gate | PR #1 at `8fab257` (CI run #86) passed lint, typecheck, 545 tests across 104 files, production build, all 4 disposable-runner guards, and production HTTP smoke. |
+| Scope | The disposable Auth endpoint was unreachable. The authenticated two-tab flow and live database concurrency remain unverified. |
+
 ## 2026-12-30 profile/check-in RPC access contract
 
 | Check | Result |

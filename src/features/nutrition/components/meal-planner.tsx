@@ -97,19 +97,21 @@ export function MealPlanner({
     });
   }
 
-  function submit(event: FormEvent<HTMLFormElement>, planId?: string) {
+  function submit(event: FormEvent<HTMLFormElement>, plan?: PlannedMeal) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const input = {
-      id: planId ?? data.get("recipe"),
+      id: plan?.id ?? data.get("recipe"),
       date: data.get("date"),
       meal: data.get("meal"),
       servings: Number(data.get("servings")),
     };
-    run(
-      () => planId ? updateMealPlan(input) : addMealPlan(input),
-      planId ? "Meal plan updated." : `Meal planned for ${input.date}.`,
-    );
+    if (plan) {
+      const previous = { date: plan.planned_date, meal: plan.meal_type, servings: plan.planned_servings };
+      run(() => updateMealPlan({ ...input, previous }), "Meal plan updated.");
+    } else {
+      run(() => addMealPlan(input), `Meal planned for ${input.date}.`);
+    }
   }
 
   function copyDay(event: FormEvent<HTMLFormElement>) {
@@ -234,7 +236,7 @@ export function MealPlanner({
                       <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">
                         {plan.name} · <span className="capitalize">{plan.meal_type}</span> · {plan.planned_servings} serving(s)
                       </summary>
-                      <form onSubmit={(event) => submit(event, plan.id)}>
+                      <form key={`${plan.planned_date}:${plan.meal_type}:${plan.planned_servings}`} onSubmit={(event) => submit(event, plan)}>
                         <fieldset disabled={pending} className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
                           <PlanFields plan={plan} date={date} today={today} />
                           <Button type="submit" variant="outline" className="min-h-11">Update plan</Button>

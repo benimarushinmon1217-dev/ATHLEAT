@@ -1,3 +1,9 @@
+# 2026-12-30 stale meal plan edit protection
+
+- The meal planner submits the original date, meal and servings with each edit. The save matches all three values and the signed-in owner in the update. If the plan changed or disappeared, the planner asks the user to refresh.
+- The prior local verification at `5b586e9` (parent `b8f732e`) passed 20 focused tests and `npm run verify:release` with 542 tests across 103 files, lint, typecheck, production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Those are historical results from that older checkout. The re-applied patch passed current-main CI on PR #1 at `8fab257` (run #86): lint, typecheck, 545 tests across 104 files, production build, all 4 disposable-runner guards, and production HTTP smoke.
+- The disposable Auth endpoint was unreachable from that session. Verify with two signed-in tabs on the disposable stack. Save in one tab, then submit from the older tab and confirm the newer values remain.
+
 # 2026-12-30 profile/check-in RPC access contract
 
 - **Change** Added a focused offline migration contract for all four profile and check-in RPCs that the application still calls. It checks `SECURITY DEFINER`, an empty `search_path`, identity from `auth.uid()`, unauthenticated rejection, and execute grants restricted to `authenticated` after revoking `PUBLIC` and `anon`.
