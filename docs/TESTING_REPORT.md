@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Recheck tab icon branding
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `9d7f040b265dbfd078282014f4ae3fb08ea64660`, matching `origin/main`. `.serena/` was not accessed. |
+| Finding | Root metadata and manifest identify ATHLEAT; icon paths target the checked-in ATHLEAT pulse PNGs, and the 192×192 image visually shows that mark. No app-source or asset reference to MLN was found. No change was warranted. |
+| Focused tests | `npm exec vitest -- run src/app/manifest.test.ts src/app/root-layout.test.ts` passed 3/3 across 2 files. |
+| CI | GitHub Actions [run 53041522623](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53041522623) passed `npm run verify:release` on exact SHA `9d7f040b265dbfd078282014f4ae3fb08ea64660`. |
+| Limits | Prior local Chromium evidence checks the repository route, not deployed caches or an old dev server. No deployment or hosted service was accessed. |
+
 ## 2026-12-31 Protect login retry behavior
 
 | Check | Result |

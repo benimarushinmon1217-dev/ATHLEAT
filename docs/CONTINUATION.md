@@ -1,3 +1,10 @@
+# 2026-12-31 Recheck tab icon branding
+
+- **Checkout** Rechecked clean `main` at `9d7f040b265dbfd078282014f4ae3fb08ea64660`, matching `origin/main`. `.serena/` was not accessed.
+- **Finding** Root metadata names ATHLEAT and points to the ATHLEAT icon; the manifest names ATHLEAT and references the checked-in 192×192 and 512×512 ATHLEAT icons. The 192×192 PNG visibly contains the ATHLEAT pulse mark. `MLN` appears in historical testing notes only, not app source or asset references. No mismatch remains in the repository, so no speculative asset change was made.
+- **Existing evidence** The same source and assets have a recorded local headless Chromium `/login` route check, ATHLEAT page title/application name, no MLN text, and HTTP 200 for favicon, manifest, and icon routes.
+- **Limits and next gate** This cannot establish what a deployed browser, stale dev server, CDN, or cached favicon currently shows. No deployment or hosted service was accessed. Continue with the next reproducible user-facing defect; keep hosted Auth/RLS, local database migration concurrency, and owner/operations decisions open.
+
 # 2026-12-31 Protect login retry behavior
 
 - **Checkout** Started from clean `main` at `30f6a5cbf4631111be2d4398d202658b3c9c8bb7`, matching `origin/main`. `.serena/` was not accessed.
