@@ -1,3 +1,13 @@
+# 2026-12-31 Audit account deletion grace lifecycle
+
+- **Checkout** Clean `main` at `260f8bbaf884a4a7a9a15026662d61ea7d809e84`, matching `origin/main`. `.serena/` was not accessed.
+- **Lifecycle review** Requests are authenticated and idempotent by `(user_id)`; retries keep the original deadline. The authenticated user can keep signing in, export account data, or cancel before `delete_after`. Cancellation requires `delete_after > clock_timestamp()` and purge uses `delete_after <= clock_timestamp()`, so exact equality closes cancellation and makes the request purge-eligible. Request/cancel derive `auth.uid()`; RLS allows owner-only reads; the purge RPC is service-role-only and the cron route also requires its configured bearer token. No data is deleted before purge.
+- **Focused evidence** Existing focused account-deletion tests passed 23/23 across five files. The synthetic integration fixture asserts a 168-hour duration, anonymous-request rejection, two-user isolation, and overdue purge, but does not exercise active-request replay or exact-deadline equality.
+- **Runtime blocker** The fixture was not run in this Cloud session: `supabase`, `psql`, and `pg_isready` are unavailable, Docker has no running containers, and ports 54321–54324 have no listeners. No database or hosted service was accessed.
+- **Timing nuance** PostgreSQL `timestamptz + interval '7 days'` can differ from 168 elapsed hours in a DST-observing session timezone. The repository does not set the database session timezone, so this is a configuration-dependent risk, not a proven current-runtime defect. Do not change migration history; if the product requires exactly 168 hours regardless of database timezone, use an additive migration after local disposable verification.
+- **Usage snapshot** Signed-in host reading at 2026-12-31 14:14 UTC (22:14 Asia/Manila): 10% remained in the five-hour window, 65% in the weekly window, and no reset credits were available. This is not a live Cloud-side reading.
+- **Next check** On an already available disposable local Supabase stack with synthetic accounts, run `tests/integration/supabase-phase03.mjs` with added request-replay and exact-deadline cancellation/purge assertions; inspect `SHOW timezone` and exercise a deadline spanning DST in a DST-observing session and UTC. This was a read-only audit with no source changes, so the full release gate was not rerun.
+
 # 2026-12-31 Preserve workout loads across unit changes
 
 - **Checkout** Started from clean `main` at `2cc8ade9d2e0661dba3f1271aa37b9a0cbb62dfb`, matching `origin/main`. Read the installed Next.js client/server components guide before editing the routine editor. `.serena/` was not accessed.

@@ -1,5 +1,17 @@
 # Testing report
 
+## 2026-12-31 Audit account deletion grace lifecycle
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `260f8bbaf884a4a7a9a15026662d61ea7d809e84`, matching `origin/main`. `.serena/` was not accessed. |
+| Boundary and retry behavior | The request deadline is `now() + interval '7 days'`. Cancellation requires `delete_after > clock_timestamp()` and purge selects `delete_after <= clock_timestamp()`, so exact equality belongs to purge. A user ID primary key and `ON CONFLICT (user_id) DO NOTHING` preserve the original deadline on repeated requests. Settings uses the same strict `deadline > Date.now()` check before rendering cancellation. |
+| Authorization and cleanup | Request/cancel RPCs require `auth.uid()` and are granted only to `authenticated`; RLS permits owner-only request reads. Settings is behind the authenticated app layout; account export requires an authenticated user. Purge requires `auth.role() = 'service_role'` and is granted only to service role; the cron route also checks a configured bearer secret before constructing its server-key client. Workout routine/exercise children are removed before Auth-user deletion; owner data otherwise cascades through `auth.users`. |
+| Focused tests | Existing focused account-deletion tests passed 23/23 across five files. The synthetic integration fixture checks a 168-hour duration, anonymous request rejection, two-user isolation, and overdue purge, but not repeated active requests or exact equality at the deadline. No new tests were added. |
+| Runtime blocker | The two-user fixture was not run here. `supabase`, `psql`, and `pg_isready` are unavailable; Docker has no running containers and ports 54321–54324 have no listeners. No database, hosted service, or production cleanup was invoked. |
+| DST nuance and next check | PostgreSQL `timestamptz + interval '7 days'` can differ from 168 elapsed hours in a DST-observing session timezone. The repo does not set the DB session timezone, so current-runtime impact is unverified. On an already available disposable local stack, inspect `SHOW timezone`, test active request replay and exact-deadline cancellation/purge, and exercise a DST-spanning deadline in both UTC and a DST-observing session. If ATHLEAT guarantees 168 elapsed hours independent of DB timezone, add an additive migration using `interval '168 hours'` and verify it locally before commit. |
+| Usage and release gate | Signed-in host usage snapshot at 2026-12-31 14:14 UTC: five-hour 10% remaining, weekly 65% remaining, no reset credits. This read-only audit made no source change; the long release gate was not rerun. |
+
 ## 2026-12-31 Improve auth contrast and focus
 
 | Check | Result |
