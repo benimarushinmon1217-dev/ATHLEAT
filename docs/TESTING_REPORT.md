@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Meal-plan table access contract
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued on clean `main` at `27b9d5c29953e081182b112f973bfcf1c4a72d4c`; `.serena/` was absent and untouched. |
+| Contract coverage | Added source-only assertions for RLS, initial client-role revokes, authenticated CRUD grants, the update-column allowlist, and all four owner-scoped policies. No SQL source defect was found. |
+| Focused tests | `npm run test -- src/features/nutrition/meal-plan-table-migration-contract.test.ts` passed 2/2. No database was contacted. |
+| `npm run verify:release` | Passed lint, typecheck, 577 tests across 115 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped. |
+| Scope and remaining gate | No hosted service or production data was contacted. Effective grants and live owner isolation remain unverified until a disposable local Supabase/Auth stack is available. |
+
 ## 2026-12-31 Public responsive and offline browser recheck
 
 | Check | Result |

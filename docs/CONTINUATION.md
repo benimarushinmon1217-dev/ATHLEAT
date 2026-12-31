@@ -1,3 +1,11 @@
+# 2026-12-31 Meal-plan table access contract
+
+- **Checkout** Continued on clean `main` at `27b9d5c29953e081182b112f973bfcf1c4a72d4c`; `.serena/` was absent and untouched.
+- **Finding and change** `meal_plans` already has authenticated CRUD grants and owner-scoped policies, but existing tests covered logging and copy behavior rather than the base table's complete access boundary. Added a source-only contract for RLS, the limited update-column grant, and all four owner policies. No SQL was changed or applied.
+- **Focused tests** `npm run test -- src/features/nutrition/meal-plan-table-migration-contract.test.ts` passed 2/2.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 577 tests across 115 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped.
+- **Scope and next gate** No database or hosted service was contacted. Effective grants and live owner isolation remain unverified because the disposable local Supabase/Auth stack is unavailable.
+
 # 2026-12-31 Public responsive and offline browser recheck
 
 - **Checkout** Continued on `main` at `86c12e0e1c7096a6dfa7ec66a6fb9a59066a08a1`, matching `origin/main`; `.serena/` was absent and untouched.
