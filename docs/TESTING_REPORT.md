@@ -8,6 +8,7 @@
 | Source review | Calendar/dashboard filters align with source indexes for food-log dates, completed workouts, schedule dates, meal-plan dates, daily-target effective dates, and measurement dates/types. No missing source index was reproduced. |
 | Focused tests | `npm exec vitest -- run src/features/calendar/calendar-window.test.ts src/features/calendar/calendar-page-feedback.test.ts src/features/workouts/schedule-migration-contract.test.ts src/features/workouts/schedule-data.test.ts src/features/nutrition/meal-plan-table-migration-contract.test.ts src/features/profile/profile-data-migration-contract.test.ts src/features/workouts/data.test.ts` passed 26/26 across 7 files. |
 | CI | GitHub Actions [run 53038330631](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53038330631) passed `npm run verify:release` on exact SHA `90c450fefbe21d80d3ea4d4b385ad1b3e6937e7b`. |
+| Report commit CI | Report commit `55fe358c1db6ad6e5847ecfdafc61d395a3783aa` passed GitHub Actions [run 53038591197](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53038591197) on that exact SHA. |
 | Limits | Source review does not establish representative query plans or authenticated behavior. The local Supabase CLI/disposable database remains unavailable. No hosted service, production data, account, secret, or provider was accessed. |
 
 ## 2026-12-31 Verify rest timer storage fallback
