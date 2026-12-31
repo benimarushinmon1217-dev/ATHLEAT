@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-31 Audit authentication and RLS contracts
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `76102358a88c7eb67cd8ec336d490f7665478f51`, matching `origin/main`; GitHub Actions run [52953098944](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52953098944) passed. |
+| Auth flow review | Reviewed register/login, session refresh, callback, logout, forgot/reset password, server-side `getAuthenticatedUser`, and representative protected routes/actions. Safe-relative redirects and account-neutral reset success are present. Authenticated server paths use `auth.getUser()`; the proxy uses `getClaims()` and forwards refresh cookies. |
+| Profile/RLS/RPC review | Reviewed profile ownership and `save_profile_and_goals`, major user-owned public tables, SECURITY DEFINER grants/search paths, signup trigger, and metric-default migration. The profile trigger is created before the later direct-API revoke; no grant was changed. Latest profile default is `metric` and does not rewrite existing preferences. Static source contracts do not prove runtime RLS isolation or signup-trigger execution. |
+| Focused synthetic tests | The focused auth/profile/RLS/migration command passed 55/55 across 12 files. It includes mocked flow tests and migration-source contracts; it did not use a database or hosted service. |
+| Unverified gates | `supabase` and `psql` are unavailable, Docker has no running containers, and port 54321 is unavailable. Two-user RLS isolation, trigger execution after the revoke migration, and live session behavior remain unverified. No hosted data, secrets, database, or grants were accessed. |
+| Automation | The hourly automation remains paused with inherited environment selection empty. No scheduler attachment control is available in this task, so it was left paused. |
+
 ## 2026-12-31 Audit account deletion and recovery window
 
 | Check | Result |
