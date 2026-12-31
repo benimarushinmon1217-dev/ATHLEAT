@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   addCalendarDays,
   addCalendarMonths,
+  getMiddleOfLocalDateUtc,
   getStartOfLocalDateUtc,
   getLocalDateForTimeZone,
   isValidLocalDate,
@@ -60,5 +61,18 @@ describe("local date handling", () => {
 
   it("rejects a local calendar date skipped by a timezone change", () => {
     expect(() => getStartOfLocalDateUtc("2011-12-30", "Pacific/Apia")).toThrow(RangeError);
+  });
+
+  it("chooses a timestamp inside the selected local day across extreme offsets and skipped dates", () => {
+    const cases = [
+      ["2026-11-06", "Pacific/Kiritimati"],
+      ["2026-03-08", "America/Los_Angeles"],
+      ["2011-12-29", "Pacific/Apia"],
+    ] as const;
+
+    for (const [localDate, timeZone] of cases) {
+      const middle = getMiddleOfLocalDateUtc(localDate, timeZone);
+      expect(getLocalDateForTimeZone(middle, timeZone)).toBe(localDate);
+    }
   });
 });

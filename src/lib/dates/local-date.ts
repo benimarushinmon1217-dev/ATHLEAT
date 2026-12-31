@@ -102,3 +102,28 @@ export function getStartOfLocalDateUtc(localDate: string, timeZone: string) {
 
   throw new RangeError(`Local date ${localDate} does not exist in ${timeZone}.`);
 }
+
+export function getMiddleOfLocalDateUtc(localDate: string, timeZone: string) {
+  const start = getStartOfLocalDateUtc(localDate, timeZone);
+  let nextDate = addCalendarDays(localDate, 1);
+  let end: Date;
+
+  // A timezone can skip a whole calendar date when its offset changes.
+  // Use the next date that exists to find the end of this local day.
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    try {
+      end = getStartOfLocalDateUtc(nextDate, timeZone);
+      return new Date(start.getTime() + (end.getTime() - start.getTime()) / 2);
+    } catch (error) {
+      if (
+        !(error instanceof RangeError) ||
+        !error.message.startsWith("Local date ")
+      ) {
+        throw error;
+      }
+      nextDate = addCalendarDays(nextDate, 1);
+    }
+  }
+
+  throw new RangeError(`Could not find the end of local date ${localDate} in ${timeZone}.`);
+}

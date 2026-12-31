@@ -7,7 +7,7 @@ import { estimatedMealSchema } from "@/features/nutrition/estimated-meal-schema"
 import type { NutritionActionResult } from "@/features/nutrition/actions";
 import {
   getLocalDateForTimeZone,
-  getStartOfLocalDateUtc,
+  getMiddleOfLocalDateUtc,
   isValidLocalDate,
 } from "@/lib/dates/local-date";
 import { getAuthenticatedUser } from "@/lib/auth/server";
@@ -47,10 +47,7 @@ export async function logEstimatedMeal(
   if (!isValidLocalDate(parsed.data.localDate)) {
     return failure("Select a valid local calendar date.");
   }
-  const loggedAt = new Date(
-    getStartOfLocalDateUtc(parsed.data.localDate, profile.timezone).getTime() +
-      12 * 60 * 60 * 1000,
-  );
+  const loggedAt = getMiddleOfLocalDateUtc(parsed.data.localDate, profile.timezone);
   if (
     getLocalDateForTimeZone(loggedAt, profile.timezone) !==
       parsed.data.localDate ||

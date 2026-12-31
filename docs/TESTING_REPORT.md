@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-31 Preserve historical meal dates across timezone offsets
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `c0eeebcfdc02254023810aeecdcd1695b98254c5`, matching `origin/main`; `.serena/` was not accessed. |
+| Cross-audit | Reviewed auth/onboarding, Philippine food search and repeated requests, meal log/edit/delete and displayed totals, AI configuration/failure handling, workout creation/set completion and Progress aggregation, account-deletion UI, and mobile source/markup. No other reproducible defect was identified in these source/test paths. This did not prove live Auth/RLS, database concurrency, or pixel layout. |
+| Finding and fix | Historical standard, saved, and estimated meals used the selected local day’s UTC start plus 12 hours. In UTC+14 this instant belongs to the next local date, causing a valid past-day meal to be rejected. Added `getMiddleOfLocalDateUtc`, based on actual local-day boundaries, and changed all three historical meal paths to use it. |
+| Focused tests | `npm exec vitest -- run src/lib/dates/local-date.test.ts src/features/nutrition/actions.test.ts src/features/nutrition/estimated-actions.test.ts src/features/nutrition/saved-meal-actions.test.ts` passed 29/29 across four files. Tests cover UTC+14, a 23-hour DST date, and a skipped calendar date. |
+| Release gate | Initial run without public Supabase variables stopped during build with `SupabaseConfigurationError`; no live integration was attempted. With loopback-only placeholder URL/key values, `npm run verify:release` passed lint, typecheck, 677 tests across 136 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Limits and next gate | `supabase` and `psql` are unavailable and Docker has no running containers, so migration `20261230110000_protect_completed_workout_set_races.sql` and database-backed account-deletion boundaries were not rehearsed. Auth/RLS isolation, authenticated pixel-level mobile behavior, hosted AI/provider config, scheduler, and license/support/privacy decisions remain open. No hosted service, production data, provider, or secret was accessed. |
+
 ## 2026-12-31 Guard CI workflow permission boundaries
 
 | Check | Result |

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { getLocalDateForTimeZone, getStartOfLocalDateUtc } from "@/lib/dates/local-date";
+import { getLocalDateForTimeZone, getMiddleOfLocalDateUtc } from "@/lib/dates/local-date";
 import { getAuthenticatedUser } from "@/lib/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -203,7 +203,7 @@ export async function logFood(
   // Historical entries need an instant within the selected local calendar day.
   const loggedAt = localDate === today
     ? now
-    : new Date(getStartOfLocalDateUtc(localDate, profile.timezone).getTime() + 12 * 60 * 60 * 1000);
+    : getMiddleOfLocalDateUtc(localDate, profile.timezone);
   if (getLocalDateForTimeZone(loggedAt, profile.timezone) !== localDate) {
     return failure("That calendar date does not exist in your profile timezone.");
   }

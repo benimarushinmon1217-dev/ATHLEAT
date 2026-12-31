@@ -14,7 +14,7 @@ import type { NutritionActionResult } from "@/features/nutrition/actions";
 import { getAuthenticatedUser } from "@/lib/auth/server";
 import {
   getLocalDateForTimeZone,
-  getStartOfLocalDateUtc,
+  getMiddleOfLocalDateUtc,
   isValidLocalDate,
 } from "@/lib/dates/local-date";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -113,7 +113,7 @@ export async function logReusableMeal(input: unknown): Promise<NutritionActionRe
   if (targetDate > today) return { ok: false, error: "Choose today or an earlier date." };
   const loggedAt = targetDate === today
     ? now
-    : new Date(getStartOfLocalDateUtc(targetDate, timezone).getTime() + 12 * 60 * 60 * 1000);
+    : getMiddleOfLocalDateUtc(targetDate, timezone);
   if (getLocalDateForTimeZone(loggedAt, timezone) !== targetDate) {
     return { ok: false, error: "The selected date does not exist in your timezone." };
   }
