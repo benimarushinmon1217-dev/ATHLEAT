@@ -1,3 +1,10 @@
+# 2026-12-31 Guard workout dashboard CTA destinations
+
+- **Checkout** Started from clean `main` at `62af54b8fdb537bb7f0b372e2748c1e5c4ccd147`, matching `origin/main`; its exact-SHA CI run 53025406553 passed. `.serena/` was not accessed.
+- **Journey contract** The dashboard CTA changes between `/workouts#start-workout-name` and `/workouts#active-workout-heading`, which are the start form and active session heading IDs in `WorkoutTracker`. The component test previously only covered the error state. Added checks for empty/start and active/resume links and the error fallback `/workouts`. Focused suite `npm exec vitest -- run src/features/workouts/components/workout-dashboard-summary.test.ts` passed 2/2.
+- **Release gate** With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 679 tests across 136 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and provider checks were skipped.
+- **Limits and next gate** The link contract is component/source evidence; it does not test an authenticated live session. Workout set race runtime verification still needs an already available disposable local Supabase database with synthetic accounts; Supabase CLI/`psql` are unavailable and Docker has no running containers. No hosted service, production data, account, secret, or provider was accessed.
+
 # 2026-12-31 Strengthen workout set race migration contract
 
 - **Checkout** Started from clean `main` at `a2b905227007a6b0ad56d113d5c52cf1db0a6f39`, matching `origin/main`. `.serena/` was not accessed.
