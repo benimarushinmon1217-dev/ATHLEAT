@@ -1,3 +1,12 @@
+# 2026-12-31 Align sign-in password guidance
+
+- **Checkout** Started from clean `main` at `f30a8f80ddb176e929bae19372023e5d5710a6c8`, matching `origin/main`. No unrelated work was present; `.serena/` was not accessed.
+- **Finding and fix** On the login page, Chromium showed “At least 8 characters” even though `loginSchema` accepts any non-empty password; the existing schema test confirms `pass` is accepted. `PasswordField` now accepts a placeholder override. Login says “Enter your password”; registration and reset keep the eight-character hint.
+- **Focused tests** `npm run test -- src/features/auth/components/login-form.test.ts src/features/auth/schemas.test.ts` passed 5/5, including the new login-copy contract and existing short-password schema coverage.
+- **Release gate** `npm run verify:release` passed with fake loopback-only Supabase public settings: lint, typecheck, 635 tests across 131 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. An initial run without the required public settings stopped at build; it did not contact Supabase.
+- **Browser evidence and limits** Local Chromium/Playwright reproduced the old hint before the fix. Afterward, login validation and the visibility toggle worked at 320px, registration’s email/length/confirmation errors appeared at 390px, and forgot-password invalid-email feedback appeared at 320px. No horizontal overflow, page errors, Auth requests, or off-origin requests occurred. `/reset-password` redirected signed-out users to login with `next=/reset-password`; the route could not be exercised with a session because `supabase` CLI and a local port 54321 listener are unavailable. Only invalid synthetic values were entered; no valid credentials, account, email, hosted service, or production data was used.
+- **Next gate** Verify the reset callback and update-password submission only with an already available disposable local Auth stack and synthetic account. Keep hosted Auth, email delivery, and production data out of this check.
+
 # 2026-12-31 Clarify nutrition CSV export scope
 
 - **Checkout** Reviewed clean `main` at `30a27f68cc926a9da6b49f9dbff0671cd2bf1ef4`, matching `origin/main`; GitHub Actions run [52959992493](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52959992493) passed on this SHA before the copy change.

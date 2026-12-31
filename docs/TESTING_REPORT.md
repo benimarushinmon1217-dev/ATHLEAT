@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-31 Align sign-in password guidance
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `f30a8f80ddb176e929bae19372023e5d5710a6c8`, matching `origin/main`. |
+| Reproduced mismatch | Local Chromium showed “At least 8 characters” on login although `loginSchema` accepts any non-empty password; the existing schema test accepts `pass`. The shared password field now supports a hint override, and login uses “Enter your password.” Registration and reset retain the minimum-length hint. |
+| Focused tests | `npm run test -- src/features/auth/components/login-form.test.ts src/features/auth/schemas.test.ts` passed 5/5. |
+| Release verification | With fake loopback-only Supabase public settings, `npm run verify:release` passed lint, typecheck, 635 tests across 131 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. A first run without public settings failed at build because `/onboarding` requires configuration; no Supabase request was made. |
+| Local browser checks | Post-fix headless Chromium/Playwright checked invalid login, registration, and forgot-password feedback at 320px and 390px, the password visibility control, and document width. There were no page errors, Auth requests, off-origin requests, or horizontal overflow. Signed-out `/reset-password` redirected to `/login?next=%2Freset-password`. |
+| Limits | No local Supabase CLI or port 54321 listener was available, so an authenticated reset session and successful password update were not tested. Only invalid synthetic values were used. No hosted Supabase, production data, secrets, or email delivery were accessed. |
+
 ## 2026-12-31 Clarify nutrition CSV export scope
 
 | Check | Result |

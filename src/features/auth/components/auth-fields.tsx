@@ -45,12 +45,14 @@ export function PasswordField({
   label = "Password",
   autoComplete = "current-password",
   id = "password",
+  placeholder = "At least 8 characters",
 }: {
   registration: UseFormRegisterReturn;
   error?: string;
   label?: string;
   autoComplete?: string;
   id?: string;
+  placeholder?: string;
 }) {
   const [visible, setVisible] = useState(false);
   const errorId = `${id}-error`;
@@ -72,7 +74,7 @@ export function PasswordField({
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
           className="h-11 w-full rounded-xl border border-border bg-white px-3.5 pr-12 text-sm text-midnight outline-none transition placeholder:text-slate-500 focus:border-electric focus:ring-4 focus:ring-electric/10 aria-invalid:border-destructive"
-          placeholder="At least 8 characters"
+          placeholder={placeholder}
         />
         <button
           type="button"

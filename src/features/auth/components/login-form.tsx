@@ -70,6 +70,7 @@ export function LoginForm({
         <PasswordField
           registration={form.register("password")}
           error={form.formState.errors.password?.message}
+          placeholder="Enter your password"
         />
       </div>
       <SubmitButton pending={form.formState.isSubmitting}>Sign in</SubmitButton>
