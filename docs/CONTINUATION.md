@@ -4,6 +4,7 @@
 - **Finding and change** Migration `20261205013000_expand_exercise_catalog.sql` seeds 14 new exercise slugs, but existing catalog coverage only asserted access grants. Added an offline contract for the exact slug set, uniqueness, the schema's unique slug key, and rerunnable `ON CONFLICT (slug) DO NOTHING` behavior.
 - **Focused tests** `npm run test -- src/features/workouts/exercise-catalog-seed-migration-contract.test.ts` passed 2/2. No SQL was applied and no database was contacted.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 606 tests across 123 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and providers were skipped.
+- **GitHub CI** Run [52923453046](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52923453046) passed `npm ci` and `npm run verify:release` on commit `6a3be06`.
 - **Scope and next gate** Seed rows were checked from repository SQL only. Actual migration execution and seed visibility remain unverified until an already available disposable local Supabase database is present.
 
 # 2026-12-31 Workout completion race migration gate

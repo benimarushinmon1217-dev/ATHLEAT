@@ -8,6 +8,7 @@
 | Change | Added an offline contract for all 14 exercise seed slugs, uniqueness, the schema's unique slug key, and rerunnable `ON CONFLICT (slug) DO NOTHING` behavior. The SQL migration was unchanged. |
 | Focused tests | `npm run test -- src/features/workouts/exercise-catalog-seed-migration-contract.test.ts` passed 2/2. |
 | `npm run verify:release` | Passed lint, typecheck, 606 tests across 123 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and provider stages were skipped. |
+| GitHub CI | Run [52923453046](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52923453046) passed `npm ci` and `npm run verify:release` on `6a3be06`. |
 | Scope and remaining gate | No database or hosted service was contacted. Migration application and live seed visibility remain blocked until an already available disposable local Supabase stack exists. |
 
 ## 2026-12-31 Workout completion race migration gate
