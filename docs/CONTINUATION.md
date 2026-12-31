@@ -4,6 +4,7 @@
 - **Finding and change** USDA and Open Food Facts detail adapters reject nonnumeric IDs before fetch, but there was no regression proving request-controlled path IDs cannot trigger provider calls. Added a synthetic `https://127.0.0.1:54321/admin` ID case for both adapters and asserted each rejects with 400 without calling `fetch`.
 - **Focused tests** `npm run test -- src/services/food-data/provider-detail-id-validation.test.ts` passed 2/2.
 - **Release verification** `npm run verify:release` passed lint, typecheck, 583 tests across 118 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks, including all public-route security-header assertions. Live Supabase, Auth, and external-provider stages were skipped.
+- **GitHub CI** Run [52918994790](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52918994790) passed `npm ci` and `npm run verify:release` on commit `906d609`.
 - **Scope and next gate** Tests stubbed `fetch`; no external provider, hosted service, or database was contacted. Live Auth/database/provider integration remains unverified.
 
 # 2026-12-31 Public route security headers
