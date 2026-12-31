@@ -1331,7 +1331,7 @@ function SetEditor({
         />
       </label>
       {localFeedback && (
-        <p role="status" className="col-span-2 text-xs font-medium text-destructive sm:col-span-4">
+        <p role="alert" className="col-span-2 text-xs font-medium text-destructive sm:col-span-4">
           {localFeedback}
         </p>
       )}

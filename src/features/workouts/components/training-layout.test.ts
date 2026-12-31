@@ -43,6 +43,18 @@ describe("training page layout", () => {
     expect(setEditor).toContain('name="notes"\n          disabled={pending || isPending}');
   });
 
+  it("announces failed workout set saves as alerts", () => {
+    const source = readSource("workout-tracker.tsx").replace(/\r\n/g, "\n");
+    const setEditor = source.slice(
+      source.indexOf("function SetEditor("),
+      source.indexOf("\nfunction CustomExerciseForm("),
+    );
+
+    expect(setEditor).toContain('<p role="alert" className="col-span-2 text-xs font-medium text-destructive sm:col-span-4">');
+    expect(setEditor).toContain("if (!result.ok) {\n        report(result.error);\n        return;\n      }");
+    expect(setEditor).toContain('report("The request could not be confirmed. Check your connection and try again.")');
+  });
+
   it("locks custom exercise fields while creation is pending", () => {
     const source = readSource("workout-tracker.tsx").replace(/\r\n/g, "\n");
     const customExercise = source.slice(source.indexOf("function CustomExerciseForm("), source.indexOf("\nfunction RestTimer("));

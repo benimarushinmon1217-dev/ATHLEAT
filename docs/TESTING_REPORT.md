@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Announce workout set save failures promptly
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued from `main` at `f020e8ff41a945c805fa300b1b7b820673705584`, matching `origin/main` before this change; the worktree was otherwise clean and `.serena/` was not changed. |
+| Change | Local workout set save errors now use `role="alert"`; ordinary success feedback remains separate. |
+| Focused test | `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 8/8; source assertions cover result-error and thrown-error paths and alert markup. |
+| `npm run verify:release` | Passed lint, typecheck, 610 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with synthetic loopback Supabase values. Live Supabase, authenticated browser, and provider stages were skipped. |
+| Scope and remaining gate | No database or hosted service was contacted. Set-save behavior against authenticated Supabase and the completed-workout race migration remain unverified without an already available disposable local stack. |
+
 ## 2026-12-31 Announce account deletion failures promptly
 
 | Check | Result |
@@ -8,6 +18,7 @@
 | Change | The account deletion panel now announces the explicit request failure as an alert while keeping confirmation notices as polite status messages. |
 | Focused test | `npm run test -- src/features/account-deletion/panel.test.ts` passed 5/5; rendered HTML checks the error alert and confirmation status. |
 | `npm run verify:release` | Passed lint, typecheck, 609 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with synthetic loopback Supabase values. Live Supabase, authenticated browser, and provider stages were skipped. |
+| GitHub CI | Run [52926920838](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52926920838) passed `npm ci` and `npm run verify:release` on `f020e8f`. |
 | Scope and remaining gate | No database or hosted service was contacted. The workout completion race migration remains unapplied while no already available disposable local Supabase stack is present. |
 
 ## 2026-12-31 Announce account download errors promptly
@@ -18,6 +29,7 @@
 | Change | Account download failure messages now render through `AccountDownloadFeedback` with `role="alert"`. |
 | Focused tests | `npm run test -- src/features/account/downloads.test.ts src/features/account-deletion/panel.test.ts` passed 7/7. `react-dom/server` rendered the feedback components for alert/status assertions; no browser interaction was exercised. |
 | `npm run verify:release` | Passed lint, typecheck, 609 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with synthetic loopback Supabase values. Live Supabase, authenticated browser, and provider stages were skipped. |
+| GitHub CI | Run [52926920838](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52926920838) passed `npm ci` and `npm run verify:release` on `f020e8f`. |
 | Scope and remaining gate | No database or hosted service was contacted. The workout completion race migration remains unapplied while no already available disposable local Supabase stack is present. |
 
 ## 2026-12-31 Clear stale registration confirmation on retry

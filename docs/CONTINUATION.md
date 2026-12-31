@@ -1,9 +1,18 @@
+# 2026-12-31 Announce workout set save failures promptly
+
+- **Checkout** Continued from `main` at `f020e8ff41a945c805fa300b1b7b820673705584`, matching `origin/main` before this change; the worktree was otherwise clean. `.serena/` was not changed.
+- **Finding and change** `SetEditor` stores local feedback only when a set save fails or its response cannot be confirmed, but announced that failure with `role="status"`. It now uses `role="alert"`.
+- **Focused test** `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 8/8. The source contract checks both result-error and thrown-error paths alongside the alert markup.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 610 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **Scope and next gate** No database, hosted service, production data, or provider was contacted. The workout completion race migration remains blocked on an already available disposable local Supabase stack.
+
 # 2026-12-31 Announce account deletion failures promptly
 
 - **Checkout** Continued from clean `main` at `51afcf185974bc0687bcef8d23214c2b98cc60ab`, matching `origin/main` before this change. `.serena/` was not changed.
 - **Finding and change** The account deletion panel used a polite status role for the explicit request failure notice. It now uses `role="alert"` for that failure while keeping confirmation and other information as status.
 - **Focused test** `npm run test -- src/features/account-deletion/panel.test.ts` passed 5/5. The server-rendered markup test checks alert semantics for failure and status semantics for confirmation.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 609 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **GitHub CI** Run [52926920838](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52926920838) passed `npm ci` and `npm run verify:release` on `f020e8f`.
 - **Scope and next gate** No database, hosted service, production data, or provider was contacted. The workout completion race migration still needs an already available disposable local Supabase stack; the current CLI/database blocker is recorded below.
 
 # 2026-12-31 Announce account download errors promptly
@@ -12,6 +21,7 @@
 - **Finding and change** The account download component only displays failure messages, but marked them as a polite status. Extracted the failure feedback into `AccountDownloadFeedback` with `role="alert"` so assistive technology announces failures promptly.
 - **Focused tests** `npm run test -- src/features/account/downloads.test.ts src/features/account-deletion/panel.test.ts` passed 7/7. Both alert/status assertions render the actual feedback markup with the installed `react-dom/server` renderer; no browser interaction was exercised.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 609 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **GitHub CI** Run [52926920838](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52926920838) passed `npm ci` and `npm run verify:release` on `f020e8f`.
 - **Scope and next gate** No database, hosted service, production data, or provider was contacted. The workout completion race migration still needs an already available disposable local Supabase stack; the current CLI/database blocker is recorded below.
 
 # 2026-12-31 Clear stale registration confirmation on retry
