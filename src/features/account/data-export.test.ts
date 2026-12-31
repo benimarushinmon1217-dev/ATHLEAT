@@ -9,8 +9,10 @@ import { ExportLimitError, isExportKind, loadAccountExport, parseExportDates, se
 function pagedClient(pages: Record<string, unknown>[][]) {
   const filter = vi.fn();
   const or = vi.fn();
+  const abortSignal = vi.fn();
   const from = vi.fn((table: string) => {
     const page = table === "profiles" ? [] : pages.shift() ?? [];
+    abortSignal.mockImplementation(() => query);
     const query = {
       select: vi.fn(() => query),
       filter: filter.mockImplementation(() => query),
@@ -18,13 +20,14 @@ function pagedClient(pages: Record<string, unknown>[][]) {
       order: vi.fn(() => query),
       limit: vi.fn(() => query),
       eq: vi.fn(() => query),
+      abortSignal,
       single: vi.fn(async () => ({ data: { timezone: "America/Los_Angeles" }, error: null })),
       then: (resolve: (result: { data: typeof page; error: null }) => unknown) =>
         Promise.resolve({ data: page, error: null }).then(resolve),
     };
     return query;
   });
-  return { client: { from } as unknown as SupabaseClient<Database>, from, filter, or };
+  return { client: { from } as unknown as SupabaseClient<Database>, from, filter, or, abortSignal };
 }
 
 describe("account export", () => {
@@ -143,6 +146,17 @@ describe("account export", () => {
     const expected = "and(check_in_date.gte.2026-03-08,check_in_date.lt.2026-03-09)," +
       "and(check_in_date.is.null,measured_at.gte.2026-03-08T08:00:00.000Z,measured_at.lt.2026-03-09T07:00:00.000Z)";
     expect(or.mock.calls).toEqual([[expected], [expected]]);
+  });
+
+  it("applies the caller signal to every export page request", async () => {
+    const controller = new AbortController();
+    const { client, abortSignal } = pagedClient([[{ id: "first" }], []]);
+
+    await loadAccountExport(client, "owner", "nutrition", undefined, controller.signal);
+
+    expect(abortSignal).toHaveBeenCalledTimes(2);
+    expect(abortSignal).toHaveBeenNthCalledWith(1, controller.signal);
+    expect(abortSignal).toHaveBeenNthCalledWith(2, controller.signal);
   });
 
   it("rejects a stalled page rather than returning duplicates or retrying indefinitely", async () => {

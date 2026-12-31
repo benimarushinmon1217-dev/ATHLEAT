@@ -21,6 +21,22 @@ describe("GET account export", () => {
     vi.mocked(createSupabaseServerClient).mockResolvedValue(supabaseClient);
   });
 
+  it("does not authenticate or export an already cancelled request", async () => {
+    const controller = new AbortController();
+    controller.abort();
+
+    const response = await GET(new Request(
+      "http://localhost/api/account/export?kind=account",
+      { signal: controller.signal },
+    ));
+
+    expect(response.status).toBe(499);
+    expect(response.body).toBeNull();
+    expect(getAuthenticatedUser).not.toHaveBeenCalled();
+    expect(createSupabaseServerClient).not.toHaveBeenCalled();
+    expect(loadAccountExport).not.toHaveBeenCalled();
+  });
+
   it("does not query for an unauthenticated request", async () => {
     vi.mocked(getAuthenticatedUser).mockResolvedValue(null);
     const response = await GET(new Request("http://localhost/api/account/export?kind=account"));
@@ -35,7 +51,13 @@ describe("GET account export", () => {
     vi.mocked(getAuthenticatedUser).mockResolvedValue({ id: "owner", email: "owner@example.test" } as Awaited<ReturnType<typeof getAuthenticatedUser>>);
     vi.mocked(loadAccountExport).mockResolvedValue({ profiles: [{ id: "owner" }] });
     const response = await GET(new Request("http://localhost/api/account/export?kind=account&userId=other"));
-    expect(loadAccountExport).toHaveBeenCalledWith(supabaseClient, "owner", "account");
+    expect(loadAccountExport).toHaveBeenCalledWith(
+      supabaseClient,
+      "owner",
+      "account",
+      undefined,
+      expect.any(AbortSignal),
+    );
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("content-disposition")).toBe('attachment; filename="athleat-account.json"');
     expect(await response.json()).toEqual({
@@ -45,6 +67,23 @@ describe("GET account export", () => {
         auth_user: { id: "owner", email: "owner@example.test" },
       },
     });
+  });
+
+  it("returns an empty cancellation response when export data loading is aborted", async () => {
+    const controller = new AbortController();
+    vi.mocked(getAuthenticatedUser).mockResolvedValue({ id: "owner" } as Awaited<ReturnType<typeof getAuthenticatedUser>>);
+    vi.mocked(loadAccountExport).mockImplementationOnce(async (_client, _userId, _kind, _dates, signal) => {
+      controller.abort();
+      throw signal?.reason ?? new Error("aborted");
+    });
+
+    const response = await GET(new Request(
+      "http://localhost/api/account/export?kind=account",
+      { signal: controller.signal },
+    ));
+
+    expect(response.status).toBe(499);
+    expect(response.body).toBeNull();
   });
 
   it("keeps service failure details out of the response", async () => {
@@ -72,7 +111,13 @@ describe("GET account export", () => {
     expect(loadAccountExport).not.toHaveBeenCalled();
     vi.mocked(loadAccountExport).mockResolvedValue({ food_logs: [] });
     const response = await GET(new Request("http://localhost/api/account/export?kind=nutrition&from=2026-12-05&to=2026-12-05&userId=other"));
-    expect(loadAccountExport).toHaveBeenCalledWith(supabaseClient, "owner", "nutrition", { from: "2026-12-05", to: "2026-12-05" });
+    expect(loadAccountExport).toHaveBeenCalledWith(
+      supabaseClient,
+      "owner",
+      "nutrition",
+      { from: "2026-12-05", to: "2026-12-05" },
+      expect.any(AbortSignal),
+    );
     expect(response.headers.get("content-disposition")).toContain("2026-12-05-to-2026-12-05");
     expect(response.headers.get("content-type")).toBe("text/csv; charset=utf-8");
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");

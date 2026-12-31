@@ -57,6 +57,7 @@ export async function loadAccountExport(
   userId: string,
   kind: ExportKind,
   dates?: ExportDates,
+  signal?: AbortSignal,
 ) {
   const data: Partial<Record<ExportTable, Record<string, unknown>[]>> = {};
   let total = 0;
@@ -77,7 +78,9 @@ export async function loadAccountExport(
     if (kind === "nutrition") {
       dateFilter = { column: "local_date", from: dates.from, until };
     } else if (kind === "workouts" || kind === "weight") {
-      const { data: profile, error } = await supabase.from("profiles").select("timezone").eq("id", userId).single();
+      let profileQuery = supabase.from("profiles").select("timezone").eq("id", userId);
+      if (signal) profileQuery = profileQuery.abortSignal(signal);
+      const { data: profile, error } = await profileQuery.single();
       if (error || !profile) throw new Error("Export timezone unavailable.");
       const fromUtc = getStartOfLocalDateUtc(dates.from, profile.timezone).toISOString();
       const untilUtc = getStartOfLocalDateUtc(until, profile.timezone).toISOString();
@@ -105,6 +108,7 @@ export async function loadAccountExport(
           let query = supabase.from(table).select("*").eq("user_id", userId).eq("provider", provider)
             .order("provider_id").limit(PAGE_SIZE);
           if (cursor) query = query.gt("provider_id", cursor);
+          if (signal) query = query.abortSignal(signal);
           const response = await query;
           if (response.error) throw new Error("Export data unavailable.");
           if (!response.data.length) break;
@@ -121,6 +125,7 @@ export async function loadAccountExport(
       if (weightDateFilter) query = query.or(weightDateFilter);
       if (table === "body_measurements" && kind === "weight") query = query.filter("measurement_type", "eq", "weight");
       if (after) query = query.filter("id", "gt", after);
+      if (signal) query = query.abortSignal(signal);
       const response = await query;
       if (response.error) throw new Error("Export data unavailable.");
       const page = response.data as unknown as ExportRow[];
