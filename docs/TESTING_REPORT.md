@@ -1,3 +1,12 @@
+## 2027-01-01 Training and Progress calculation review
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `47220d3854ab7dcaadbb1b3576ef3012b1a08195`, matching `origin/main`. `.serena/` was not accessed. |
+| Focused workout and Progress suites | `npm run test -- src/domain/workouts/calculations.test.ts src/domain/progress/analytics.test.ts src/features/workouts/components/workout-dashboard-summary.test.ts src/features/progress/components/progress-dashboard.test.ts` passed 29/29 across 4 files. |
+| Review outcome | Existing tests cover session/set eligibility, bodyweight and external-load accounting, workout-local dates, progression summaries, and dashboard/report output. No defect or missing contract was identified; no application source or test changed. |
+| Runtime boundary | No workout completion action was invoked. Supabase CLI and `psql` are unavailable, port 54321 is closed, and Docker has no running containers. Migration `20261230110000_protect_completed_workout_set_races.sql`, Auth/RLS, and persisted workout-to-Progress behavior remain unverified. No hosted service or production data was accessed. |
+
 ## 2027-01-01 Exercise Nutrition search and logging draft
 
 - **Checkout** Clean `main` at `86bee5d962afd8d9c23cb35545ac3f84160ee13f`, matching `origin/main`.

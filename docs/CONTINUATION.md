@@ -1,3 +1,10 @@
+## 2027-01-01 Training and Progress calculation review
+
+- **Checkout** Clean `main` at `47220d3854ab7dcaadbb1b3576ef3012b1a08195`, matching `origin/main`. `.serena/` was not accessed.
+- **Review** Read `AGENTS.md`, this continuation report, and `docs/TESTING_REPORT.md`. The existing workout calculation and Progress analytics suites already cover completed versus unfinished sessions, completed versus incomplete and warm-up sets, bodyweight versus external-load volume, workout-local dates, and valid progression/history summaries. Workout and Progress component suites cover summary and report surfaces. No deterministic Training-to-Progress defect or missing calculation contract was found, so no application change was justified.
+- **Focused checks** `npm run test -- src/domain/workouts/calculations.test.ts src/domain/progress/analytics.test.ts src/features/workouts/components/workout-dashboard-summary.test.ts src/features/progress/components/progress-dashboard.test.ts` passed 29/29 across 4 files.
+- **Boundary and next gate** A completion interaction would invoke the workout Server Action and persistence, so it was not attempted without disposable Auth/database infrastructure. Rechecked: Supabase CLI and `psql` are unavailable; `127.0.0.1:54321` is closed and Docker reports no running containers. No hosted service, production data, secret, or provider was accessed. The next release gate remains runtime execution of migration `20261230110000_protect_completed_workout_set_races.sql` and signed-in workout/RLS journeys on an already available disposable local Supabase stack with synthetic accounts.
+
 ## 2027-01-01 Exercise Nutrition search and logging draft
 
 - **Checkout** Clean `main` at `86bee5d962afd8d9c23cb35545ac3f84160ee13f`, matching `origin/main`.
