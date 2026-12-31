@@ -2,7 +2,7 @@
 
 - **Checkout** Continued from clean `main` at `845b4393cf709b48f6c88d17e9a75358eeeaf3b6`, matching `origin/main`; CI run [52936045200](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52936045200) passed on the preceding docs-only commit. `.serena/` was not changed.
 - **Audit** `npm audit --no-fund` passed with 0 vulnerabilities. No packages were installed or changed.
-- **Next gate** The workout completion race migration remains blocked until an already available disposable local Supabase stack exists. No hosted database was contacted.
+- **Next gate** Rechecked the local migration gate: `supabase` and `psql` are unavailable; Docker exists but lists no running containers; `127.0.0.1:54321` refuses the connection. The workout completion race migration remains blocked until an already available disposable local stack exists. No hosted database was contacted.
 
 # 2026-12-31 Announce nutrition tracker failures promptly
 
