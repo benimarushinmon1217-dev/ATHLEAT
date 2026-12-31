@@ -120,6 +120,9 @@ const actionClass =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-electric px-4 text-sm font-semibold text-white outline-none hover:bg-blue-600 focus-visible:ring-4 focus-visible:ring-electric/20 disabled:cursor-not-allowed disabled:opacity-50";
 const subtleButtonClass =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-blue-100 bg-white px-3 text-sm font-semibold text-deep-ocean outline-none hover:border-electric hover:text-electric focus-visible:ring-4 focus-visible:ring-electric/20 disabled:cursor-not-allowed disabled:opacity-45";
+type WorkoutFeedbackRole = "status" | "alert";
+type WorkoutFeedbackHandler = (message: string, role?: WorkoutFeedbackRole) => void;
+type WorkoutFeedback = { message: string; role: WorkoutFeedbackRole };
 
 function formatNumber(value: number, decimals = 0) {
   if (!Number.isFinite(value)) {
@@ -165,7 +168,7 @@ export function WorkoutTracker({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [unitSaving, startUnitTransition] = useTransition();
-  const [feedback, setFeedback] = useState("");
+  const [feedback, setFeedback] = useState<WorkoutFeedback | null>(null);
   const [selectedWeightUnit, setSelectedWeightUnit] = useState(weightUnit);
   const [name, setName] = useState("Training session");
   const [search, setSearch] = useState("");
@@ -222,19 +225,23 @@ export function WorkoutTracker({
   }
   const progressByExercise = [...groupedProgress.values()];
 
+  function reportFeedback(message: string, role: WorkoutFeedbackRole = "status") {
+    setFeedback(message ? { message, role } : null);
+  }
+
   function runAction<T>(
     action: (input: unknown) => Promise<WorkoutActionResult<T>>,
     input: unknown,
     successMessage: string,
   ) {
-    setFeedback("");
+    reportFeedback("");
     startTransition(async () => {
       const result = await runWorkoutActionSafely(() => action(input));
       if (!result.ok) {
-        setFeedback(result.error);
+        reportFeedback(result.error, "alert");
         return;
       }
-      setFeedback(successMessage);
+      reportFeedback(successMessage);
       router.refresh();
     });
   }
@@ -246,17 +253,17 @@ export function WorkoutTracker({
 
   function changeWeightUnit(nextUnit: WeightUnit) {
     if (nextUnit === selectedWeightUnit) return;
-    setFeedback("");
+    reportFeedback("");
     startUnitTransition(async () => {
       const result = await runWorkoutActionSafely(() =>
         saveTrainingWeightUnit(nextUnit === "kg" ? "metric" : "imperial"),
       );
       if (!result.ok) {
-        setFeedback(result.error);
+        reportFeedback(result.error, "alert");
         return;
       }
       setSelectedWeightUnit(result.data?.weightUnit ?? nextUnit);
-      setFeedback("Training units saved.");
+      reportFeedback("Training units saved.");
       router.refresh();
     });
   }
@@ -316,10 +323,10 @@ export function WorkoutTracker({
 
       {feedback && (
         <p
-          role="status"
+          role={feedback.role}
           className="mb-5 rounded-xl border border-blue-100 bg-ice/50 px-4 py-3 text-sm text-deep-ocean"
         >
-          {feedback}
+          {feedback.message}
         </p>
       )}
 
@@ -341,7 +348,7 @@ export function WorkoutTracker({
           weightUnit={selectedWeightUnit}
           pending={pending}
           runAction={runAction}
-          onFeedback={setFeedback}
+          onFeedback={reportFeedback}
         />
       ) : (
         <section className="rounded-3xl border border-blue-100 bg-white p-5 shadow-sm sm:p-7">
@@ -616,7 +623,7 @@ function ActiveWorkout({
     input: unknown,
     successMessage: string,
   ) => void;
-  onFeedback: (message: string) => void;
+  onFeedback: WorkoutFeedbackHandler;
 }) {
   const router = useRouter();
   const exercises = workout.exercises;
@@ -645,7 +652,7 @@ function ActiveWorkout({
           }),
         setOrderedExerciseIds,
         setReordering,
-        onFeedback,
+        (message) => onFeedback(message, "alert"),
         (success) => {
           if (success) onFeedback("Exercise order updated.");
           router.refresh();
@@ -1145,7 +1152,7 @@ function SetEditor({
   set: WorkoutSetRecord;
   weightUnit: WeightUnit;
   pending: boolean;
-  onFeedback: (message: string) => void;
+  onFeedback: WorkoutFeedbackHandler;
   onRefresh: () => void;
   onNewlyCompleted?: () => void;
 }) {
@@ -1345,7 +1352,7 @@ function CustomExerciseForm({
   onRefresh,
 }: {
   pending: boolean;
-  onFeedback: (message: string) => void;
+  onFeedback: WorkoutFeedbackHandler;
   onRefresh: () => void;
 }) {
   const [isPending, startTransition] = useTransition();
@@ -1369,7 +1376,7 @@ function CustomExerciseForm({
         }),
       );
       if (!result.ok) {
-        onFeedback(result.error);
+        onFeedback(result.error, "alert");
         return;
       }
       onFeedback("Custom exercise created.");

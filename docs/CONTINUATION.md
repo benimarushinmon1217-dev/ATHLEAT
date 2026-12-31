@@ -1,3 +1,11 @@
+# 2026-12-31 Announce workout tracker action failures promptly
+
+- **Checkout** Continued from clean `main` at `dc630c6d698e136fb3d8a4f7e28d46d4f4d988cb`, matching `origin/main`; the starting docs-only CI run [52934324439](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52934324439) passed. `.serena/` was not changed.
+- **Finding and change** The workout tracker reported both action errors and successes through a single status message. Start/edit and weight-unit failures, custom-exercise failures, and exercise-reorder failures now use `role="alert"`. Success messages remain statuses; set-save failure feedback continues using its local alert.
+- **Focused test** `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 10/10. The source contract checks alert/error and success/status paths.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 620 tests across 127 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **Scope and next gate** No database, hosted service, production data, or provider was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists.
+
 # 2026-12-31 Announce unavailable nutrition favorites promptly
 
 - **Checkout** Continued from clean `main` at `29365afb3c7cdc1622eb73ec5ca05b2a44f24ba0`, matching `origin/main`; the starting docs-only CI run [52933571901](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52933571901) passed. `.serena/` was not changed.

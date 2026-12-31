@@ -71,6 +71,18 @@ describe("training page layout", () => {
     expect(routines).toContain('role={feedback.role} className="text-sm text-muted-foreground">{feedback.message}</p>');
   });
 
+  it("announces workout action failures as alerts and keeps successes polite", () => {
+    const source = readSource("workout-tracker.tsx").replace(/\r\n/g, "\n");
+
+    expect(source).toContain('reportFeedback(result.error, "alert");');
+    expect(source).toContain('reportFeedback(successMessage);');
+    expect(source).toContain('reportFeedback("Training units saved.");');
+    expect(source).toContain('(message) => onFeedback(message, "alert")');
+    expect(source).toContain('onFeedback(result.error, "alert");');
+    expect(source).toContain('role={feedback.role}');
+    expect(source).toContain("{feedback.message}");
+  });
+
   it("locks custom exercise fields while creation is pending", () => {
     const source = readSource("workout-tracker.tsx").replace(/\r\n/g, "\n");
     const customExercise = source.slice(source.indexOf("function CustomExerciseForm("), source.indexOf("\nfunction RestTimer("));
@@ -83,7 +95,7 @@ describe("training page layout", () => {
     expect(customExercise).toContain('name="defaultMeasurementType"\n          disabled={pending || isPending}');
     expect(customExercise).toContain('name="description"\n          disabled={pending || isPending}');
     expect(customExercise).toContain('value={customInstructions}\n          disabled={pending || isPending}');
-    expect(customExercise).toMatch(/if \(!result\.ok\) \{\s*onFeedback\(result\.error\);\s*return;\s*\}\s*onFeedback\("Custom exercise created\."\);\s*form\.reset\(\);\s*setCustomInstructions\(""\);/);
+    expect(customExercise).toMatch(/if \(!result\.ok\) \{\s*onFeedback\(result\.error, "alert"\);\s*return;\s*\}\s*onFeedback\("Custom exercise created\."\);\s*form\.reset\(\);\s*setCustomInstructions\(""\);/);
   });
 
   it("locks reschedule controls while the move request is pending", () => {
