@@ -1,3 +1,10 @@
+# 2026-12-31 Strengthen workout set race migration contract
+
+- **Checkout** Started from clean `main` at `a2b905227007a6b0ad56d113d5c52cf1db0a6f39`, matching `origin/main`. `.serena/` was not accessed.
+- **Source-level gap and test** The existing migration contract asserted a `FOR UPDATE OF w` lock before the active-state check, but did not bind that lock to the original set’s exercise and owner. Added an assertion for the joined workout ID and owner match plus the old set exercise/owner predicates. The migration itself was not changed. Focused suite `npm exec vitest -- run src/features/workouts/completed-set-race-migration-contract.test.ts` passed 4/4.
+- **Release gate** With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 678 tests across 136 files, Next.js production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase and authenticated browser/provider checks were skipped.
+- **Runtime limit** `supabase` and `psql` are unavailable; Docker is installed but `docker ps` returned no running containers. The migration was not applied or runtime-tested. Do not use hosted Supabase or production data. No hosted service, account, secret, or provider was accessed.
+
 # 2026-12-31 Measure dashboard nutrition macro layout
 
 - **Checkout** Started from clean `main` at `63a36f5742ff25ac187da05d3ffb7476bc7b70e5`, matching `origin/main`. The preceding auth audit’s exact-SHA CI passed as GitHub Actions [run 53022819014](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53022819014). `.serena/` was not accessed.

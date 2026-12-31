@@ -31,6 +31,13 @@ describe("completed workout set race migration contract", () => {
     );
   });
 
+  it("locks only the parent workout linked to the old set owner and exercise", () => {
+    expect(raceMigration).toMatch(
+      /join public\.workouts w on w\.id = we\.workout_id and w\.user_id = we\.user_id[\s\S]*?where we\.id = old\.workout_exercise_id\s+and we\.user_id = old\.user_id\s+for update of w/,
+    );
+    expect(raceMigration).toMatch(/select w\.status into v_status[\s\S]*?for update of w/);
+  });
+
   it("preserves cascade deletes and prevents moving a set between owners or exercises", () => {
     expect(raceMigration).toContain("if pg_catalog.pg_trigger_depth() > 1 then");
     expect(raceMigration).toContain("if tg_op = 'DELETE' then return old; end if;");
