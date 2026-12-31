@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-31 Announce calendar profile-load failures promptly
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued from clean `main` at `995e6431bf07aeccd3afc4242a1a363755192480`, matching `origin/main`; the starting docs-only CI run [52940894907](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52940894907) passed. `.serena/` was not changed. |
+| Change | Calendar profile-load failures now render `role="alert"`; partial activity notices remain `role="status"`. |
+| Focused test | `npm run test -- src/features/calendar/calendar-page-feedback.test.ts` passed 1/1. |
+| `npm run verify:release` | Passed lint, typecheck, 628 tests across 129 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
+| GitHub CI | Pending on the code commit. |
+| Scope and remaining gate | No hosted service was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists. |
+
 ## 2026-12-31 Announce failed recent-food lookups promptly
 
 | Check | Result |

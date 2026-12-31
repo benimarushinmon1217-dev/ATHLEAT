@@ -32,7 +32,7 @@ async function CalendarContent({ searchParams }: CalendarPageProps) {
   if (!user) redirect("/login?next=%2Fcalendar");
   const supabase = await createSupabaseServerClient();
   const { data: profile, error } = await supabase.from("profiles").select("timezone,onboarding_completed_at").eq("id", user.id).maybeSingle();
-  if (error) return <p className="mx-auto max-w-3xl p-6" role="status">The calendar is temporarily unavailable.</p>;
+  if (error) return <p className="mx-auto max-w-3xl p-6" role="alert">The calendar is temporarily unavailable.</p>;
   if (!profile?.onboarding_completed_at) redirect("/onboarding");
 
   const today = getLocalDateForTimeZone(new Date(), profile.timezone);
