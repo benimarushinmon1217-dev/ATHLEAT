@@ -23,7 +23,7 @@ export function FavoriteFoods({
 
   if (!available) {
     return (
-      <p id="favorite-foods" role="status" className="mt-3 text-xs text-muted-foreground">
+      <p id="favorite-foods" role="alert" className="mt-3 text-xs text-muted-foreground">
         Favorites are unavailable right now.
       </p>
     );

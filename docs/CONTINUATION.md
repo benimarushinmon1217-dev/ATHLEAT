@@ -1,3 +1,11 @@
+# 2026-12-31 Announce unavailable nutrition favorites promptly
+
+- **Checkout** Continued from clean `main` at `29365afb3c7cdc1622eb73ec5ca05b2a44f24ba0`, matching `origin/main`; the starting docs-only CI run [52933571901](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52933571901) passed. `.serena/` was not changed.
+- **Finding and change** Favorite foods explicitly reports when the feature is unavailable, but used `role="status"`. The failure now uses `role="alert"`; available favorites and the empty list state are unchanged.
+- **Focused test** `npm run test -- src/features/nutrition/components/favorite-foods.test.ts` passed 1/1 using server-rendered feedback markup.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 619 tests across 127 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **Scope and next gate** No database, hosted service, production data, or provider was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists.
+
 # 2026-12-31 Announce account deletion status failures promptly
 
 - **Checkout** Continued from clean `main` at `e071e177d18635da6884eb0f67af225775cc76a3`, matching `origin/main`; the starting docs-only CI run [52932794911](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52932794911) passed. `.serena/` was not changed.
