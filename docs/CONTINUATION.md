@@ -1,9 +1,18 @@
+# 2026-12-31 Workout table owner-access contract
+
+- **Checkout** Continued on clean `main` at `c8bf31999bdc723f98d665de5e0e59628900a66c`, matching `origin/main`; `.serena/` was absent and untouched.
+- **Finding and change** The broad workout migration test checked RLS presence and generic owner-filter presence, but did not validate the authenticated CRUD grant and per-action owner policy for each user-owned table. Added a source-only contract covering `custom_exercises`, `workouts`, `workout_exercises`, and `workout_sets`, including active-workout predicates on exercise/set mutations. No SQL was changed or applied.
+- **Focused tests** `npm run test -- src/features/workouts/workout-table-access-migration-contract.test.ts` passed 2/2.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 579 tests across 116 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped.
+- **Scope and next gate** No database or hosted service was contacted. Effective grants and cross-user RLS behavior remain unverified without the disposable local Supabase/Auth stack.
+
 # 2026-12-31 Meal-plan table access contract
 
 - **Checkout** Continued on clean `main` at `27b9d5c29953e081182b112f973bfcf1c4a72d4c`; `.serena/` was absent and untouched.
 - **Finding and change** `meal_plans` already has authenticated CRUD grants and owner-scoped policies, but existing tests covered logging and copy behavior rather than the base table's complete access boundary. Added a source-only contract for RLS, the limited update-column grant, and all four owner policies. No SQL was changed or applied.
 - **Focused tests** `npm run test -- src/features/nutrition/meal-plan-table-migration-contract.test.ts` passed 2/2.
 - **Release verification** `npm run verify:release` passed lint, typecheck, 577 tests across 115 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped.
+- **GitHub CI** Run [52915920687](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52915920687) passed `npm ci` and `npm run verify:release` on commit `c8bf319`.
 - **Scope and next gate** No database or hosted service was contacted. Effective grants and live owner isolation remain unverified because the disposable local Supabase/Auth stack is unavailable.
 
 # 2026-12-31 Public responsive and offline browser recheck

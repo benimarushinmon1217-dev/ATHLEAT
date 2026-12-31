@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Workout table owner-access contract
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued on clean `main` at `c8bf31999bdc723f98d665de5e0e59628900a66c`, matching `origin/main`; `.serena/` was absent and untouched. |
+| Contract coverage | Added source-only checks for RLS and authenticated CRUD grants on `custom_exercises`, `workouts`, `workout_exercises`, and `workout_sets`, plus all effective CRUD owner policies and active-workout predicates for exercise/set mutations. No SQL source defect was found. |
+| Focused tests | `npm run test -- src/features/workouts/workout-table-access-migration-contract.test.ts` passed 2/2. No database was contacted. |
+| `npm run verify:release` | Passed lint, typecheck, 579 tests across 116 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped. |
+| Scope and remaining gate | No hosted service or production data was contacted. Effective grants and cross-user RLS behavior remain unverified without a disposable local Supabase/Auth stack. |
+
 ## 2026-12-31 Meal-plan table access contract
 
 | Check | Result |
@@ -8,6 +18,7 @@
 | Contract coverage | Added source-only assertions for RLS, initial client-role revokes, authenticated CRUD grants, the update-column allowlist, and all four owner-scoped policies. No SQL source defect was found. |
 | Focused tests | `npm run test -- src/features/nutrition/meal-plan-table-migration-contract.test.ts` passed 2/2. No database was contacted. |
 | `npm run verify:release` | Passed lint, typecheck, 577 tests across 115 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped. |
+| GitHub CI | Run [52915920687](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52915920687) passed `npm ci` and `npm run verify:release` on commit `c8bf319`. |
 | Scope and remaining gate | No hosted service or production data was contacted. Effective grants and live owner isolation remain unverified until a disposable local Supabase/Auth stack is available. |
 
 ## 2026-12-31 Public responsive and offline browser recheck
