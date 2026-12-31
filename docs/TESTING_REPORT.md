@@ -8,6 +8,7 @@
 | Additional Chromium check | 36 public layouts across 320/390/768/1280 px and three themes; 7 protected-route unauthenticated redirects; ATHLEAT manifest, favicon, and 192/512 icons. Result: 0 console errors, 0 page errors, 0 unexpected failed requests, and 0 non-loopback requests allowed. `ERR_ABORTED` from expected navigation cancellation was excluded. |
 | Production HTTP smoke | `node tests/integration/production-http-smoke.mjs` passed all 25 checks: public login/forgot/reset/callback responses, protected redirects, unauthenticated APIs, cron method/auth gate, manifest, offline page, service worker, favicon, and both icon sizes. |
 | Outcome and limits | No reproducible public UI issue was found and no code changed. Auth forms were not submitted; no real account, hosted Supabase, external provider, or production data was accessed. These checks do not establish signed-in behavior, effective RLS, migration concurrency, or live deployment state. Full `npm run verify:release` was not run in this docs-only turn. |
+| Exact-SHA CI | GitHub Actions [run 53045939517](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53045939517) passed `npm run verify:release` on documentation checkpoint `f2cbcf6d1df2082202e4098a195cb300e02102df`. |
 
 # Testing report
 
