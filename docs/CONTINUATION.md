@@ -1,9 +1,18 @@
+# 2026-12-31 Exercise catalog read-only grant contract
+
+- **Checkout** Continued on clean `main` at `d20d7955d0923da84c788df30158fbff67a28643`, matching `origin/main`; `.serena/` was absent and untouched.
+- **Finding and change** The workout migration already has a select-only authenticated grant for the shared exercise catalog, but its contract test only checked the policy name. Added assertions for RLS, revokes from anonymous/public roles, authenticated select, and absence of write grants. No SQL was changed or applied.
+- **Focused tests** `npm run test -- src/features/workouts/exercise-catalog-migration-contract.test.ts` passed 1/1.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 570 tests across 112 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values.
+- **Scope and next gate** No database was contacted. Live effective grants and authenticated catalog access remain unverified until a disposable local Supabase/Auth stack is available.
+
 # 2026-12-31 Public table RLS inventory
 
 - **Checkout** Continued on clean `main` at `571460c52432a5b9571fb5c9aeb2bf5ed02ce682`, matching `origin/main`; `.serena/` was absent and untouched.
 - **Finding and change** Existing tests covered selected tables, but did not systematically check that each public table created by the migration chain enables RLS and has a policy. Added an offline inventory contract for all 18 public tables. It found no table without RLS or a policy; SQL was not changed or applied.
 - **Focused tests** `npm run test -- src/lib/supabase/public-table-rls-inventory.test.ts` passed 2/2.
-- **Release verification** `npm run verify:release` passed lint, typecheck, 569 tests across 111 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 570 tests across 112 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped.
+- **GitHub CI** Run [52912253338](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52912253338) passed `npm ci` and `npm run verify:release` on commit `d20d795`.
 - **Scope and next gate** No database was contacted. Live RLS behavior and effective hosted policies remain unverified; the disposable local database/Auth stack is unavailable.
 
 # 2026-12-31 Saved meal migration contract
