@@ -7,6 +7,9 @@
 | Starting checkout | Clean `main` at `755d8a48924ea368c5366ba1e7a93ced9a1e6831`; fetched `origin/main` matched. Work was isolated on `codex/provider-warning-keys`. `.serena/` was absent. |
 | Focused regression | `npm run test -- src/features/nutrition/provider-warnings.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 19/19. Identical error text from both providers remains separate by provider, and empty messages are omitted. |
 | `npm run verify:release` | Passed lint, typecheck, 549 tests across 105 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Used only the CI's synthetic loopback Supabase placeholders. |
+| GitHub CI | Run [52900596230](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52900596230) passed `npm ci` and `npm run verify:release` on commit `8be9635`. |
+| Request-time routes | The release build passed with authenticated pages listed as partial prerenders with dynamic streamed content. The request-time boundary contract was included in the test suite; no signed-in browser request was made. |
+| Disposable Auth blocker | `supabase` and `psql` are unavailable, Docker has no running containers, and `127.0.0.1:54321` returns `ECONNREFUSED`. No migration was applied and no hosted project was contacted. |
 | Scope | Live Supabase, authenticated browser, and external provider checks were skipped. No hosted service was contacted and no dependency files changed. |
 | Hourly automation | The selected Cloud environment is running from the latest published configuration. Schedule controls are unavailable, so automation attachment, enabled state, and timing were not verified or changed. |
 
