@@ -1,3 +1,10 @@
+# 2026-12-31 Recheck account export completeness and boundaries
+
+- **Checkout** Continued from clean `main` at `0299560c9da2068b4c1cec641451dfbb52214082`, matching `origin/main`; `.serena/` was not accessed.
+- **Source review** Export kinds and date params are allowlisted; the route authenticates first, derives the owner only from the verified session, forwards cancellation, and applies `private, no-store`/`nosniff` headers to attachment and error responses. JSON account data covers the implemented user-owned app tables; the documented exclusions (`account_deletion_requests` and private AI quota tables) are explicit in `PRIVACY_DATA_MAP.md`. CSV histories use local-date or timezone-aware UTC bounds, keyset pagination, row/byte ceilings, selected stable columns, and formula-safe quoting. No source defect was reproduced.
+- **Focused tests** `npm run test -- src/features/account/data-export.test.ts src/features/account/downloads.test.ts src/app/api/account/export/route.test.ts` passed 23/23 across three files.
+- **Limits and next gate** These synthetic mocks do not establish effective hosted RLS, a transaction-consistent snapshot during concurrent writes, or a signed-in browser download. Verify those only with an available disposable local Supabase/Auth stack and synthetic accounts. No hosted service, production account, or secret was accessed.
+
 # 2026-12-31 Review Intelligence data and failure boundaries
 
 - **Checkout** Continued from clean `main` at `8ef5282a26b3bd4d9a1d280fe692969c710fa1c1`, matching `origin/main`; `.serena/` was not accessed.

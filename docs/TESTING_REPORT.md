@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Recheck account export completeness and boundaries
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `0299560c9da2068b4c1cec641451dfbb52214082`, matching `origin/main`; `.serena/` was not accessed. |
+| Source review | Confirmed allowlisted kinds/date ranges, session-derived owner filters, cancellation, private no-store and nosniff headers, local-date/timezone bounds, keyset pagination, 10,000-row/16 MiB caps, and CSV formula escaping. The privacy map explicitly documents omission of account-deletion requests and AI quota tables. No defect was reproduced. |
+| Focused tests | `npm run test -- src/features/account/data-export.test.ts src/features/account/downloads.test.ts src/app/api/account/export/route.test.ts` passed 23/23. |
+| Limits | Mocks do not establish effective RLS, cross-page transaction snapshots, or signed-in browser downloads. No hosted account, database, or secret was accessed. |
+
 ## 2026-12-31 Review Intelligence data and failure boundaries
 
 | Check | Result |
