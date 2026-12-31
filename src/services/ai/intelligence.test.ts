@@ -104,6 +104,50 @@ afterEach(() => {
 });
 
 describe("ATHLEAT Intelligence response generation", () => {
+  it("aborts the in-flight provider request when its caller is cancelled", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "server-test-key");
+    vi.mocked(loadIntelligenceContext).mockResolvedValue(context);
+    const controller = new AbortController();
+    let upstreamSignal: AbortSignal | undefined;
+    let markStarted!: () => void;
+    const started = new Promise<void>((resolve) => {
+      markStarted = resolve;
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_url: string, init?: RequestInit) => {
+        upstreamSignal = init?.signal as AbortSignal;
+        markStarted();
+        return new Promise<Response>((_resolve, reject) => {
+          if (upstreamSignal?.aborted) {
+            reject(upstreamSignal.reason);
+            return;
+          }
+          upstreamSignal?.addEventListener(
+            "abort",
+            () => reject(upstreamSignal?.reason),
+            { once: true },
+          );
+        });
+      }),
+    );
+
+    const pendingReply = createIntelligenceReply(
+      {} as SupabaseClient<Database>,
+      "user-1",
+      { mode: "chat", message: "How is my training?", history: [] },
+      controller.signal,
+    );
+    await started;
+    controller.abort();
+
+    await expect(pendingReply).rejects.toMatchObject({
+      name: "OpenAiServiceError",
+      status: 502,
+    });
+    expect(upstreamSignal?.aborted).toBe(true);
+  });
+
   it("uses the supplied authenticated context and appends the measured period", async () => {
     vi.stubEnv("OPENAI_API_KEY", "server-test-key");
     vi.mocked(loadIntelligenceContext).mockResolvedValue(context);

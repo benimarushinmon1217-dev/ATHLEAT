@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 AI request cancellation and export review
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `f162d18455f9a5949a44f6671384a2c0bb71b216`; fetched `origin/main` matched. Work was isolated on `codex/abort-ai-on-disconnect`. `.serena/` was absent. |
+| Account export review | No change made. The loader uses the authenticated owner ID, the route returns private no-store responses, size limits are enforced, and CSV formula escaping is covered by existing tests. |
+| Focused cancellation tests | `npm run test -- src/app/api/intelligence/route.test.ts src/services/ai/intelligence.test.ts src/services/ai/openai.test.ts` passed 17/17. The regression uses a mocked fetch to observe caller abort propagation; no external AI request was made. |
+| `npm run verify:release` | Passed lint, typecheck, 550 tests across 105 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Used CI's synthetic loopback Supabase placeholders. |
+| Scope | Live AI/provider and Supabase checks were skipped. No hosted service or production data was contacted. |
+
 ## 2026-12-31 provider-warning key fix
 
 | Check | Result |

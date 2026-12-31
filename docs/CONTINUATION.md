@@ -1,3 +1,12 @@
+# 2026-12-31 AI request cancellation and export review
+
+- **Checkout** Started from clean `main` at `f162d18455f9a5949a44f6671384a2c0bb71b216`, matching fetched `origin/main`. Work is isolated on `codex/abort-ai-on-disconnect`; `.serena/` is absent.
+- **Export review** Reviewed account export loaders and route tests. Queries use the authenticated user ID, responses are `private, no-store`, row/byte limits are enforced, and CSV formula-like values are escaped. No export defect was found, so that path was left unchanged.
+- **Finding and change** The Intelligence route had access to `request.signal`, and the OpenAI client already supports cancellation with its 30-second timeout, but the signal was not forwarded through reply generation. The route now passes the signal through all Intelligence response modes to the provider client, stopping an in-flight request when the caller disconnects.
+- **Focused tests** The Intelligence route, reply service, and OpenAI client suites passed 17/17. A mocked fetch confirmed that aborting the caller also aborts the in-flight upstream request. No provider traffic was made.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 550 tests across 105 files, the Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase placeholders. Live Supabase, authenticated browser, and external provider checks were skipped.
+- **Next** Hosted schema reconciliation and authenticated migration/Auth journeys remain gated on an already available disposable local stack and protected hosted backup/restore. The deployed AI quota, credentials, and provider behavior remain unverified; no hosted service or live provider was contacted.
+
 # 2026-12-31 provider-warning key fix
 
 - **Checkout** The selected `benimarushinmon1217-dev/ATHLEAT` checkout was clean on `main` at `755d8a48924ea368c5366ba1e7a93ced9a1e6831`; fetched `origin/main` matched. `.serena/` was absent. Work was isolated on `codex/provider-warning-keys`.

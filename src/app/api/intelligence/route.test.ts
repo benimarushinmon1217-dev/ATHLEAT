@@ -94,16 +94,17 @@ describe("POST /api/intelligence", () => {
       id: "authenticated-user",
     } as Awaited<ReturnType<typeof getAuthenticatedUser>>);
 
-    const response = await POST(
-      new Request("http://localhost/api/intelligence", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          mode: "chat",
-          message: "How has my training changed?",
-        }),
+    const controller = new AbortController();
+    const request = new Request("http://localhost/api/intelligence", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        mode: "chat",
+        message: "How has my training changed?",
       }),
-    );
+      signal: controller.signal,
+    });
+    const response = await POST(request);
 
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
@@ -115,6 +116,7 @@ describe("POST /api/intelligence", () => {
         message: "How has my training changed?",
         history: [],
       },
+      request.signal,
     );
   });
 

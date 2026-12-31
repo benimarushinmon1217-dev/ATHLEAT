@@ -250,6 +250,7 @@ export async function createIntelligenceReply(
   supabase: SupabaseClient<Database>,
   userId: string,
   request: IntelligenceRequest,
+  signal?: AbortSignal,
 ): Promise<IntelligenceReply> {
   if (
     request.mode === "workout_recommendation" &&
@@ -278,6 +279,7 @@ export async function createIntelligenceReply(
         schema: weeklyReportJsonSchema,
         messages,
         temperature: 0.2,
+        signal,
       });
       const parsed = weeklyReportSchema.safeParse(decoded);
       if (!parsed.success) throw new OpenAiServiceError("Invalid response.", 502);
@@ -307,6 +309,7 @@ export async function createIntelligenceReply(
         schema: workoutRecommendationJsonSchema,
         messages,
         temperature: 0.2,
+        signal,
       });
       const parsed = workoutRecommendationSchema.safeParse(decoded);
       if (!parsed.success) throw new OpenAiServiceError("Invalid response.", 502);
@@ -343,6 +346,7 @@ export async function createIntelligenceReply(
       schema: conversationJsonSchema,
       messages,
       temperature: 0.3,
+      signal,
     });
     const parsed = conversationReplySchema.safeParse(decoded);
     if (!parsed.success) throw new OpenAiServiceError("Invalid response.", 502);

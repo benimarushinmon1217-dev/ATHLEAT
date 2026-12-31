@@ -96,6 +96,7 @@ export async function POST(request: Request) {
       supabase,
       user.id,
       parsed.data,
+      request.signal,
     );
     return NextResponse.json(
       { reply },
