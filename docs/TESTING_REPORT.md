@@ -1,3 +1,12 @@
+## 2027-01-01 Review profile save and measurement boundaries
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `76f777e33d21dee6d5ab3c9a888b6104f3690f4d`, matching `origin/main`; `.serena/` was not accessed. |
+| Source review | Profile writes validate input, authenticate server-side, and use `save_profile_and_goals`; profile/target reads include the user ID; history paging is bounded; display-unit conversion retains canonical metric values. No deterministic source defect was found. |
+| Focused tests | Profile action-safety, measurement-form, data, and action suites passed 22/22 across 4 files; profile-wizard component suite passed 3/3. |
+| Runtime boundary | `supabase` CLI and `psql` are unavailable. Docker is installed with no running containers; port 54321 is closed. No hosted service or production data was accessed. |
+
 ## 2027-01-01 Review calendar journey boundaries
 
 | Check | Result |

@@ -1,3 +1,10 @@
+## 2027-01-01 Review profile save and measurement boundaries
+
+- **Checkout** Clean `main` at `76f777e33d21dee6d5ab3c9a888b6104f3690f4d`, matching `origin/main`; `.serena/` was not accessed.
+- **Source review** Profile onboarding validates before I/O, derives the caller from the authenticated server session, and writes profile/goals/targets through the `save_profile_and_goals` RPC. Profile wizard and daily-target reads filter by the supplied authenticated user ID; target history is bounded and paged. Unit conversion keeps canonical metric values while formatting user-selected units. No deterministic source defect was found.
+- **Focused tests** `npm run test -- src/features/profile/action-safety.test.ts src/features/profile/measurement-form.test.ts src/features/profile/data.test.ts src/features/profile/actions.test.ts` passed 22/22 across 4 files. `npm run test -- src/features/profile/components/profile-wizard.test.ts` passed 3/3.
+- **Limits and next gate** Profile persistence, target RPC behavior, and effective RLS remain runtime-unverified. `supabase` and `psql` are unavailable; Docker is installed but has no running containers, and local Supabase port 54321 is closed. No tool was installed and no hosted project or production data was accessed.
+
 ## 2027-01-01 Review calendar journey boundaries
 
 - **Checkout** Continued from clean `main` at `65fffe9c557989488ae2f348773934c5dd6b4350`, matching `origin/main`; `.serena/` was not accessed.
