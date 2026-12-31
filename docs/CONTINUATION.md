@@ -1,3 +1,10 @@
+## 2027-01-01 Recheck disposable verification guards
+
+- **Checkout** Clean `main` at `332329c63155a809c70f528eae691edeef9e7307`, matching `origin/main`; `.serena/` was not accessed.
+- **Runner review** The opt-in requires `ATHLEAT_TEST_DISPOSABLE=1`, exact loopback Supabase URL, and an anon/publishable key; destructive lifecycle verification separately requires a service-role JWT. Fetches reject non-loopback origins, disallow redirects, and apply a ten-second timeout. `verify:release --live` performs a loopback Auth health preflight before local Supabase stages; a failed preflight blocks those stages and exits nonzero. No runner source defect was found.
+- **Checks** `node --check scripts/verify-release.mjs` passed. `node --test tests/integration/disposable-supabase.test.mjs` passed 4/4. These checks used mocks and synthetic keys; no database or service request was made.
+- **Next gate** The full two-user integration and migration runtime remain blocked by absent Supabase CLI/`psql`, no running Docker containers, and closed local port 54321. No hosted project or production data was accessed.
+
 ## 2027-01-01 Recheck authenticated request boundary
 
 - **Checkout** Clean `main` at `1a82551272c62c876808afd64191facbfb53e47e`, matching `origin/main`; `.serena/` was not accessed.

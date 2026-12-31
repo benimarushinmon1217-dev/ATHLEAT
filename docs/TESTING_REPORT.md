@@ -1,3 +1,12 @@
+## 2027-01-01 Recheck disposable verification guards
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `332329c63155a809c70f528eae691edeef9e7307`, matching `origin/main`; `.serena/` was not accessed. |
+| Runner review | Requires explicit disposable opt-in, exact `127.0.0.1:54321`, and public/anon key; service-role key is separately validated for deletion lifecycle. Requests reject off-origin URLs and redirects and time out after 10 seconds. Live release preflight checks Auth locally before integration. No defect found. |
+| Checks | `node --check scripts/verify-release.mjs` passed; disposable runner tests passed 4/4 with mocks and synthetic keys. No service request was made. |
+| Runtime boundary | Supabase CLI and `psql` unavailable; Docker has no running containers; port 54321 closed. Hosted and production services were not accessed. |
+
 ## 2027-01-01 Recheck authenticated request boundary
 
 | Check | Result |
