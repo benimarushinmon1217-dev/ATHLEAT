@@ -8,7 +8,7 @@
 | Change | Failed recent-food discovery loads now render `role="alert"`; the expected first-use empty state remains informational. |
 | Focused test | `npm run test -- src/features/nutrition/components/nutrition-layout.test.ts` passed 20/20. |
 | `npm run verify:release` | Passed lint, typecheck, 627 tests across 128 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
-| GitHub CI | Pending on the code commit. |
+| GitHub CI | Run [52940664836](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52940664836) passed `npm ci` and `npm run verify:release` on `d5940e7`. |
 | Scope and remaining gate | No hosted service was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists. |
 
 ## 2026-12-31 Announce unavailable weekly meal counts promptly
