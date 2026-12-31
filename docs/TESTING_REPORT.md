@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Guard workout set completion race migration source contract
+
+| Check | Result |
+| --- | --- |
+| Checkout and database boundary | Started from clean `main` at `379eecb526b1a9ed7eebac38bd7f10e2aeb2da48`, matching `origin/main`; `.serena/` was not accessed. Supabase CLI and `psql` were unavailable, Docker had no running containers, and `127.0.0.1:54321` was closed. The migration was not applied; no hosted database, production data, or secrets were accessed. |
+| Source contract | Added focused assertions for the existing trigger attachment, parent-workout `FOR UPDATE` before the active-state check, cascade-delete handling, and immutable set owner/exercise links. `npm run test -- src/features/workouts/completed-set-race-migration-contract.test.ts` passed 3/3. Existing concurrent update/delete integration checks remain unrun because the disposable database is unavailable. |
+| Responsive summary review | Source and component tests confirm the calorie and macro areas stack, long macro values use wrapping blocks, and the heading/action row can wrap. No source-level overlap defect was reproduced. No pixel-layout conclusion is claimed: the existing browser flow needs a synthetic onboarded account and writes meal data. |
+| Release gate | Using loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 672 tests across 135 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+
 ## 2026-12-31 Disable legacy USDA detail calls in Philippines mode
 
 | Check | Result |

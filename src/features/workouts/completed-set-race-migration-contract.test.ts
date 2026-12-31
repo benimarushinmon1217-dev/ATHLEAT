@@ -1,0 +1,44 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const baseMigration = readFileSync(
+  "supabase/migrations/20261106194000_workout_tracking.sql",
+  "utf8",
+);
+const raceMigration = readFileSync(
+  "supabase/migrations/20261230110000_protect_completed_workout_set_races.sql",
+  "utf8",
+);
+
+describe("completed workout set race migration contract", () => {
+  it("retains the row trigger on set updates and deletes", () => {
+    expect(baseMigration).toMatch(
+      /create trigger keep_completed_workout_recorded_before_write\s+before update or delete on public\.workout_sets\s+for each row execute function public\.keep_completed_workout_recorded\(\)/,
+    );
+    expect(raceMigration).toMatch(
+      /create or replace function public\.keep_completed_workout_recorded\(\)[\s\S]*?returns trigger[\s\S]*?set search_path = ''/,
+    );
+  });
+
+  it("locks the workout before accepting a set mutation only while it is active", () => {
+    const lock = raceMigration.indexOf("for update of w");
+    const statusCheck = raceMigration.indexOf("if not found or v_status <> 'in_progress'");
+
+    expect(lock).toBeGreaterThan(raceMigration.indexOf("from public.workout_exercises we"));
+    expect(statusCheck).toBeGreaterThan(lock);
+    expect(raceMigration).toContain(
+      "raise exception 'Sets can only be changed during an active workout'",
+    );
+  });
+
+  it("preserves cascade deletes and prevents moving a set between owners or exercises", () => {
+    expect(raceMigration).toContain("if pg_catalog.pg_trigger_depth() > 1 then");
+    expect(raceMigration).toContain("if tg_op = 'DELETE' then return old; end if;");
+    expect(raceMigration).toContain(
+      "row(new.user_id, new.workout_exercise_id)\n       is distinct from row(old.user_id, old.workout_exercise_id)",
+    );
+    expect(raceMigration).toContain(
+      "raise exception 'A workout set owner and exercise are immutable'",
+    );
+  });
+});

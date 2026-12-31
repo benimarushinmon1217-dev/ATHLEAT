@@ -1,3 +1,12 @@
+# 2026-12-31 Guard workout set completion race migration source contract
+
+- **Checkout** Started from clean `main` at `379eecb526b1a9ed7eebac38bd7f10e2aeb2da48`, matching `origin/main`. `.serena/` was not accessed.
+- **Database gate** The Supabase CLI and `psql` are unavailable, Docker has no running containers, and `127.0.0.1:54321` is closed. Migration `20261230110000_protect_completed_workout_set_races.sql` was not applied. No hosted database, production data, or secrets were accessed.
+- **Safe improvement** Added a focused source contract for the completed-workout set trigger. It checks the existing trigger attachment, locking of the parent workout before its active-status check, cascade-delete behavior, and immutable owner/exercise linkage. Concurrent set update/delete integration checks remain unrun because the disposable database is unavailable.
+- **Checks** The focused contract passed 3/3. With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 672 tests across 135 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Responsive review** `TodayNutritionSummary` source and markup tests show a stacked calorie area, wrapping macro values, and a wrapping header/action row; no source-level overlap defect was reproduced. A true narrow-viewport render was not available because the responsive browser flow requires an onboarded disposable account and writes meals. This review is not pixel-layout proof.
+- **Next gate** Rehearse migration `20261230110000_protect_completed_workout_set_races.sql` and its concurrent set update/delete integration only when an already available disposable local Supabase database with synthetic accounts is present. Keep hosted Supabase and production data untouched.
+
 # 2026-12-31 Disable legacy USDA detail calls in Philippines mode
 
 - **Checkout** Clean `main` at `1676ce0461acc179d3b551a6410ea18e4d7db9c7`, matching `origin/main`. `.serena/` was not accessed.
