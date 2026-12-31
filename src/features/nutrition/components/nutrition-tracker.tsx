@@ -303,6 +303,8 @@ export function NutritionTracker({
       return;
     }
 
+    setSelectedFood(null);
+    setSelectedCustomFood(null);
     const controller = new AbortController();
     activeSearch.current = controller;
     if (!preserveLocalResults) {
@@ -379,6 +381,8 @@ export function NutritionTracker({
       setFeedback("Enter a product barcode containing 8 to 14 digits.");
       return;
     }
+    setSelectedFood(null);
+    setSelectedCustomFood(null);
     detailRequestId.current += 1;
     setDetailPending(false);
     setSearchPending(true);

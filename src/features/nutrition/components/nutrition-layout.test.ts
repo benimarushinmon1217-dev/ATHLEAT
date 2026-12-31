@@ -79,6 +79,29 @@ describe("nutrition page section order", () => {
     );
   });
 
+  it("clears stale selections only when a valid new search or barcode lookup starts", () => {
+    const searchStart = source.indexOf("const searchFoods = useCallback(");
+    const searchEnd = source.indexOf("async function lookupBarcode(", searchStart);
+    const search = source.slice(searchStart, searchEnd);
+    const shortQuery = search.indexOf("if (searchTerm.trim().length < 2)");
+    const shortQueryReturn = search.indexOf("return;", shortQuery);
+    const searchSelectionReset = search.indexOf("setSelectedFood(null);");
+
+    const barcodeStart = source.indexOf("async function lookupBarcode(");
+    const barcodeEnd = source.indexOf("async function selectFood(", barcodeStart);
+    const barcode = source.slice(barcodeStart, barcodeEnd);
+    const invalidBarcode = barcode.indexOf("if (!productBarcodePattern.test(code))");
+    const invalidBarcodeReturn = barcode.indexOf("return;", invalidBarcode);
+    const barcodeSelectionReset = barcode.indexOf("setSelectedFood(null);");
+
+    expect(searchSelectionReset).toBeGreaterThan(shortQueryReturn);
+    expect(searchSelectionReset).toBeLessThan(search.indexOf("const controller = new AbortController();"));
+    expect(search).toContain("setSelectedCustomFood(null);");
+    expect(barcodeSelectionReset).toBeGreaterThan(invalidBarcodeReturn);
+    expect(barcodeSelectionReset).toBeLessThan(barcode.indexOf("/api/nutrition/barcode?code="));
+    expect(barcode).toContain("setSelectedCustomFood(null);");
+  });
+
   it("ignores a stale provider response after selecting a custom food", () => {
     const selectFood = source.slice(
       source.indexOf("async function selectFood("),

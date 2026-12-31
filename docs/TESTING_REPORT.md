@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Clear stale food selection before a new lookup
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued from clean `main` at `71bd57f32e09ea7872443408385c42ead664df0b`, matching `origin/main` before this change; `.serena/` was not changed. CI run [52928989158](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52928989158) passed on the starting checkpoint. |
+| Change | Valid text searches and barcode lookups now clear a previously selected local or custom food before loading new results. Invalid input leaves the selection intact. Search cache, rate limiting, and in-flight deduplication were unchanged. |
+| Focused test | `npm run test -- src/features/nutrition/components/nutrition-layout.test.ts` passed 18/18; source assertions cover both valid request paths and validation ordering. |
+| `npm run verify:release` | Passed lint, typecheck, 611 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and provider stages were skipped. |
+| Scope and remaining gate | No database or hosted service was contacted. Actual nutrition logging and barcode provider behavior remain unverified in authenticated local Supabase. |
+
 ## 2026-12-31 Scheduled ATHLEAT Cloud run handoff blocker
 
 | Check | Result |
