@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Private API error responses
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean main at d8b4d35b4c7250bdb0fcff8acee867acf647f3c4; fetched origin/main matched. Work was isolated on codex/private-api-error-no-store. .serena/ was absent. |
+| Finding and change | The authenticated nutrition and AI routes only set private, no-store on successful responses. Next.js now sets that policy on every /api/:path* response. |
+| HTTP assertion | The production HTTP smoke script now checks the cache-control header for every API response in its list, including 401 and 405 cases. |
+| npm run verify:release | Passed lint, typecheck, 556 tests across 107 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with the CI's synthetic loopback Supabase settings. |
+| Scope and remaining gate | No hosted Supabase, production data, authenticated session, or external provider was used. The latest recorded local check found the Supabase CLI and psql unavailable, no Docker containers, and port 54321 closed, so migration/Auth integration remains blocked. |
+
 ## 2026-12-31 Profile save rejection recovery
 
 | Check | Result |
@@ -9,7 +19,8 @@
 | Focused tests | npx vitest run src/features/profile/action-safety.test.ts src/features/profile/components/profile-wizard.test.ts src/features/profile/actions.test.ts passed 7/7. |
 | npm run verify:release | The first attempt stopped at build because Supabase build variables were unset. The rerun with the CI's synthetic loopback URL and placeholder key passed lint, typecheck, 556 tests across 107 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. |
 | GitHub CI | Run [52904773223](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52904773223) passed npm ci and npm run verify:release on commit 0fb4a8d. |
-| Other review | Existing Auth callback tests cover unsafe paths, exchange errors, and same-origin normalization. The durable AI quota migration's SQL security and per-user serialization were reviewed without finding a source defect. Neither review contacted a database or provider. |
+| Local PWA browser | The existing PWA offline script passed with preinstalled Playwright and Chromium against a local production server and synthetic loopback Supabase settings. Offline navigation fallback, API/manifest bypass, static-only cache, and online recovery passed. No account or provider was used. |
+| Other review | Existing Auth callback tests cover unsafe paths, exchange errors, and same-origin normalization. Login, registration, password recovery, and reset forms already catch rejected browser Auth requests and map them to generic feedback. The durable AI quota migration's SQL security and per-user serialization were reviewed without finding a source defect. Neither review contacted a database or provider. |
 | Scope and remaining gate | No live Supabase, production data, or external provider was used. The latest local check found the Supabase CLI and psql unavailable, no Docker containers, and port 54321 closed, so migration/Auth integration remains blocked. |
 
 ## 2026-12-31 Progress check-in rejection feedback

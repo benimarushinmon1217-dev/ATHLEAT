@@ -86,6 +86,9 @@ try {
         signal: AbortSignal.timeout(routeTimeoutMs),
       });
       assert.equal(response.status, status);
+      if (path.startsWith("/api/")) {
+        assert.equal(response.headers.get("cache-control"), "private, no-store");
+      }
       if (status === 307) {
         const location = new URL(response.headers.get("location") ?? "", origin);
         assert.equal(location.origin, origin);
