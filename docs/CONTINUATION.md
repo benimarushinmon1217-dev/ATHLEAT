@@ -1,3 +1,10 @@
+## 2027-01-01 Pin CI actions to release commits
+
+- **Verified refs** Fetched the current lightweight release tags and inspected their action metadata: `actions/checkout` v7.0.1 resolves to `3d3c42e5aac5ba805825da76410c181273ba90b1`; `actions/setup-node` v7.2.0 resolves to `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`. The workflow now pins both full commit SHAs while retaining readable version comments.
+- **Guard** Added `src/lib/ci-workflow-contract.test.ts`, which fails if external workflow action references are not the reviewed exact SHAs. Focused test passed 1/1. Node YAML parsing confirmed the release-verification job remains present.
+- **Release gate** On the working tree based on clean `main` `2d360d794840192621f9a3d4bef4e6a30e43ffcd`, `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 706 tests across 143 files, Next.js 16.5.3 build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase, signed-in browser, and provider checks were skipped.
+- **Next gate** The local Supabase CLI/database is unavailable, so migration `20261230110000_protect_completed_workout_set_races.sql` and authenticated integration remain blocked. No hosted service, production data, provider, or secret was accessed.
+
 # 2027-01-01 Public, PWA, and callback readiness
 
 - **Checkout** Clean `main` at `911daac0d2eb2e0a2908d69512642e259966dd8c`, matching `origin/main`. Temporary servers were stopped; their loopback ports are closed. `.serena/` was not accessed.
