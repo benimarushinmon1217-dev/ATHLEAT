@@ -1,3 +1,10 @@
+# 2026-12-31 Recheck auth proxy and redirect boundaries
+
+- **Checkout** Started from clean `main` at `0ae626182e91bd0aa501f166883b98d6a3563258`, matching `origin/main`. `.serena/` was not accessed.
+- **Source review** The Next.js proxy refreshes Supabase claims and redirects anonymous visitors from app pages, with API handlers left to enforce their own auth. The authenticated app layout independently checks `getAuthenticatedUser()` before rendering `AppShell`; an absent public Supabase configuration renders a setup state. The shared `getSafeNextPath` rejects external, protocol-relative, backslash, and control-character targets. The callback caps authorization-code length, exchanges it server-side, and emits same-origin relative redirects with `private, no-store`. `/reset-password` is within the authenticated app layout.
+- **Focused evidence** `npm exec vitest -- run src/lib/auth/route-policy.test.ts src/app/auth/callback/route.test.ts src/features/auth/components/login-form.test.ts src/features/auth/components/register-form.test.ts src/components/layout/authenticated-page-boundary.test.ts` passed 23/23 across 5 files. No source defect was reproduced and no application code changed.
+- **Limits and next gates** These are mocked/source tests, not Auth provider, session-cookie tampering, two-user RLS, or hosted callback/SMTP verification. The disposable local Supabase/Auth stack remains unavailable; hosted Auth configuration and owner decisions remain unresolved. No hosted service or secret was accessed.
+
 # 2026-12-31 Smoke-test public and unauthenticated browser routes
 
 - **Checkout** Started from clean `main` at `e6765dcfc5d092376567e856993e197cb54820d2`, matching `origin/main`. Existing `/usr/bin/chromium` and the Cloud Python Playwright runtime were available; no dependency was added. `.serena/` was not accessed.

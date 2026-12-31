@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Recheck auth proxy and redirect boundaries
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `0ae626182e91bd0aa501f166883b98d6a3563258`, matching `origin/main`; `.serena/` was not accessed. |
+| Source review | The Next.js proxy refreshes Supabase claims and redirects anonymous visitors from app pages; API handlers enforce their own auth. The authenticated app layout independently checks `getAuthenticatedUser()` before rendering `AppShell`, and missing public Supabase config renders a setup state. Shared `getSafeNextPath` rejects external, protocol-relative, backslash, and control-character targets. The callback bounds code length, exchanges server-side, and returns same-origin relative redirects with `private, no-store`. `/reset-password` is under the authenticated app layout. |
+| Focused tests | `npm exec vitest -- run src/lib/auth/route-policy.test.ts src/app/auth/callback/route.test.ts src/features/auth/components/login-form.test.ts src/features/auth/components/register-form.test.ts src/components/layout/authenticated-page-boundary.test.ts` passed 23/23 across 5 files. No defect was reproduced; no application code changed. |
+| Limits | These are source and mocked tests, not live Auth, session-cookie tampering, hosted callback/SMTP, or two-user RLS verification. The disposable local Supabase/Auth stack remains unavailable. No hosted service, production data, or secret was accessed. |
+
 ## 2026-12-31 Smoke-test public and unauthenticated browser routes
 
 | Check | Result |
