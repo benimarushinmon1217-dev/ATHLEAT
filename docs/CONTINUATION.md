@@ -1,3 +1,10 @@
+# 2026-12-31 Review calendar and dashboard query indexes
+
+- **Checkout** Continued on clean `main` at `90c450fefbe21d80d3ea4d4b385ad1b3e6937e7b`, matching `origin/main`. `.serena/` was not accessed.
+- **Source review** Calendar/dashboard date reads align with repository indexes: food logs `(user_id, local_date, logged_at)`, completed workouts `(user_id, completed_at)` partial on completed state, schedule's unique `(user_id, local_date)`, meal plans `(user_id, planned_date, id)`, profile targets `(user_id, effective_from desc)`, and measurements `(user_id, measured_at)`/type indexes. No missing source index was reproduced.
+- **Focused tests** `npm exec vitest -- run src/features/calendar/calendar-window.test.ts src/features/calendar/calendar-page-feedback.test.ts src/features/workouts/schedule-migration-contract.test.ts src/features/workouts/schedule-data.test.ts src/features/nutrition/meal-plan-table-migration-contract.test.ts src/features/profile/profile-data-migration-contract.test.ts src/features/workouts/data.test.ts` passed 26/26 across 7 files.
+- **CI and limits** GitHub Actions [run 53038330631](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53038330631) passed `npm run verify:release` on exact SHA `90c450fefbe21d80d3ea4d4b385ad1b3e6937e7b`. Source/index coverage does not establish query plans or authenticated runtime. The local Supabase CLI/disposable database remains unavailable. No hosted service, production data, account, secret, or provider was accessed.
+
 # 2026-12-31 Verify rest timer storage fallback
 
 - **Checkout** Started from clean `main` at `32e1f9afb2125be0a1a0c48ba3e609aa31908459`, matching `origin/main`. `.serena/` was not accessed.
