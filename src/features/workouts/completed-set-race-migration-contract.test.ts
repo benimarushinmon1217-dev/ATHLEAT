@@ -39,7 +39,15 @@ describe("completed workout set race migration contract", () => {
   });
 
   it("preserves cascade deletes and prevents moving a set between owners or exercises", () => {
-    expect(raceMigration).toContain("if pg_catalog.pg_trigger_depth() > 1 then");
+    const cascadeBypass = raceMigration.indexOf(
+      "if pg_catalog.pg_trigger_depth() > 1 then",
+    );
+    const immutableSetCheck = raceMigration.indexOf("if tg_op = 'UPDATE'");
+    const parentLock = raceMigration.indexOf("for update of w");
+
+    expect(cascadeBypass).toBeGreaterThanOrEqual(0);
+    expect(immutableSetCheck).toBeGreaterThan(cascadeBypass);
+    expect(parentLock).toBeGreaterThan(immutableSetCheck);
     expect(raceMigration).toContain("if tg_op = 'DELETE' then return old; end if;");
     expect(raceMigration).toContain(
       "row(new.user_id, new.workout_exercise_id)\n       is distinct from row(old.user_id, old.workout_exercise_id)",
