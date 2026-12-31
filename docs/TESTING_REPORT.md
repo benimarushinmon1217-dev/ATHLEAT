@@ -8,6 +8,7 @@
 | Coverage addition | Added direct `loadSavedMeals` tests for owner scoping, descending creation order and limit, valid snapshot preservation, malformed ingredient snapshot exclusion, and query-error propagation with an empty failed-read result. The Nutrition page receives the availability state separately. No app source defect was reproduced. |
 | Focused tests | `npm exec vitest -- run src/features/nutrition/saved-meals-data.test.ts src/domain/nutrition/saved-meal.test.ts src/features/nutrition/saved-meal-actions.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 32/32 across 4 files. |
 | Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 693 tests across 140 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Commit and CI | Committed and safely pushed as `0981a40eadd9f9b06bed55cc202d2f6e0dc4b754`; GitHub Actions [run 53033146810](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53033146810) passed `npm run verify:release` on that exact SHA. |
 | Limits | Synthetic tests do not prove effective RLS or authenticated reads. No hosted service, production data, account, secret, or provider was accessed. |
 
 ## 2026-12-31 Cover saved routine reads
