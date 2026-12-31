@@ -1,3 +1,11 @@
+# 2026-12-31 Open Food Facts image URL allowlist
+
+- **Checkout** Continued on `main` at `ff83b5a0be9a26d62eea5ae19c168ef3c7d628a8`, matching `origin/main`; `.serena/` was absent and untouched.
+- **Finding and change** Open Food Facts product data is untrusted and its image URL is rendered in the browser. The adapter already allows only HTTPS URLs on the exact `images.openfoodfacts.org` host, but there were no edge-case tests. Added valid-host and hostile-protocol/host lookalike cases using stubbed responses; no provider was contacted and no application source changed.
+- **Focused tests** `npm run test -- src/services/food-data/open-food-facts-image-url-validation.test.ts` passed 6/6.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 589 tests across 119 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with public-route security headers. Live Supabase, Auth, and external-provider stages were skipped.
+- **Scope and next gate** All provider responses were mocked. No external provider, database, hosted service, or production data was contacted. Authenticated database and live provider behavior remain unverified.
+
 # 2026-12-31 Provider identifier outbound-request guard
 
 - **Checkout** Continued on `main` at `a772331fdbaa95c802fc7c13119cfa323d779980`, matching `origin/main`; `.serena/` was absent and untouched.
