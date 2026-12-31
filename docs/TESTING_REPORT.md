@@ -8,6 +8,7 @@
 | Change | Nutrition and workout dashboard summary load failures now use `role="alert"`; normal summary and empty states are unchanged. |
 | Focused tests | The nutrition and workout summary suites passed 5/5. Rendered failure notices are checked for alert semantics. |
 | `npm run verify:release` | Passed lint, typecheck, 616 tests across 126 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
+| GitHub CI | Run [52931666446](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52931666446) passed `npm ci` and `npm run verify:release` on `e040669`. |
 | Scope and remaining gate | No database or hosted service was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists. |
 
 ## 2026-12-31 Announce barcode camera failures promptly
