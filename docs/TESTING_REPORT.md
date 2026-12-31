@@ -9,6 +9,7 @@
 | Public routes | `/login`, `/register`, `/forgot-password` each rendered at 320, 390, 768, 1280, and 1440 CSS pixels. Each response was 200, retained the expected path, had exactly one visible `main` landmark, allowed keyboard Tab to reach an interactive control, had no horizontal overflow, and showed no Next.js/error overlay. |
 | Unauthenticated protected routes | `/nutrition`, `/workouts`, `/progress`, `/calendar`, and `/settings/profile?section=targets` redirected to `/login` at 390 and 1280 pixels. All retained the full requested target in the `next` parameter, including the settings query. Each redirected page rendered without overflow. |
 | Runtime observations | Across the run there were no browser console errors, uncaught page errors, or failed network requests. 25 browser checks passed. The first run’s only failure was a too-strict smoke assertion that omitted the settings query from expected `next`; the corrected assertion and complete rerun passed. |
+| Post-push CI | GitHub Actions [run 53021420294](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53021420294) passed the release job for exact commit `7bcdc87a758d9140287de171087c748020d9e82e`. |
 | Limits | No account was created, no credentials were used, and no authenticated page or data write was tested. This confirms responsive DOM smoke behavior only; it is not a screenshot/pixel suite or proof of authenticated mobile behavior. No hosted service, database, live provider, production data, or secret was accessed. |
 
 ## 2026-12-31 Audit API route boundaries
