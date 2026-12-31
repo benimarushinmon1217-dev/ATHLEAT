@@ -1,3 +1,11 @@
+# 2026-12-31 Cover meal-plan read paths
+
+- **Checkout** Started from clean `main` at `d17f737f4f0eefc9f1da3cac734f21c68c1d1e59`, matching `origin/main`. `.serena/` was not accessed.
+- **Coverage addition** `loadMealPlans` and `loadMealPlanWeek` lacked direct loader tests. Added synthetic coverage for owner/date scoping, serving-scaled snapshot totals, malformed snapshot exclusion, Monday-to-Sunday local date bounds, weekly counts, and unavailable behavior on query failure or over-limit reads. No application source defect was reproduced; the pre-existing planned-portion and migration contract tests remain intact.
+- **Focused tests** `npm exec vitest -- run src/features/nutrition/meal-plans-data.test.ts src/features/nutrition/meal-plan-actions.test.ts src/features/nutrition/meal-plan-copy.test.ts src/features/nutrition/components/data-availability.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 50/50 across 5 files.
+- **Release gate** With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 698 tests across 141 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits and next gate** Mocked reads do not establish effective RLS or signed-in behavior. The local Supabase CLI/disposable database remains unavailable; migration and authenticated runtime checks stay blocked until an already available disposable local environment with synthetic accounts is present. No hosted service, production data, account, secret, or provider was accessed.
+
 # 2026-12-31 Recheck service-worker privacy boundary
 
 - **Checkout** Continued from clean `main` at `7e02af2671c8519561d66f7e39f3db3c6102c0d0`, matching `origin/main`. `.serena/` was not accessed.
