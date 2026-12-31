@@ -8,6 +8,7 @@
 | Finding and change | Full `npm audit` identified a high-severity uncontrolled-resource-consumption advisory for dev-only `js-yaml` 4.3.2, transitive through `@eslint/eslintrc`. Updated only the lockfile resolution to 4.3.3; `package.json` is unchanged. |
 | Dependency audit | `npm audit --no-fund` passed with 0 vulnerabilities. `npm explain js-yaml` confirmed 4.3.3 is resolved. |
 | `npm run verify:release` | Passed lint, typecheck, 575 tests across 114 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped. |
+| GitHub CI | Run [52915000996](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52915000996) passed `npm ci` and `npm run verify:release` on commit `f87ed6a`. |
 | Scope and remaining gate | No app source or production dependency changed. No database or hosted service was contacted; disposable local Supabase/Auth integration remains unavailable. |
 
 ## 2026-12-31 Profile and goal-history access contract
