@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-31 Smoke-test public and unauthenticated browser routes
+
+| Check | Result |
+| --- | --- |
+| Starting checkout and tools | Clean `main` at `e6765dcfc5d092376567e856993e197cb54820d2`, matching `origin/main`. Existing `/usr/bin/chromium` and Cloud Python Playwright 1.62.0 were used; no dependency was installed. `.serena/` was not accessed. |
+| Local setup | Existing production build served at `http://127.0.0.1:3528` with `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321` and a synthetic publishable-key placeholder. No local Auth/database stack was running or contacted. Server stopped after checks. |
+| Public routes | `/login`, `/register`, `/forgot-password` each rendered at 320, 390, 768, 1280, and 1440 CSS pixels. Each response was 200, retained the expected path, had exactly one visible `main` landmark, allowed keyboard Tab to reach an interactive control, had no horizontal overflow, and showed no Next.js/error overlay. |
+| Unauthenticated protected routes | `/nutrition`, `/workouts`, `/progress`, `/calendar`, and `/settings/profile?section=targets` redirected to `/login` at 390 and 1280 pixels. All retained the full requested target in the `next` parameter, including the settings query. Each redirected page rendered without overflow. |
+| Runtime observations | Across the run there were no browser console errors, uncaught page errors, or failed network requests. 25 browser checks passed. The first run’s only failure was a too-strict smoke assertion that omitted the settings query from expected `next`; the corrected assertion and complete rerun passed. |
+| Limits | No account was created, no credentials were used, and no authenticated page or data write was tested. This confirms responsive DOM smoke behavior only; it is not a screenshot/pixel suite or proof of authenticated mobile behavior. No hosted service, database, live provider, production data, or secret was accessed. |
+
 ## 2026-12-31 Audit API route boundaries
 
 | Check | Result |

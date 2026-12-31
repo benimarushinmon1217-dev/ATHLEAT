@@ -1,3 +1,10 @@
+# 2026-12-31 Smoke-test public and unauthenticated browser routes
+
+- **Checkout** Started from clean `main` at `e6765dcfc5d092376567e856993e197cb54820d2`, matching `origin/main`. Existing `/usr/bin/chromium` and the Cloud Python Playwright runtime were available; no dependency was added. `.serena/` was not accessed.
+- **Browser checks** Started the existing production build on loopback port 3528 with only loopback Supabase public placeholders. In headless Chromium, `/login`, `/register`, and `/forgot-password` rendered at 320, 390, 768, 1280, and 1440 pixel widths. Five unauthenticated protected routes (`/nutrition`, `/workouts`, `/progress`, `/calendar`, and `/settings/profile?section=targets`) redirected to `/login` with the full requested `next` target at 390 and 1280 pixels. All 25 checks passed for response/render, one visible `main` landmark, keyboard Tab focus, no horizontal overflow, and no Next.js/error overlay. Browser console errors, page errors, and failed requests were all empty. The test harness initially asserted a path-only redirect for the settings route; after correcting it to expect the preserved query string, the full run passed.
+- **Limits** No credentials or account were supplied or created; no authenticated route, database, meal/workout write, provider, hosted service, or live production data was used. This was a DOM/responsive smoke, not a screenshot or full visual regression suite. The local server was stopped after the checks.
+- **Next gate** No public-route browser defect was reproduced. The remaining runtime blockers are the unavailable disposable Supabase/Auth stack, hosted settings and scheduler, external provider behavior, authenticated visual journeys, and owner release decisions.
+
 # 2026-12-31 Preserve historical meal dates across timezone offsets
 
 - **Checkout** Started from clean `main` at `c0eeebcfdc02254023810aeecdcd1695b98254c5`, matching `origin/main`. The working tree was clean before this change. `.serena/` was not accessed.
