@@ -84,7 +84,7 @@ export function AccountDeletionPanel({
             </p>
           )}
           {!purgeConfigured && (
-            <p className="mt-3 text-sm text-destructive" role="status">
+            <p className="mt-3 text-sm text-destructive" role="alert">
               Scheduled deletion is not configured on this server. The purge
               will wait until it is configured.
             </p>

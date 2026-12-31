@@ -100,4 +100,22 @@ describe("account deletion panel", () => {
     expect(html).toContain("Account deletion status is unavailable right now.");
     expect(html).toContain("Your account data has not been changed.");
   });
+
+  it("announces that a deletion request is waiting for server purge configuration", () => {
+    const html = renderToStaticMarkup(
+      createElement(AccountDeletionPanel, {
+        request: {
+          requested_at: "2026-12-30T00:00:00.000Z",
+          delete_after: "2027-01-06T00:00:00.000Z",
+        },
+        purgeConfigured: false,
+        recoveryWindowOpen: true,
+        notice: null,
+      }),
+    );
+
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("Scheduled deletion is not configured on this server.");
+    expect(html).toContain("The purge will wait until it is configured.");
+  });
 });
