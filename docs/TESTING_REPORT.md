@@ -1,3 +1,14 @@
+## 2027-01-01 Local public-route browser smoke
+
+| Check | Result |
+| --- | --- |
+| Checkout and cleanup | Clean `main` at `757d69c5d4cca86e488f966cfd2eae77c87e7a65`, matching `origin/main`. Temporary production server was stopped and port 3528 is closed. `.serena/` was not accessed. |
+| Production build | `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run build` passed. The placeholders were synthetic and loopback-only. |
+| Repository responsive smoke | `ATHLEAT_VISUAL_URL=http://127.0.0.1:3528 ATHLEAT_PLAYWRIGHT_ROOT=/opt/codex/cua_node/lib/node_modules ATHLEAT_CHROMIUM_EXECUTABLE=/usr/bin/chromium node tests/e2e/responsive-local.mjs` passed 72 public viewport/theme/route combinations. |
+| Additional Chromium check | 36 public layouts across 320/390/768/1280 px and three themes; 7 protected-route unauthenticated redirects; ATHLEAT manifest, favicon, and 192/512 icons. Result: 0 console errors, 0 page errors, 0 unexpected failed requests, and 0 non-loopback requests allowed. `ERR_ABORTED` from expected navigation cancellation was excluded. |
+| Production HTTP smoke | `node tests/integration/production-http-smoke.mjs` passed all 25 checks: public login/forgot/reset/callback responses, protected redirects, unauthenticated APIs, cron method/auth gate, manifest, offline page, service worker, favicon, and both icon sizes. |
+| Outcome and limits | No reproducible public UI issue was found and no code changed. Auth forms were not submitted; no real account, hosted Supabase, external provider, or production data was accessed. These checks do not establish signed-in behavior, effective RLS, migration concurrency, or live deployment state. Full `npm run verify:release` was not run in this docs-only turn. |
+
 # Testing report
 
 ## 2026-12-31 Recheck account export completeness and boundaries

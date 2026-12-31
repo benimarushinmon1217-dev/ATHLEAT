@@ -1,3 +1,7 @@
+## Latest local public-route evidence (2027-01-01)
+
+Clean `main` at `757d69c5d4cca86e488f966cfd2eae77c87e7a65` matches `origin/main`. The production build with loopback-only synthetic Supabase placeholders passed; the repository responsive script passed 72 combinations; additional Chromium checks passed 36 public layouts and 7 unauthenticated protected redirects, with no console/page errors or unexpected failed requests. ATHLEAT manifest/favicon/icon checks passed, and production HTTP smoke passed 25/25. No public UI defect was reproduced and no code changed. Authenticated journeys and the workout set-race migration remain gated on an already available disposable local Supabase/Auth database with synthetic accounts; do not use hosted services. See [testing report](TESTING_REPORT.md).
+
 # Release readiness
 
 ATHLEAT remains a release candidate. The latest local source, database, and authenticated browser checks are recorded in [Testing report](TESTING_REPORT.md). Production sign-off still requires the hosted operational checks and product/hosting decisions below.

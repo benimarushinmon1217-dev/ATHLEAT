@@ -1,3 +1,10 @@
+# 2027-01-01 Local public-route browser smoke
+
+- **Checkout** Clean `main` at `757d69c5d4cca86e488f966cfd2eae77c87e7a65`, matching `origin/main`. Temporary server stopped; loopback port 3528 is closed. `.serena/` was not accessed.
+- **Browser and HTTP checks** Built and served the production app using synthetic public Supabase placeholders bound to loopback only. The repository responsive script passed 72 viewport/theme/route combinations. Additional Chromium checks passed 36 layouts (320, 390, 768, and 1280 px; three themes; `/login`, `/register`, `/forgot-password`), seven unauthenticated protected-route redirects, ATHLEAT manifest identity, favicon and 192/512 icons, with 0 console errors, 0 page errors, and 0 unexpected failed requests. Repository production HTTP smoke passed 25/25, including public auth pages, protected redirects, unauthenticated API responses, manifest, offline page, service worker, and icons. Requests to non-loopback origins were blocked; no sign-in or provider/database request was made.
+- **Finding** No reproducible low-risk public UI defect was found. No app code changed; no focused code test or full release gate was needed for this documentation-only checkpoint. The earlier successful build and these explicit checks are recorded without claiming `npm run verify:release` ran in this turn.
+- **Next gate** Authenticated journeys, effective RLS, and migration concurrency still require an already available disposable local Supabase/Auth database with synthetic accounts. The CLI/database remain unavailable in this environment; do not use hosted services. Continue with another independent source-backed release-readiness review.
+
 # 2026-12-31 Recheck account export completeness and boundaries
 
 - **Checkout** Continued from clean `main` at `0299560c9da2068b4c1cec641451dfbb52214082`, matching `origin/main`; `.serena/` was not accessed.
