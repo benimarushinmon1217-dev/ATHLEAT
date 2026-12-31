@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Review workout progression evidence
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `9abcbbda366049e60a984301265da9f7d23f22fe`, matching `origin/main`. `.serena/` was not accessed. |
+| Source review | Progression groups by catalog/custom identity, deduplicates workout IDs, excludes unfinished and warm-up sets, and requires three comparable sessions. Pain uncertainty suppresses advice; changed set count/load or invalid reps produce insufficient evidence. Performance ignores invalid reps and missing/nonfinite loads and only marks heavier or equal-load/higher-rep improvement. No deterministic issue was reproduced; no application code changed. |
+| Focused tests | `npm exec vitest -- run src/domain/workouts/progression.test.ts src/domain/workouts/working-performance.test.ts src/features/workouts/components/progression-advice.test.ts` passed 16/16 across 3 files. |
+| Limits | These are source and synthetic tests, not authenticated workout or database concurrency proof. The disposable local Supabase/Auth runtime remains unavailable. No hosted service, account, production data, secret, or provider was accessed. |
+
 ## 2026-12-31 Review completed-period Progress reporting
 
 | Check | Result |

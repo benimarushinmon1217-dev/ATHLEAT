@@ -1,3 +1,10 @@
+# 2026-12-31 Review workout progression evidence
+
+- **Checkout** Continued on clean `main` at `9abcbbda366049e60a984301265da9f7d23f22fe`, matching `origin/main`. `.serena/` was not accessed.
+- **Source review** Progression groups sessions by catalog/custom exercise identity, ignores duplicate workout IDs, unfinished sessions and warm-up sets, and requires three comparable sessions before providing advice. Pain uncertainty suppresses progression; changing working-set count/load or invalid rep data returns insufficient evidence. Working-performance summaries ignore invalid reps and missing/nonfinite loads and only consider heavier or equal-load/higher-rep improvements. No deterministic defect was reproduced; no application code changed.
+- **Focused tests** `npm exec vitest -- run src/domain/workouts/progression.test.ts src/domain/workouts/working-performance.test.ts src/features/workouts/components/progression-advice.test.ts` passed 16/16 across 3 files.
+- **Limits and next gate** These are source and synthetic tests, not an authenticated workout session or database concurrency verification. The workout completion/set race migration remains runtime-blocked because `supabase`, `psql`, and local Supabase listeners are unavailable; do not use hosted data. No hosted service, account, production data, secret, or provider was accessed.
+
 # 2026-12-31 Review completed-period Progress reporting
 
 - **Checkout** Continued on clean `main` at `64b7fb5e5307f44edfb7b040ea6a32a008e623e9`, matching `origin/main`. `.serena/` was not accessed.
