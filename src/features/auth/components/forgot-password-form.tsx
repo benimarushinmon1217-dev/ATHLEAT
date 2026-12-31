@@ -65,7 +65,7 @@ export function ForgotPasswordForm() {
         Remember your password?{" "}
         <Link
           href="/login"
-          className="rounded font-semibold text-electric outline-none hover:underline focus-visible:ring-2 focus-visible:ring-electric"
+          className="rounded font-semibold text-midnight outline-none hover:underline focus-visible:ring-2 focus-visible:ring-midnight"
         >
           Back to sign in
         </Link>

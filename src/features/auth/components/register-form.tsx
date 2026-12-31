@@ -90,7 +90,7 @@ export function RegisterForm({ nextPath }: { nextPath: string }) {
         Already have an account?{" "}
         <Link
           href="/login"
-          className="rounded font-semibold text-electric outline-none hover:underline focus-visible:ring-2 focus-visible:ring-electric"
+          className="rounded font-semibold text-midnight outline-none hover:underline focus-visible:ring-2 focus-visible:ring-midnight"
         >
           Sign in
         </Link>

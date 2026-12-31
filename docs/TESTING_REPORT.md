@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-31 Improve auth contrast and focus
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `1d69f1ebae4b376788866d7cb889b1a568c12802`, matching `origin/main`. `.serena/` was not accessed. |
+| Reproduced contrast gaps | Default auth electric blue `#268bff` on white measured 3.38:1 for normal text and white text on the submit button, below 4.5:1. Wellness input focus color `#6faf82` on white measured 2.58:1, below the 3:1 non-text indicator target. |
+| Fix | Auth card text, validation, field focus, and button focus use high-contrast colors on the fixed white card. The mobile brand uses theme foreground/ring colors against the page background. Submit buttons use theme primary/primary-foreground colors and a primary hover color. The shared route/theme/viewport sweep was already recorded and was not repeated. |
+| Focused tests | `npm run test -- src/features/auth/components/auth-contrast.test.ts src/features/auth/components/login-form.test.ts src/features/auth/components/register-form.test.ts` passed 5/5 across three files. The new regression parses current theme tokens and verifies auth text, button, hover, validation, and keyboard-focus contrast in blue, dark, and Wellness themes. |
+| Release verification | With loopback-only placeholder Supabase public settings, `npm run verify:release` passed lint, typecheck, 664 tests across 134 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP smoke checks. |
+| Limits | No database or real user was used. Live Supabase, authenticated browser, and external-provider checks were skipped. Runtime Auth/RLS remains gated on an already available disposable local Supabase/Auth stack with synthetic accounts. |
+
 ## 2026-12-31 Preserve workout loads across unit changes
 
 | Check | Result |

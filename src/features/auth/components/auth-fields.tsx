@@ -27,11 +27,11 @@ export function EmailField({
         inputMode="email"
         aria-invalid={Boolean(error)}
         aria-describedby={error ? "email-error" : undefined}
-        className="h-11 w-full rounded-xl border border-border bg-white px-3.5 text-sm text-midnight outline-none transition placeholder:text-slate-500 focus:border-electric focus:ring-4 focus:ring-electric/10 aria-invalid:border-destructive"
+        className="h-11 w-full rounded-xl border border-border bg-white px-3.5 text-sm text-midnight outline-none transition placeholder:text-slate-500 focus:border-midnight focus-visible:ring-2 focus-visible:ring-midnight aria-invalid:border-red-700"
         placeholder="you@example.com"
       />
       {error && (
-        <p id="email-error" role="alert" className="mt-1.5 text-xs text-destructive">
+        <p id="email-error" role="alert" className="mt-1.5 text-xs text-red-700">
           {error}
         </p>
       )}
@@ -73,7 +73,7 @@ export function PasswordField({
           autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className="h-11 w-full rounded-xl border border-border bg-white px-3.5 pr-12 text-sm text-midnight outline-none transition placeholder:text-slate-500 focus:border-electric focus:ring-4 focus:ring-electric/10 aria-invalid:border-destructive"
+          className="h-11 w-full rounded-xl border border-border bg-white px-3.5 pr-12 text-sm text-midnight outline-none transition placeholder:text-slate-500 focus:border-midnight focus-visible:ring-2 focus-visible:ring-midnight aria-invalid:border-red-700"
           placeholder={placeholder}
         />
         <button
@@ -81,7 +81,7 @@ export function PasswordField({
           onClick={() => setVisible((current) => !current)}
           aria-label={visible ? "Hide password" : "Show password"}
           aria-pressed={visible}
-          className="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-slate-600 outline-none hover:text-midnight focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-electric"
+          className="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-slate-600 outline-none hover:text-midnight focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-midnight"
         >
           {visible ? (
             <EyeOff aria-hidden="true" size={17} />
@@ -91,7 +91,7 @@ export function PasswordField({
         </button>
       </div>
       {error && (
-        <p id={errorId} role="alert" className="mt-1.5 text-xs text-destructive">
+        <p id={errorId} role="alert" className="mt-1.5 text-xs text-red-700">
           {error}
         </p>
       )}

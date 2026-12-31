@@ -60,18 +60,18 @@ export function AuthPage({
         <div className="mx-auto w-full max-w-md">
           <Link
             href="/"
-            className="app-brand-link mx-auto mb-6 inline-flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-electric focus-visible:ring-offset-2 lg:hidden"
+            className="app-brand-link mx-auto mb-6 inline-flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:hidden"
           >
             <span className="app-brand-mark grid size-10 place-items-center rounded-xl bg-electric text-white">
               <Activity aria-hidden="true" size={21} strokeWidth={2.4} />
             </span>
-            <span className="text-lg font-bold tracking-[0.13em] text-midnight">
+            <span className="text-lg font-bold tracking-[0.13em] text-foreground">
               ATHLEAT
             </span>
           </Link>
 
           <section className="app-panel rounded-3xl border border-blue-100 bg-white p-6 sm:p-9">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-electric">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-midnight">
               {eyebrow}
             </p>
             <h1 className="mt-2 text-2xl font-semibold tracking-tight text-midnight sm:text-3xl">

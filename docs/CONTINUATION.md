@@ -6,6 +6,14 @@
 - **Release verification** With loopback-only placeholder Supabase public settings, `npm run verify:release` passed lint, typecheck, 661 tests across 133 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP smoke checks. Live Supabase, authenticated browser, and external-provider checks were skipped. No database or real account was used.
 - **Next gate** Actual routine-save database effects remain unverified without an already available disposable local Supabase/Auth stack with synthetic accounts. The workout set completion/race migration and two-user Auth/RLS checks also remain open. No hosted service or production data was accessed.
 
+# 2026-12-31 Improve auth contrast and focus
+
+- **Checkout** Continued on clean `main` at `1d69f1ebae4b376788866d7cb889b1a568c12802`, matching `origin/main`. `.serena/` was not accessed.
+- **Finding and fix** The default electric blue (`#268bff`) used for normal-size auth text on white and white text on submit buttons measured 3.38:1, below 4.5:1. Wellness focus borders/rings using `#6faf82` measured 2.58:1 on the auth card, below 3:1. Auth card text, validation, field focus, and button focus now use high-contrast colors on the fixed white card; the mobile brand uses theme foreground/ring colors against the page background; submit buttons use theme primary foreground/background tokens.
+- **Focused tests** `npm run test -- src/features/auth/components/auth-contrast.test.ts src/features/auth/components/login-form.test.ts src/features/auth/components/register-form.test.ts` passed 5/5 across three files. The contrast regression checks normal text, button, hover, validation, and keyboard focus pairs in blue, dark, and Wellness themes.
+- **Release verification** With loopback-only placeholder Supabase public settings, `npm run verify:release` passed lint, typecheck, 664 tests across 134 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP smoke checks. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Next gate** Authenticated Auth/RLS and database runtime checks still need an already available disposable local Supabase/Auth stack with synthetic accounts. The workout set completion/race migration and two-user Auth/RLS checks remain open. No database or hosted service was accessed.
+
 # 2026-12-31 Preserve canonical profile measurements across unit display changes
 
 - **Checkout** Started from clean `main` at `e8ebe23f057901d1303c9598f4d73c5b4f02cb29`, matching `origin/main`. `.serena/` was not accessed.

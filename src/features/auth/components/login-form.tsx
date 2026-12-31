@@ -62,7 +62,7 @@ export function LoginForm({
         <div className="flex justify-end">
           <Link
             href="/forgot-password"
-            className="rounded text-xs font-medium text-electric outline-none hover:underline focus-visible:ring-2 focus-visible:ring-electric"
+            className="rounded text-xs font-medium text-midnight outline-none hover:underline focus-visible:ring-2 focus-visible:ring-midnight"
           >
             Forgot password?
           </Link>
@@ -78,7 +78,7 @@ export function LoginForm({
         New to ATHLEAT?{" "}
         <Link
           href="/register"
-          className="rounded font-semibold text-electric outline-none hover:underline focus-visible:ring-2 focus-visible:ring-electric"
+          className="rounded font-semibold text-midnight outline-none hover:underline focus-visible:ring-2 focus-visible:ring-midnight"
         >
           Create an account
         </Link>
