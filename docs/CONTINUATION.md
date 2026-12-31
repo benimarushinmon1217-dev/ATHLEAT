@@ -1,3 +1,11 @@
+# 2026-12-31 Profile and goal-history access contract
+
+- **Checkout** Continued on `main` at `397715d6cffc5670723f762d3db0718062f13e55`, matching `origin/main`; the only pending source change was this focused contract test. `.serena/` was absent and untouched.
+- **Finding and change** The profile migrations restrict direct profile writes after onboarding and expose measurement, goal, and nutrition-target history through owner-scoped reads. Added source-only assertions for the final profile grants, history-table RLS, authenticated select grants, and owner policies. No SQL was changed or applied.
+- **Focused tests** `npm run test -- src/features/profile/profile-data-migration-contract.test.ts` passed 2/2.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 575 tests across 114 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped.
+- **Scope and next gate** No database or hosted service was contacted. The disposable local Supabase/Auth stack remains unavailable (`supabase` and `psql` absent, no Docker containers, loopback port 54321 refused the connection). Effective grants and live owner isolation remain unverified.
+
 # 2026-12-31 Food logging migration access contract
 
 - **Checkout** Continued on clean `main` at `3dcdb406da252dd43dc841b057ca0898dfdfc0e1`, matching `origin/main`; `.serena/` was absent and untouched.

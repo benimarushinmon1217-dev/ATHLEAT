@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Profile and goal-history access contract
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued on `main` at `397715d6cffc5670723f762d3db0718062f13e55`, matching `origin/main`; the only pending source change was this focused contract test. `.serena/` was absent and untouched. |
+| Contract coverage | Added source-only assertions for final profile read-only grants, RLS on body measurements, goals, and daily targets, authenticated select grants, and owner-scoped policies. No SQL source defect was found. |
+| Focused tests | `npm run test -- src/features/profile/profile-data-migration-contract.test.ts` passed 2/2. No database was contacted. |
+| `npm run verify:release` | Passed lint, typecheck, 575 tests across 114 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped. |
+| Scope and remaining gate | No hosted service or production data was contacted. The disposable local Supabase/Auth stack remains unavailable (`supabase` and `psql` absent, no Docker containers, loopback port 54321 refused the connection); effective grants and live owner isolation remain unverified. |
+
 ## 2026-12-31 Food logging migration access contract
 
 | Check | Result |
@@ -8,6 +18,7 @@
 | Contract coverage | Added assertions for RLS and authenticated-only CRUD grants on `food_items` and `food_logs`, all four owner-scoped policies, and same-owner custom-food references. No SQL source defect was found. |
 | Focused tests | `npm run test -- src/features/nutrition/food-logging-migration-contract.test.ts` passed 3/3. No database was contacted. |
 | `npm run verify:release` | Passed lint, typecheck, 573 tests across 113 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. |
+| GitHub CI | Run [52913638205](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52913638205) passed `npm ci` and `npm run verify:release` on commit `397715d`. |
 | Scope and remaining gate | No hosted Supabase, production data, or provider was used. Live RLS behavior and effective grants remain unverified because the disposable local Supabase/Auth stack is unavailable. |
 
 ## 2026-12-31 Exercise catalog read-only grant contract
