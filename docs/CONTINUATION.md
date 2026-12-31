@@ -1,3 +1,11 @@
+# 2026-12-31 Cover workout schedule reads
+
+- **Checkout** Started from clean `main` at `30d9cc6c002db2c89b37451cd16d7db62dd01e1f`, matching `origin/main`. `.serena/` was not accessed.
+- **Coverage gap and tests** `loadWorkoutSchedule` had no direct test despite schedule creation, status transitions, and migration contracts already being covered. Added focused synthetic read tests for owner/date filters, linked workout lookup restricted to the owner, planned/started/completed/rest status mapping, no-linked-workout behavior, and fail-closed schedule/workout read errors. No application defect was reproduced and no application source changed.
+- **Focused tests** `npm exec vitest -- run src/domain/workouts/schedule.test.ts src/features/workouts/schedule-actions.test.ts src/features/workouts/schedule-data.test.ts src/features/workouts/schedule-migration-contract.test.ts` passed 17/17 across 4 files.
+- **Release gate** With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 688 tests across 138 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Limits and next gate** These tests exercise mocks, not authenticated schedule reads or start transaction concurrency. `supabase`, `psql`, and ports 54321–54324 are unavailable. The workout completion/set race and schedule transaction runtime remain blocked pending an already available disposable local Supabase/Auth environment with synthetic accounts. No hosted service, production data, account, secret, or provider was accessed.
+
 # 2026-12-31 Review workout progression evidence
 
 - **Checkout** Continued on clean `main` at `9abcbbda366049e60a984301265da9f7d23f22fe`, matching `origin/main`. `.serena/` was not accessed.
