@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Avoid spending AI quota when Intelligence is unconfigured
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `fd52191917ad09e4c8acc46bf2b468e1de1a9628`, matching `origin/main`; `.serena/` was not accessed. |
+| Finding and fix | `/api/intelligence` previously initialized the database client and consumed per-user AI quota before `requestOpenAiStructured` reported a missing server key. The route now returns its existing safe 503 configuration message before either operation. No key value was read or printed. |
+| Focused test | `npm run test -- src/app/api/intelligence/route.test.ts` passed 8/8. The new mocked case stubs the environment as unconfigured and asserts a 503 with no database client, quota, or AI-service call. Existing provider cases explicitly stub a synthetic configured key. |
+| Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 673 tests across 135 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Limits | The test proves request ordering with mocks only; deployed configuration and live provider behavior remain unverified. No hosted service, production data, or secret was accessed. |
+
 ## 2026-12-31 Bound structured AI completion output
 
 | Check | Result |

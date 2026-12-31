@@ -1,3 +1,11 @@
+# 2026-12-31 Avoid spending AI quota when Intelligence is unconfigured
+
+- **Checkout** Started from clean `main` at `fd52191917ad09e4c8acc46bf2b468e1de1a9628`, matching `origin/main`. `.serena/` was not accessed.
+- **Finding and fix** `/api/intelligence` consumed the per-user quota and initialized its Supabase client before the shared AI client reported a missing `OPENAI_API_KEY`. The route now returns its existing safe 503 configuration message before database or quota work. A mocked regression verifies the response and that the DB client, quota, and AI service are untouched. No key value was read or printed.
+- **Focused checks** `npm run test -- src/app/api/intelligence/route.test.ts` passed 8/8. The first run showed existing mocks needed an explicit configured-key default; that fixture setup is now explicit and the unconfigured regression overrides it with an empty value.
+- **Release gate** With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 673 tests across 135 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Next gate** Workout completion/set-race migration execution remains blocked until an already available disposable local Supabase database with synthetic accounts is present. Hosted AI configuration and real-provider behavior remain unverified; no live provider request was made.
+
 # 2026-12-31 Bound structured AI completion output
 
 - **Checkout** Started from clean `main` at `21b9a3fe0e1301d64a6b7d8de1b169db9d8c5d62`, matching `origin/main`. `.serena/` was not accessed.

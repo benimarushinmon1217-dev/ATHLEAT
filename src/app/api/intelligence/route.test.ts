@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/server", () => ({
@@ -22,8 +22,11 @@ import { consumeAiQuota } from "@/services/ai/rate-limit";
 import { OpenAiServiceError } from "@/services/ai/openai";
 
 describe("POST /api/intelligence", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("OPENAI_API_KEY", "test-server-key");
     vi.mocked(consumeAiQuota).mockResolvedValue(0);
     vi.mocked(createSupabaseServerClient).mockResolvedValue(
       { marker: "server-client" } as unknown as Awaited<
@@ -86,6 +89,31 @@ describe("POST /api/intelligence", () => {
       }),
     );
     expect(oversized.status).toBe(413);
+    expect(createIntelligenceReply).not.toHaveBeenCalled();
+  });
+
+  it("does not create a database client or consume quota when AI is not configured", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "");
+    vi.mocked(getAuthenticatedUser).mockResolvedValue({
+      id: "authenticated-user",
+    } as Awaited<ReturnType<typeof getAuthenticatedUser>>);
+
+    const response = await POST(
+      new Request("http://localhost/api/intelligence", {
+        method: "POST",
+        body: JSON.stringify({
+          mode: "chat",
+          message: "How has my training changed?",
+        }),
+      }),
+    );
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toEqual({
+      error: "AI features are not configured. Contact the application administrator.",
+    });
+    expect(createSupabaseServerClient).not.toHaveBeenCalled();
+    expect(consumeAiQuota).not.toHaveBeenCalled();
     expect(createIntelligenceReply).not.toHaveBeenCalled();
   });
 

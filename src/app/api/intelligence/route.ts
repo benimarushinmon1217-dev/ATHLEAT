@@ -85,6 +85,13 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!process.env.OPENAI_API_KEY) {
+    return NextResponse.json(
+      { error: "AI features are not configured. Contact the application administrator." },
+      { status: 503 },
+    );
+  }
+
   try {
     const supabase = await createSupabaseServerClient();
     if (request.signal.aborted) return cancelledResponse();
