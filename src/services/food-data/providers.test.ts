@@ -331,6 +331,27 @@ describe("local Philippines food search", () => {
     expect(new URL(String(fetchMock.mock.calls[0]?.[0])).hostname).toBe("world.openfoodfacts.org");
   });
 
+  it("keeps distinct sequential queries attached to their own mocked results", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const query = new URL(String(input)).searchParams.get("search_terms");
+      const name = query === "mango sequence fixture" ? "Mock mango snack" : "Mock ube drink";
+      const code = query === "mango sequence fixture" ? "11111111" : "22222222";
+      return json({
+        products: [{ code, product_name: name, nutriments: { "energy-kcal_100g": 120 } }],
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const mango = await searchOpenFoodFacts("mango sequence fixture");
+    const ubeSearch = searchOpenFoodFacts("ube sequence fixture");
+    await vi.advanceTimersByTimeAsync(6_100);
+    const ube = await ubeSearch;
+
+    expect(mango.map(({ name }) => name)).toEqual(["Mock mango snack"]);
+    expect(ube.map(({ name }) => name)).toEqual(["Mock ube drink"]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("does not call USDA when a legacy search request explicitly selects it", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
@@ -494,6 +515,22 @@ describe("local Philippines food search", () => {
     await expect(searchOpenFoodFacts("local cache failure fixture")).rejects.toMatchObject({ status: 502 });
     await vi.advanceTimersByTimeAsync(6_100);
     await expect(searchOpenFoodFacts("local cache failure fixture")).resolves.toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports a timed-out search as retryable and does not cache it", async () => {
+    const fetchMock = vi.fn()
+      .mockRejectedValueOnce(new DOMException("The operation timed out.", "TimeoutError"))
+      .mockResolvedValueOnce(json({ products: [] }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(searchOpenFoodFacts("local timeout fixture"))
+      .rejects.toMatchObject({
+        status: 502,
+        message: "Open Food Facts could not be reached. Try again shortly.",
+      });
+    await vi.advanceTimersByTimeAsync(6_100);
+    await expect(searchOpenFoodFacts("local timeout fixture")).resolves.toEqual([]);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 

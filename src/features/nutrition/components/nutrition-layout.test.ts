@@ -108,6 +108,24 @@ describe("nutrition page section order", () => {
     expect(barcode).toContain("setSelectedCustomFood(null);");
   });
 
+  it("clears previous search feedback and results when the query changes", () => {
+    const inputStart = source.indexOf('id="food-search"');
+    const inputChangeStart = source.indexOf("onChange={(event) => {", inputStart);
+    const inputChangeEnd = source.indexOf("className={fieldClass()}", inputChangeStart);
+    const inputChange = source.slice(inputChangeStart, inputChangeEnd);
+    const searchStart = source.indexOf("const searchFoods = useCallback(");
+    const searchEnd = source.indexOf("async function lookupBarcode(", searchStart);
+    const search = source.slice(searchStart, searchEnd);
+
+    expect(inputChange).toContain("activeSearch.current?.abort();");
+    expect(inputChange).toContain("requestId.current += 1;");
+    expect(inputChange).toContain("setSearchPending(false);");
+    expect(inputChange).toContain("setResults([]);");
+    expect(inputChange).toContain("setFeedback(null);");
+    expect(search).toMatch(/const currentRequest = \+\+requestId\.current;/);
+    expect(search).toContain("if (currentRequest !== requestId.current) return;");
+  });
+
   it("ignores a stale provider response after selecting a custom food", () => {
     const selectFood = source.slice(
       source.indexOf("async function selectFood("),

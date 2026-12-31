@@ -1,5 +1,17 @@
 # Testing report
 
+## 2026-12-31 Keep nutrition search feedback tied to the current query
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `023edab260e12b57a19268d562f0d5754cd3e70e`, matching `origin/main`; `.serena/` was not accessed. |
+| Reproduction and fix | A source-contract regression failed because changing the food query did not clear the previous no-results/error feedback. Added `setFeedback(null)` to the input change handler. Results, provider warnings, pending state, and request generation were already reset there. |
+| Search routing and USDA | Search route accepts only `all` or `open_food_facts`; explicit service-level USDA search is rejected before fetch. `all` checks local Philippine food first and only falls through to Open Food Facts when no local match exists. Text search does not require or call USDA. Historical USDA-backed detail lookup is a separate route. |
+| Open Food Facts behavior | Source review and mocks confirm normalized successful-result caching (five minutes, 64 entries), in-flight deduplication, a 6.1-second process-local request interval, an eight-second upstream timeout, and a 60-second cooldown after 429/503. Separate app instances do not share this process-local budget. |
+| Focused tests | `npm run test -- src/app/api/nutrition/search/route.test.ts src/services/food-data/providers.test.ts src/services/food-data/local-philippines.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 66/66 across four files. Added deterministic distinct-sequential-query, timed-out-search retry, and stale-feedback reset regressions; the suite also covers existing 429/cancellation paths. Stale-response UI coverage is a source-contract check, not an interactive browser race test. |
+| Focused lint and patch | ESLint passed for `nutrition-tracker.tsx`, `nutrition-layout.test.ts`, and `providers.test.ts`. `git -c core.whitespace=cr-at-eol diff --check` passed on the final uncommitted diff. |
+| Release gate | First attempt without public Supabase variables stopped during build with `SupabaseConfigurationError`; no live integration ran. Rerun with the documented loopback-only public placeholders, `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release`, passed lint, typecheck, 667 tests across 134 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external provider checks were skipped. Latest user-supplied usage snapshot at 2026-12-31 17:27 UTC showed 3% five-hour usage, 37% weekly usage, and no reset credits. |
+
 ## 2026-12-31 Audit account deletion grace lifecycle
 
 | Check | Result |

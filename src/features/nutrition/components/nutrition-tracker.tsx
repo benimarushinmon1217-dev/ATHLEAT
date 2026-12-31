@@ -832,6 +832,7 @@ export function NutritionTracker({
                 setSearchPending(false);
                 setResults([]);
                 setProviderErrors([]);
+                setFeedback(null);
               }}
               className={fieldClass()}
               placeholder="Try “rolled oats”"
