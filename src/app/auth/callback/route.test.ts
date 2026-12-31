@@ -63,4 +63,15 @@ describe("GET auth callback", () => {
     expect(response.headers.get("location")).toBe("/login?error=callback");
     expect(createSupabaseServerClient).not.toHaveBeenCalled();
   });
+
+  it("rejects an oversized authorization code before initializing Supabase", async () => {
+    const search = new URLSearchParams({ code: "x".repeat(2049) });
+    const response = await GET(
+      new NextRequest(`http://localhost/auth/callback?${search.toString()}`),
+    );
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("/login?error=callback");
+    expect(createSupabaseServerClient).not.toHaveBeenCalled();
+  });
 });

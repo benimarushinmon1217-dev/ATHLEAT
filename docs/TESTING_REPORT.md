@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Bound Auth callback code size
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued on clean `main` at `fd9c03801702edabc9b5796de7115fc0aa646940`, matching `origin/main`; `.serena/` was absent and untouched. |
+| Change | The public callback now rejects authorization codes longer than 2,048 characters before creating a Supabase client. No database was contacted. |
+| Focused tests | `npm run test -- src/app/auth/callback/route.test.ts` passed 7/7, including an oversized synthetic code with no client initialization. |
+| `npm run verify:release` | Passed lint, typecheck, 590 tests across 119 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks including public security headers. Live Supabase, Auth, and external-provider stages were skipped. |
+| Scope and remaining gate | No hosted service or production data was contacted. Live Auth and database behavior remain unverified without the disposable local stack. |
+
 ## 2026-12-31 Open Food Facts image URL allowlist
 
 | Check | Result |
@@ -8,6 +18,7 @@
 | URL validation | Valid HTTPS image URLs on `images.openfoodfacts.org` were retained; HTTP, unrelated/lookalike hosts, user-info host confusion, and `javascript:` were rejected. Product responses were mocked. |
 | Focused tests | `npm run test -- src/services/food-data/open-food-facts-image-url-validation.test.ts` passed 6/6. No provider was contacted. |
 | `npm run verify:release` | Passed lint, typecheck, 589 tests across 119 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with public-route security headers. Live Supabase, Auth, and external-provider stages were skipped. |
+| GitHub CI | Run [52919626678](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52919626678) passed `npm ci` and `npm run verify:release` on commit `fd9c038`. |
 | Scope and remaining gate | No database, hosted service, or production data was contacted. Live provider and authenticated database behavior remain unverified. |
 
 ## 2026-12-31 Provider identifier outbound-request guard

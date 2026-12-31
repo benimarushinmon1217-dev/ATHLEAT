@@ -1,9 +1,18 @@
+# 2026-12-31 Bound Auth callback code size
+
+- **Checkout** Continued on clean `main` at `fd9c03801702edabc9b5796de7115fc0aa646940`, matching `origin/main`; `.serena/` was absent and untouched.
+- **Finding and change** The public Auth callback forwarded any nonempty `code` query value to the Supabase client. Added a 2,048-character limit and reject oversized values before initializing the client.
+- **Focused tests** `npm run test -- src/app/auth/callback/route.test.ts` passed 7/7; the 2,049-character synthetic code returned the callback error redirect without initializing Supabase.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 590 tests across 119 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks including public route security headers. Live Supabase, Auth, and external-provider stages were skipped.
+- **Scope and next gate** No hosted service or production data was contacted. Live Auth and database behavior remain unverified without disposable local Supabase/Auth.
+
 # 2026-12-31 Open Food Facts image URL allowlist
 
 - **Checkout** Continued on `main` at `ff83b5a0be9a26d62eea5ae19c168ef3c7d628a8`, matching `origin/main`; `.serena/` was absent and untouched.
 - **Finding and change** Open Food Facts product data is untrusted and its image URL is rendered in the browser. The adapter already allows only HTTPS URLs on the exact `images.openfoodfacts.org` host, but there were no edge-case tests. Added valid-host and hostile-protocol/host lookalike cases using stubbed responses; no provider was contacted and no application source changed.
 - **Focused tests** `npm run test -- src/services/food-data/open-food-facts-image-url-validation.test.ts` passed 6/6.
 - **Release verification** `npm run verify:release` passed lint, typecheck, 589 tests across 119 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with public-route security headers. Live Supabase, Auth, and external-provider stages were skipped.
+- **GitHub CI** Run [52919626678](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52919626678) passed `npm ci` and `npm run verify:release` on commit `fd9c038`.
 - **Scope and next gate** All provider responses were mocked. No external provider, database, hosted service, or production data was contacted. Authenticated database and live provider behavior remain unverified.
 
 # 2026-12-31 Provider identifier outbound-request guard

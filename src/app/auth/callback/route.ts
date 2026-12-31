@@ -3,6 +3,8 @@ import type { NextRequest } from "next/server";
 import { getSafeNextPath } from "@/lib/auth/route-policy";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+const MAX_AUTH_CODE_LENGTH = 2048;
+
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
@@ -18,7 +20,7 @@ export async function GET(request: NextRequest) {
   };
   const callbackError = () => redirect("/login?error=callback");
 
-  if (!code) {
+  if (!code || code.length > MAX_AUTH_CODE_LENGTH) {
     return callbackError();
   }
 
