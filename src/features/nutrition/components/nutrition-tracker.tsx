@@ -46,6 +46,7 @@ import { summarizeNutritionForDisplay } from "@/features/nutrition/nutrition-dis
 import type { DescribedFood } from "@/features/nutrition/food-description";
 import { SavedMeals } from "@/features/nutrition/components/saved-meals";
 import type { SavedMeal } from "@/domain/nutrition/saved-meal";
+import { toProviderWarnings, type ProviderWarning } from "@/features/nutrition/provider-warnings";
 
 const foodReferenceSchema = z.object({
   provider: z.enum(["usda", "open_food_facts", "local"]),
@@ -182,7 +183,7 @@ export function NutritionTracker({
   const router = useRouter();
   const logs = initialLogs;
   const [results, setResults] = useState<FoodReference[]>([]);
-  const [providerErrors, setProviderErrors] = useState<string[]>([]);
+  const [providerErrors, setProviderErrors] = useState<ProviderWarning[]>([]);
   const [packagedSearchAttempted, setPackagedSearchAttempted] = useState(false);
   const [selectedFood, setSelectedFood] = useState<FoodReference | null>(null);
   const [selectedCustomFood, setSelectedCustomFood] = useState<CustomFood | null>(
@@ -338,9 +339,7 @@ export function NutritionTracker({
         [...recentFoods, ...frequentFoods],
         favoriteFoods,
       ));
-      const warnings = Object.values(parsed.data.errors ?? {}).filter(
-        (message): message is string => !!message,
-      );
+      const warnings = toProviderWarnings(parsed.data.errors);
       setProviderErrors(warnings);
       if (preserveLocalResults && warnings.length > 0) {
         setPackagedSearchAttempted(false);
@@ -916,9 +915,9 @@ export function NutritionTracker({
               Searching food providers…
             </p>
           )}
-          {providerErrors.map((message) => (
+          {providerErrors.map(({ provider, message }) => (
             <p
-              key={message}
+              key={provider}
               role="status"
               className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
             >

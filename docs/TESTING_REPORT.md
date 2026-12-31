@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 provider-warning key fix
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `755d8a48924ea368c5366ba1e7a93ced9a1e6831`; fetched `origin/main` matched. Work was isolated on `codex/provider-warning-keys`. `.serena/` was absent. |
+| Focused regression | `npm run test -- src/features/nutrition/provider-warnings.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 19/19. Identical error text from both providers remains separate by provider, and empty messages are omitted. |
+| `npm run verify:release` | Passed lint, typecheck, 549 tests across 105 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Used only the CI's synthetic loopback Supabase placeholders. |
+| Scope | Live Supabase, authenticated browser, and external provider checks were skipped. No hosted service was contacted and no dependency files changed. |
+| Hourly automation | The selected Cloud environment is running from the latest published configuration. Schedule controls are unavailable, so automation attachment, enabled state, and timing were not verified or changed. |
+
 ## 2026-12-31 local Auth gate and rest-timer storage contract
 
 | Check | Result |

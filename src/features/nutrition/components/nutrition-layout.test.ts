@@ -207,6 +207,13 @@ describe("nutrition page section order", () => {
     );
   });
 
+  it("keys provider warnings by provider instead of message text", () => {
+    expect(source).toContain("toProviderWarnings(parsed.data.errors)");
+    expect(source).toMatch(
+      /providerErrors\.map\(\(\{ provider, message \}\)[\s\S]*?key=\{provider\}/,
+    );
+  });
+
   it("replaces a failed provider image with a neutral decorative thumbnail", () => {
     const image = source.slice(
       source.indexOf("function FoodThumbnail("),

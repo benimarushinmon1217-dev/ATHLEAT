@@ -1,3 +1,12 @@
+# 2026-12-31 provider-warning key fix
+
+- **Checkout** The selected `benimarushinmon1217-dev/ATHLEAT` checkout was clean on `main` at `755d8a48924ea368c5366ba1e7a93ced9a1e6831`; fetched `origin/main` matched. `.serena/` was absent. Work was isolated on `codex/provider-warning-keys`.
+- **Finding and change** Nutrition search warnings were flattened to message strings and rendered with the message as the React key. Matching warning text from USDA and Open Food Facts could produce duplicate keys. The warning records now retain their provider and render with the provider as the key.
+- **Focused tests** The nutrition layout and provider-warning suites passed 19/19, including a two-provider case with identical warning text and an empty-warning case.
+- **Release verification** `npm run verify:release`, run with the CI's synthetic loopback Supabase placeholders, passed lint, typecheck, 549 tests across 105 files, the Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. The live Supabase integration, authenticated browser, and external provider checks were skipped. No hosted service was contacted.
+- **Hourly readiness automation** Current Cloud status confirms the selected ATHLEAT environment is running from the latest published configuration. No schedule-control tool is available, so the automation's environment attachment, enabled state, and next/end times remain unverified; this code task did not change them.
+- **Next** The authenticated journeys and workout race migration integration still need an already available disposable local Supabase/Auth stack with synthetic accounts. Hosted schema reconciliation remains gated on protected backup/restore. Keep external provider behavior unverified until an approved safe test is available.
+
 # 2026-12-31 local Auth gate and rest-timer storage contract
 
 - **Cloud checkout** The selected ATHLEAT Cloud environment is running the configured repository. A clean local `main` at `97c4301` was fast-forwarded to GitHub `main` at `9ca8596`; `.serena/` is absent. The post-merge release workflow for `9ca8596` completed successfully.
