@@ -174,6 +174,11 @@ export function MealPlanner({
               );
             })}
           </nav>
+          {planWeek === null && (
+            <p role="alert" className="mt-2 text-sm text-muted-foreground">
+              Weekly meal counts are temporarily unavailable.
+            </p>
+          )}
           {(plans.length > 0 || planWeek?.some(({ count }) => count > 0)) && (
             <details className="mt-3 rounded-lg border border-border p-3">
               <summary className="min-h-11 cursor-pointer text-sm font-medium">Copy the selected week</summary>

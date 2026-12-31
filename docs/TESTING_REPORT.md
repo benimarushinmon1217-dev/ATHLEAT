@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-31 Announce unavailable weekly meal counts promptly
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued from clean `main` at `493f66b8f41946840481f9075d467fc630fad7fc`, matching `origin/main`; GitHub CI run [52939543611](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52939543611) passed. `.serena/` was not changed. |
+| Change | Failed weekly meal-count loads now render `role="alert"` instead of silently omitting counts. |
+| Focused test | `npm run test -- src/features/nutrition/components/data-availability.test.ts` passed 4/4. |
+| `npm run verify:release` | Passed lint, typecheck, 626 tests across 128 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
+| GitHub CI | Pending on the code commit. |
+| Scope and remaining gate | Rechecked locally: `supabase` and `psql` are unavailable; Docker has no running containers; `127.0.0.1:54321` refuses connections. The workout completion race migration remains unapplied. No hosted database was contacted. |
+
 ## 2026-12-31 Announce failed consumed-food loads distinctly
 
 | Check | Result |
@@ -8,7 +19,7 @@
 | Change | Failed consumed-food loads in the meal planner now render `role="alert"`; the expected no-food state remains unannounced. |
 | Focused test | `npm run test -- src/features/nutrition/components/data-availability.test.ts` passed 3/3. |
 | `npm run verify:release` | Passed lint, typecheck, 625 tests across 128 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
-| GitHub CI | Pending on the code commit. |
+| GitHub CI | Run [52939543611](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52939543611) passed `npm ci` and `npm run verify:release` on `493f66b`. |
 | Scope and remaining gate | No hosted service was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists. |
 
 ## 2026-12-31 Announce unavailable saved meals and planner promptly
