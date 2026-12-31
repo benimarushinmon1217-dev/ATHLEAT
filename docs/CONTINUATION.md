@@ -1,3 +1,11 @@
+# 2026-12-31 Cover saved meal reads
+
+- **Checkout** Started from clean `main` at `784cdddc709c2a11eaf35f135ed81a357deae15d`, matching `origin/main`. `.serena/` was not accessed.
+- **Coverage gap and tests** `loadSavedMeals` had no direct tests. Added synthetic cases for the authenticated-owner query predicate, bounded newest-first load, valid ingredient snapshot preservation, malformed snapshot exclusion, and query-error propagation with an empty result. The Nutrition page also passes a saved-meals availability flag into the component. No application defect was reproduced; no application source changed.
+- **Focused tests** `npm exec vitest -- run src/features/nutrition/saved-meals-data.test.ts src/domain/nutrition/saved-meal.test.ts src/features/nutrition/saved-meal-actions.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 32/32 across 4 files.
+- **Release gate** With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 693 tests across 140 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Limits and next gate** Mocked owner predicates do not establish effective RLS or authenticated meal behavior. The disposable local Supabase CLI/database remains unavailable. No hosted service, production data, account, secret, or provider was accessed.
+
 # 2026-12-31 Cover saved routine reads
 
 - **Checkout** Started from clean `main` at `90e076768082313335b43e796d30fc6e1f4970cd`, matching `origin/main`. `.serena/` was not accessed.

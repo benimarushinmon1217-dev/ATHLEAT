@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Cover saved meal reads
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `784cdddc709c2a11eaf35f135ed81a357deae15d`, matching `origin/main`. `.serena/` was not accessed. |
+| Coverage addition | Added direct `loadSavedMeals` tests for owner scoping, descending creation order and limit, valid snapshot preservation, malformed ingredient snapshot exclusion, and query-error propagation with an empty failed-read result. The Nutrition page receives the availability state separately. No app source defect was reproduced. |
+| Focused tests | `npm exec vitest -- run src/features/nutrition/saved-meals-data.test.ts src/domain/nutrition/saved-meal.test.ts src/features/nutrition/saved-meal-actions.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 32/32 across 4 files. |
+| Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 693 tests across 140 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Limits | Synthetic tests do not prove effective RLS or authenticated reads. No hosted service, production data, account, secret, or provider was accessed. |
+
 ## 2026-12-31 Cover saved routine reads
 
 | Check | Result |
