@@ -4,6 +4,7 @@
 - **Source review** Export kinds are allowlisted; each table read uses the supplied owner filter; date and timezone boundaries are validated; pagination must advance; row, byte, and serialized payload sizes are bounded; cancellation is passed to requests; and CSV formula-like values are escaped. The API route is covered for authentication and no-store responses. No source defect was reproduced; no application code changed.
 - **Focused tests** `npm exec vitest -- run src/features/account/data-export.test.ts src/features/account/downloads.test.ts src/app/api/account/export/route.test.ts` passed 23/23 across 3 files.
 - **Limits and next gate** Mocks do not prove authenticated RLS or an actual download in browser storage. No account was accessed and no export data was generated. No hosted service, production data, secret, or provider was accessed.
+- **Report commit CI** Report commit `64fd186a75b640bfa1a432428ebcc49caca0750f` passed GitHub Actions [run 53039029287](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53039029287) on that exact SHA.
 
 # 2026-12-31 Review calendar and dashboard query indexes
 
