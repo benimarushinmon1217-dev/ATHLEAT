@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Review Intelligence data and failure boundaries
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `8ef5282a26b3bd4d9a1d280fe692969c710fa1c1`, matching `origin/main`; `.serena/` was not accessed. |
+| Source review | Auth precedes quota/context/provider work; input is byte/schema bounded; context queries are user-scoped and date-bounded; cancellation reaches the provider; mode-specific context is selected; responses are schema-validated and provider errors are normalized. No source defect was reproduced. |
+| Focused tests | Intelligence route, context, service, and OpenAI client suites passed 27/27. Provider requests used mocks; no live OpenAI request or secret value was accessed. |
+| Limits | The source intentionally sends selected profile/goal/fitness/nutrition data to the configured AI provider. Owner approval, privacy language, deployed settings, hosted Auth/quota behavior, and live provider operation remain unverified. |
+
 ## 2026-12-31 Recheck recurring packaged food search failures
 
 | Check | Result |

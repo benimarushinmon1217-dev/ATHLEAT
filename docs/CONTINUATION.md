@@ -1,3 +1,10 @@
+# 2026-12-31 Review Intelligence data and failure boundaries
+
+- **Checkout** Continued from clean `main` at `8ef5282a26b3bd4d9a1d280fe692969c710fa1c1`, matching `origin/main`; `.serena/` was not accessed.
+- **Source review** The API authenticates before quota/context/provider work, bounds request bytes and schema input, checks server configuration before DB/quota work, and forwards cancellation. Context reads are filtered by the authenticated user and fixed date bounds; workout and nutrition modes send their selected, smaller structured contexts while weekly/chat include broader summaries. Provider output is schema-validated and errors are normalized without returning provider payloads. No source defect was reproduced.
+- **Focused tests** `npm run test -- src/app/api/intelligence/route.test.ts src/services/ai/intelligence-context.test.ts src/services/ai/intelligence.test.ts src/services/ai/openai.test.ts` passed 27/27 across four files. Provider calls and context data were mocked; no OpenAI request or key value was accessed.
+- **Limits and next gate** The feature intentionally sends selected fitness, nutrition, profile, goal, and/or workout context to the configured AI provider. This source review cannot approve that data flow or establish deployed model/key settings, hosted Auth, quotas, or live provider behavior. Those remain owner and hosting decisions; no source change was warranted.
+
 # 2026-12-31 Recheck recurring packaged food search failures
 
 - **Checkout** Continued from clean `main` at `edfee943f956c4e1950aac47a941e3f9e59bae42`, matching `origin/main`; `.serena/` was not accessed.
