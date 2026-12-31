@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-31 Announce failed consumed-food loads distinctly
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued from clean `main` at `ddda53919eebd11294d3d73f65d55b4519f42b63`, matching `origin/main`; GitHub CI run [52939003431](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52939003431) passed. `.serena/` was not changed. |
+| Change | Failed consumed-food loads in the meal planner now render `role="alert"`; the expected no-food state remains unannounced. |
+| Focused test | `npm run test -- src/features/nutrition/components/data-availability.test.ts` passed 3/3. |
+| `npm run verify:release` | Passed lint, typecheck, 625 tests across 128 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
+| GitHub CI | Pending on the code commit. |
+| Scope and remaining gate | No hosted service was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists. |
+
 ## 2026-12-31 Announce unavailable saved meals and planner promptly
 
 | Check | Result |
@@ -8,7 +19,7 @@
 | Change | Failed saved-meal and meal-plan data loads now render `role="alert"`. |
 | Focused test | `npm run test -- src/features/nutrition/components/data-availability.test.ts` passed 2/2 with server-rendered fallback assertions. |
 | `npm run verify:release` | Passed lint, typecheck, 624 tests across 128 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
-| GitHub CI | Pending on the code commit. |
+| GitHub CI | Run [52939003431](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52939003431) passed `npm ci` and `npm run verify:release` on `ddda539`. |
 | Scope and remaining gate | No hosted service was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists. |
 
 ## 2026-12-31 Announce unavailable workout schedule and routines promptly

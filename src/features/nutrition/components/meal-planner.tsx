@@ -221,7 +221,7 @@ export function MealPlanner({
                   ))}
                 </dl>
               ) : (
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p role={consumptionUnavailable ? "alert" : undefined} className="mt-1 text-sm text-muted-foreground">
                   {consumptionUnavailable ? "Food logs are temporarily unavailable." : "No food logged for this day."}
                 </p>
               )}

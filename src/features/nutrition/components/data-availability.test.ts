@@ -35,4 +35,34 @@ describe("nutrition data availability feedback", () => {
     expect(html).toContain('role="alert"');
     expect(html).toContain("Saved meals are temporarily unavailable.");
   });
+
+  it("announces a failed consumed-food load without alerting the normal empty state", () => {
+    const unavailable = renderToStaticMarkup(createElement(MealPlanner, {
+      plans: [],
+      meals: [],
+      date: "2026-12-31",
+      today: "2026-12-31",
+      localDate: "2026-12-31",
+      available: true,
+      planWeek: null,
+      consumed: null,
+      consumptionUnavailable: true,
+    }));
+    const empty = renderToStaticMarkup(createElement(MealPlanner, {
+      plans: [],
+      meals: [],
+      date: "2026-12-31",
+      today: "2026-12-31",
+      localDate: "2026-12-31",
+      available: true,
+      planWeek: null,
+      consumed: null,
+      consumptionUnavailable: false,
+    }));
+
+    expect(unavailable).toContain('role="alert"');
+    expect(unavailable).toContain("Food logs are temporarily unavailable.");
+    expect(empty).toContain("No food logged for this day.");
+    expect(empty).not.toContain('role="alert"');
+  });
 });
