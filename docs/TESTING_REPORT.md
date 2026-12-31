@@ -1,3 +1,12 @@
+## 2027-01-01 Cover pre-hydration theme selection
+
+| Check | Result |
+| --- | --- |
+| Checkout | Started clean on `main` at `598c06df5d28bfb478528fe15d007ab0d27d9494`, matching `origin/main`; `.serena/` was not accessed. |
+| Focused tests | Root layout and theme provider suites passed 17/17 across 2 files. The test executes the emitted bootstrap script against synthetic browser globals for defaults, supported themes, legacy values, invalid storage, and storage exceptions. |
+| `npm run verify:release` | Passed with synthetic loopback Supabase URL/key: lint, typecheck, 716 tests across 143 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. An initial run without public config stopped at build with `SupabaseConfigurationError`; no hosted config was used. |
+| Limits | No browser rendering, authenticated session, live Supabase, or provider checks were run. No hosted service or production data was accessed. |
+
 ## 2027-01-01 Recheck disposable verification guards
 
 | Check | Result |

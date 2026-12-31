@@ -1,3 +1,11 @@
+## 2027-01-01 Cover pre-hydration theme selection
+
+- **Checkout** Started clean on `main` at `598c06df5d28bfb478528fe15d007ab0d27d9494`, matching `origin/main`; `.serena/` was not accessed.
+- **Change** Added a focused root-layout test that executes the actual inline theme bootstrap in a synthetic VM context. It covers default and explicit themes, legacy `light`/`system` values, invalid stored values, dark-class state, and unavailable local storage. No application runtime behavior changed.
+- **Focused tests** `npm run test -- src/app/root-layout.test.ts src/components/theme/theme-provider.test.ts` passed 17/17 across 2 files.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 716 tests across 143 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25. The first unconfigured invocation stopped during build for missing Supabase public config; the successful rerun used synthetic loopback placeholders. No hosted service was contacted.
+- **Limits** This does not verify visual appearance in a browser or signed-in behavior. Local Supabase/Auth runtime remains unavailable; no hosted project or production data was accessed.
+
 ## 2027-01-01 Recheck disposable verification guards
 
 - **Checkout** Clean `main` at `332329c63155a809c70f528eae691edeef9e7307`, matching `origin/main`; `.serena/` was not accessed.
