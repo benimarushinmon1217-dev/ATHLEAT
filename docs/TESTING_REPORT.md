@@ -15,6 +15,7 @@
 | Change | Local workout set save errors now use `role="alert"`, and clear the parent status to prevent duplicate announcements. Ordinary success feedback remains separate. |
 | Focused test | `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 8/8; source assertions cover result-error and thrown-error paths, alert markup, and clearing parent feedback. |
 | `npm run verify:release` | Passed lint, typecheck, 610 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with synthetic loopback Supabase values. Live Supabase, authenticated browser, and provider stages were skipped. |
+| GitHub CI | Run [52928566310](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52928566310) passed `npm ci` and `npm run verify:release` on `6ca39ba`. |
 | Scope and remaining gate | No database or hosted service was contacted. Set-save behavior against authenticated Supabase and the completed-workout race migration remain unverified without an already available disposable local stack. |
 
 ## 2026-12-31 Announce account deletion failures promptly

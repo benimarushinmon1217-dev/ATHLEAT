@@ -9,6 +9,7 @@
 - **Finding and change** `SetEditor` stores local feedback only when a set save fails or its response cannot be confirmed, but announced that failure with `role="status"`. It now uses `role="alert"` and clears the parent status message to avoid duplicate announcements.
 - **Focused test** `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 8/8. The source contract checks result-error and thrown-error paths, alert markup, and clearing the parent message.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 610 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **GitHub CI** Run [52928566310](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52928566310) passed `npm ci` and `npm run verify:release` on `6ca39ba`.
 - **Scope and next gate** No database, hosted service, production data, or provider was contacted. The workout completion race migration remains blocked on an already available disposable local Supabase stack.
 
 # 2026-12-31 Announce account deletion failures promptly
