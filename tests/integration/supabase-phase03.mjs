@@ -332,9 +332,16 @@ assert.deepEqual(foreignInserts.map(({ error }) => error?.code), ["42501", "4250
 must(await db.from("workout_sets").update({ completed: true }).eq("id", secondSet.id)
   .select("id").single(), "save set that keeps the workout complete");
 const completedAt = new Date().toISOString();
-const [setUpdateRace, ...completions] = await Promise.all([
+const [setUpdateRace, setInsertRace, ...completions] = await Promise.all([
   db.from("workout_sets").update({ repetitions: 10, completed: true })
     .eq("id", set.id).select("id"),
+  db.from("workout_sets").insert({
+    user_id: owner.id,
+    workout_exercise_id: startedExercise.id,
+    set_number: 17,
+    repetitions: 8,
+    load_lb: null,
+  }).select("id"),
   ...Array.from({ length: 2 }, () => db.from("workouts")
     .update({ status: "completed", completed_at: completedAt }).eq("id", workoutId)
     .eq("status", "in_progress").select("id")),
@@ -343,8 +350,25 @@ const setUpdatedBeforeFinish = assertWorkoutSetRaceOutcome(
   setUpdateRace,
   "set update versus workout completion returned an unexpected result",
 );
+const setInsertedBeforeFinish = assertWorkoutSetRaceOutcome(
+  setInsertRace,
+  "set insert versus workout completion returned an unexpected result",
+);
 assert.equal(completions.map((result) => must(result, "competing workout finish")).flat().length, 1);
-assert.equal(must(await db.from("workouts").select("status").eq("id", workoutId).single(), "verify finished workout").status, "completed");
+const completedWorkout = must(await db.from("workouts").select("status,updated_at")
+  .eq("id", workoutId).single(), "verify finished workout");
+assert.equal(completedWorkout.status, "completed");
+if (setInsertedBeforeFinish) {
+  const insertedSet = must(await db.from("workout_sets").select("created_at")
+    .eq("workout_exercise_id", startedExercise.id).eq("set_number", 17).single(),
+  "verify workout set insert race");
+  assert.ok(Date.parse(insertedSet.created_at) <= Date.parse(completedWorkout.updated_at),
+    "a set insert committed after workout completion");
+} else {
+  assert.equal(must(await db.from("workout_sets").select("id")
+    .eq("workout_exercise_id", startedExercise.id).eq("set_number", 17),
+  "verify rejected workout set insert race").length, 0);
+}
 const completedSetUpdate = await db.from("workout_sets").update({ repetitions: 10 })
   .eq("id", set.id).select("id");
 assert.ok(completedSetUpdate.error?.code === "42501" || completedSetUpdate.data?.length === 0,

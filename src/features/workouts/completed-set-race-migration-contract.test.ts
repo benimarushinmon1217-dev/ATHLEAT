@@ -9,14 +9,33 @@ const raceMigration = readFileSync(
   "supabase/migrations/20261230110000_protect_completed_workout_set_races.sql",
   "utf8",
 );
+const insertRaceMigration = readFileSync(
+  "supabase/migrations/20261230120000_protect_workout_set_insert_races.sql",
+  "utf8",
+);
 
 describe("completed workout set race migration contract", () => {
-  it("retains the row trigger on set updates and deletes", () => {
+  it("attaches the parent-lock trigger to set inserts, updates, and deletes", () => {
     expect(baseMigration).toMatch(
       /create trigger keep_completed_workout_recorded_before_write\s+before update or delete on public\.workout_sets\s+for each row execute function public\.keep_completed_workout_recorded\(\)/,
     );
     expect(raceMigration).toMatch(
       /create or replace function public\.keep_completed_workout_recorded\(\)[\s\S]*?returns trigger[\s\S]*?set search_path = ''/,
+    );
+    expect(insertRaceMigration).toMatch(
+      /create trigger keep_completed_workout_recorded_before_write\s+before insert or update or delete on public\.workout_sets\s+for each row execute function public\.keep_completed_workout_recorded\(\)/,
+    );
+    expect(insertRaceMigration).toContain(
+      "drop trigger if exists keep_completed_workout_recorded_before_write\n  on public.workout_sets;",
+    );
+  });
+
+  it("locks the inserted set's parent workout before accepting the insert", () => {
+    expect(insertRaceMigration).toContain(
+      "if tg_op = 'INSERT' then\n    v_user_id := new.user_id;\n    v_workout_exercise_id := new.workout_exercise_id;",
+    );
+    expect(insertRaceMigration).toMatch(
+      /where we\.id = v_workout_exercise_id\s+and we\.user_id = v_user_id\s+for update of w/,
     );
   });
 
@@ -40,9 +59,12 @@ describe("completed workout set race migration contract", () => {
     expect(functionDefinition).not.toMatch(/\bsecurity\s+definer\b/i);
   });
 
-  it("locks only the parent workout linked to the old set owner and exercise", () => {
+  it("locks only the parent workout linked to the set owner and exercise", () => {
     expect(raceMigration).toMatch(
       /join public\.workouts w on w\.id = we\.workout_id and w\.user_id = we\.user_id[\s\S]*?where we\.id = old\.workout_exercise_id\s+and we\.user_id = old\.user_id\s+for update of w/,
+    );
+    expect(insertRaceMigration).toMatch(
+      /join public\.workouts w on w\.id = we\.workout_id and w\.user_id = we\.user_id[\s\S]*?where we\.id = v_workout_exercise_id\s+and we\.user_id = v_user_id\s+for update of w/,
     );
     expect(raceMigration).toMatch(/select w\.status into v_status[\s\S]*?for update of w/);
   });

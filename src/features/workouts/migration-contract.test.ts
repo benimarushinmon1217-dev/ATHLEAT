@@ -70,7 +70,7 @@ const activeWorkoutSetRaceMigration = readFileSync(
     process.cwd(),
     "supabase",
     "migrations",
-    "20261230110000_protect_completed_workout_set_races.sql",
+    "20261230120000_protect_workout_set_insert_races.sql",
   ),
   "utf8",
 );
@@ -260,13 +260,19 @@ describe("workout migration security contract", () => {
 
   it("includes concurrent set update and delete checks in disposable workout integration", () => {
     expect(workoutRaceIntegration).toMatch(
-      /const \[setUpdateRace, \.\.\.completions\] = await Promise\.all\(\[/,
+      /const \[setUpdateRace, setInsertRace, \.\.\.completions\] = await Promise\.all\(\[/,
     );
     expect(workoutRaceIntegration).toMatch(
       /const \[setDeleteRace, \.\.\.unlinkedCompletions\] = await Promise\.all\(\[/,
     );
     expect(workoutRaceIntegration).toContain(
       "set update versus workout completion returned an unexpected result",
+    );
+    expect(workoutRaceIntegration).toContain(
+      "set insert versus workout completion returned an unexpected result",
+    );
+    expect(workoutRaceIntegration).toContain(
+      'assert.ok(Date.parse(insertedSet.created_at) <= Date.parse(completedWorkout.updated_at)',
     );
     expect(workoutRaceIntegration).toContain(
       "set delete versus workout completion returned an unexpected result",
@@ -276,7 +282,8 @@ describe("workout migration security contract", () => {
   it("asserts serialized race winners and final workout history", () => {
     for (const assertion of [
       'assert.equal(completions.map((result) => must(result, "competing workout finish")).flat().length, 1);',
-      'assert.equal(must(await db.from("workouts").select("status").eq("id", workoutId).single(), "verify finished workout").status, "completed");',
+      'assert.equal(completedWorkout.status, "completed");',
+      'assert.equal(must(await db.from("workout_sets").select("id")\n    .eq("workout_exercise_id", startedExercise.id).eq("set_number", 17),\n  "verify rejected workout set insert race").length, 0);',
       "assert.deepEqual(retainedCompletedSets.map(({ id }) => id).sort(), [set.id, secondSet.id].sort());",
       "assert.equal(racedSet.completed, setUpdatedBeforeFinish);",
       "assert.equal(racedSet.repetitions, setUpdatedBeforeFinish ? 10 : 9);",
