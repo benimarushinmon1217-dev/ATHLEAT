@@ -8,6 +8,7 @@
 | Source review | Migration `20261230110000_protect_completed_workout_set_races.sql` locks the parent reached through the original set owner/exercise before checking active status, preserves cascade deletes, and rejects set-link changes. No source issue was reproduced. |
 | Focused tests | `npm exec vitest -- run src/features/workouts/completed-set-race-migration-contract.test.ts` passed 4/4. |
 | Runtime blocker | `supabase` and `psql` are unavailable; loopback port 54321 is closed. The migration and concurrent update/delete checks were not run. Apply/test only on an already available disposable local Supabase database with synthetic accounts. |
+| Report commit CI | Report commit `433c502d9c13841a37f1685013de13ee91a83df8` passed GitHub Actions [run 53039523428](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53039523428) on that exact SHA. |
 | Limits | Source tests do not prove transaction/concurrency behavior. No tool installation, hosted service, production data, account, secret, or provider access occurred. |
 
 ## 2026-12-31 Recheck account export boundaries
