@@ -8,6 +8,7 @@
 | Coverage addition | Added a synthetic test with throwing `sessionStorage` methods; the in-memory fallback starts and finishes a timer and ignores duplicate completion. No application source defect was reproduced. |
 | Focused tests | `npm exec vitest -- run src/features/workouts/rest-timer-store.test.ts src/domain/workouts/rest-timer.test.ts src/features/workouts/workout-action-safety.test.ts src/features/workouts/components/training-layout.test.ts` passed 26/26 across 4 files. |
 | Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 702 tests across 142 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase and authenticated browser/external-provider checks were skipped. |
+| Commit and CI | Committed and safely pushed as `20ae9561ad2acccad1ac2b37272ceb2430c60f4f`; GitHub Actions [run 53038093749](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53038093749) passed on that exact SHA. |
 | Limits | This is mocked storage behavior, not platform browser/background suspension verification. No hosted service, production data, account, secret, or provider was accessed. |
 
 ## 2026-12-31 Protect password recovery contracts
