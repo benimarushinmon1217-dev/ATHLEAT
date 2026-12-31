@@ -1,3 +1,10 @@
+# 2026-12-31 Public route security headers
+
+- **Checkout** Continued on clean `main` at `4af6c971512c3df5cab58f5ea2bea63de84f5c7b`; `.serena/` was absent and untouched.
+- **Finding and change** The Next.js config set private no-store on API routes but had no global framing or MIME-sniffing policy. Added `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: strict-origin-when-cross-origin` for all routes. Extended production HTTP smoke to require all three headers on every check. No account or database access is needed.
+- **Release verification** `node --check tests/integration/production-http-smoke.mjs` passed. `npm run verify:release` passed lint, typecheck, 581 tests across 117 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks, including all three new header assertions. Live Supabase, Auth, and external-provider stages were skipped.
+- **Scope and next gate** No hosted service or production data was contacted. Live Auth, database behavior, and provider integration remain unverified; no HSTS or content-security policy was introduced.
+
 # 2026-12-31 SECURITY DEFINER migration inventory
 
 - **Checkout** Continued on `main` at `468a5946ab8dc0070aae24399b06ca62c349e9ea`, matching `origin/main`; `.serena/` was absent and untouched.
