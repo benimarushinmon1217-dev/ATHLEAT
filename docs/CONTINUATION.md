@@ -1,3 +1,11 @@
+# 2026-12-31 Announce dashboard load failures promptly
+
+- **Checkout** Continued from clean `main` at `39f1aaf3fd4fb3613eb6c92fabbabe0e7e3f2fcb`, matching `origin/main`; the starting docs-only CI run [52931110440](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52931110440) passed. `.serena/` was not changed.
+- **Finding and change** The dashboard nutrition and workout summary components already show explicit load-failure messages and retry links, but used polite status roles. Both failure notices now render with `role="alert"`; normal summary and empty states are unchanged.
+- **Focused tests** `npm run test -- src/features/nutrition/components/today-nutrition-summary.test.ts src/features/workouts/components/workout-dashboard-summary.test.ts` passed 5/5. Both rendered failure notices are asserted as alerts.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 616 tests across 126 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **Scope and next gate** No database, hosted service, production data, or provider was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists.
+
 # 2026-12-31 Announce barcode camera failures promptly
 
 - **Checkout** Continued from clean `main` at `9d655788b910a9145b6f559fa5c700d0505a11d3`, matching `origin/main`; the starting docs-only CI run [52930112908](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52930112908) passed. `.serena/` was not changed.

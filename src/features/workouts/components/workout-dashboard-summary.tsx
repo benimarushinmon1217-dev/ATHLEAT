@@ -53,7 +53,7 @@ export function WorkoutDashboardSummary({
         </Link>
       </div>
       {error ? (
-        <p role="status" className="mt-4 text-sm text-slate-600">
+        <p role="alert" className="mt-4 text-sm text-slate-600">
           Workout history could not be loaded. Open Training to retry.
         </p>
       ) : (

@@ -103,7 +103,7 @@ export function TodayNutritionSummary({
         </Link>
       </div>
       {error ? (
-        <p role="status" className="mt-4 text-sm text-slate-600">
+        <p role="alert" className="mt-4 text-sm text-slate-600">
           Today’s food logs could not be loaded. Open the nutrition tracker to
           retry.
         </p>

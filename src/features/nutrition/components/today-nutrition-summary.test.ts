@@ -46,4 +46,15 @@ describe("dashboard nutrition summary", () => {
     expect(html).toContain("breakfast</span> · 2 entries");
     expect(html).not.toContain(">Partial · 0 kcal</p>");
   });
+
+  it("announces nutrition loading failures as alerts", () => {
+    const html = renderToStaticMarkup(createElement(TodayNutritionSummary, {
+      logs: [],
+      targets: null,
+      error: true,
+    }));
+
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("Today’s food logs could not be loaded.");
+  });
 });
