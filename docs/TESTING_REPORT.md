@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-31 Verify ATHLEAT browser and installed-app identity
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `3e5d51bf583b3bb602dde6365fcfea617435de55`, matching `origin/main`; GitHub Actions run [52954257186](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52954257186) passed. |
+| Metadata and asset references | Root title/application name and manifest name identify ATHLEAT; theme color matches the manifest. Favicon, 192×192 icon, 512×512 icon, and Apple icon references resolve to the existing ATHLEAT pulse assets. Default Next/Vercel scaffold SVGs are present in `public` but are not referenced by app identity. No MLN reference or missing asset was found. |
+| Focused test | `npm run test -- src/app/manifest.test.ts src/app/root-layout.test.ts` passed 3/3. |
+| Local browser and HTTP | Local headless Chromium/Playwright loaded public `/login` without auth: 200, title `ATHLEAT — Blue Edition`, application name ATHLEAT, no MLN text. Favicon, manifest, 192×192 icon, and 512×512 icon returned 200. Shared Cloud browser initialization failed; local headless Chromium was available. |
+| `npm run verify:release` | Passed lint, typecheck, 634 tests across 130 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP smoke checks with synthetic loopback Supabase values. Live Supabase and authenticated/provider checks were skipped. |
+| Scope | No code or metadata change was needed. No sign-in was attempted and no hosted data or secrets were accessed. |
+
 ## 2026-12-31 Audit authentication and RLS contracts
 
 | Check | Result |
