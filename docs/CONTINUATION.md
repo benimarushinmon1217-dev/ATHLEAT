@@ -1,3 +1,11 @@
+## 2027-01-01 Current main release gate
+
+- **Checkout** Clean `main` at `f98228ef171756077cbcee7084f1a67609765d22`, matching `origin/main` before this report update. `.serena/` was not accessed.
+- **Current release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 706 tests across 143 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. The release runner skipped live Supabase, authenticated browser, and external providers.
+- **Stale generated route cache** The first typecheck found ignored `.next/dev/types` entries referencing a removed temporary route. A production build regenerated the route types; the release gate then passed. No tracked source was changed to address this generated cache.
+- **Exact-SHA CI** GitHub Actions [run 53053273928](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53053273928) succeeded on exact SHA `f98228ef171756077cbcee7084f1a67609765d22`.
+- **Next gate** Migration `20261230110000_protect_completed_workout_set_races.sql`, effective Auth/RLS, and signed-in persisted journeys still need an already available disposable local Supabase/Auth stack with synthetic accounts. No hosted project or production data was accessed.
+
 ## 2027-01-01 Training and Progress calculation review
 
 - **Checkout** Clean `main` at `47220d3854ab7dcaadbb1b3576ef3012b1a08195`, matching `origin/main`. `.serena/` was not accessed.
