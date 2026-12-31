@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
@@ -10,7 +10,7 @@ vi.mock("@/lib/auth/server", () => ({ getAuthenticatedUser: mocks.auth }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: mocks.client }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
 
-import { removeMealPlan } from "./meal-plan-actions";
+import { removeMealPlan, updateMealPlan } from "./meal-plan-actions";
 
 const userId = "00000000-0000-4000-8000-000000000001";
 const planId = "00000000-0000-4000-8000-000000000002";
@@ -60,5 +60,79 @@ describe("removeMealPlan", () => {
 
     expect(await removeMealPlan(planId)).toEqual({ ok: false, error: "The plan could not be removed." });
     expect(mocks.revalidate).not.toHaveBeenCalled();
+  });
+});
+
+describe("updateMealPlan", () => {
+  const previous = { date: "2026-12-30", meal: "lunch", servings: 1.5 };
+  const input = { id: planId, date: "2026-12-31", meal: "dinner", servings: 2, previous };
+
+  function mockUpdate(result: { id: string } | null) {
+    const plan = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({ data: {
+        recipe_servings: 1,
+        ingredients: [{
+          food_name_snapshot: "Rice", brand_snapshot: null, source: "custom", data_type_snapshot: null,
+          source_food_id: null, barcode: null, source_attribution: "Custom", serving_description: "Cup",
+          serving_size: null, serving_unit: null, nutrient_basis: "per_serving", basis_quantity: 1,
+          basis_unit: "serving", basis_calories: 200, basis_protein_g: null, basis_carbohydrates_g: null,
+          basis_fat_g: null, quantity: 1, quantity_unit: "serving", estimation_confidence: null,
+          estimation_note: null,
+        }],
+      }, error: null }),
+    };
+    const update = {
+      update: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      select: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({ data: result, error: null }),
+    };
+    const profile = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({ data: { timezone: "Asia/Manila" }, error: null }),
+    };
+    const from = vi.fn().mockReturnValueOnce(profile).mockReturnValueOnce(plan).mockReturnValueOnce(update);
+    mocks.client.mockResolvedValue({ from });
+    return update;
+  }
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.setSystemTime(new Date("2026-12-30T04:00:00Z"));
+    mocks.auth.mockResolvedValue({ id: userId });
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  it("updates only the owned plan with the date, meal and servings shown in the editor", async () => {
+    const query = mockUpdate({ id: planId });
+
+    expect(await updateMealPlan(input)).toEqual({ ok: true });
+    expect(query.update).toHaveBeenCalledWith({ planned_date: input.date, meal_type: input.meal, planned_servings: input.servings });
+    expect(query.eq.mock.calls).toEqual([
+      ["id", planId], ["user_id", userId], ["planned_date", previous.date],
+      ["meal_type", previous.meal], ["planned_servings", previous.servings],
+    ]);
+    expect(mocks.revalidate.mock.calls).toEqual([["/nutrition"], ["/calendar"], ["/"]]);
+  });
+
+  it("asks for a refresh when the original plan values no longer match", async () => {
+    mockUpdate(null);
+
+    expect(await updateMealPlan(input)).toEqual({
+      ok: false, error: "This plan changed or is no longer available. Refresh the planner.",
+    });
+    expect(mocks.revalidate).not.toHaveBeenCalled();
+  });
+
+  it("requires the original plan values before accessing the database", async () => {
+    const query = mockUpdate({ id: planId });
+
+    expect(await updateMealPlan({ ...input, previous: undefined })).toMatchObject({ ok: false });
+    expect(mocks.client).not.toHaveBeenCalled();
+    expect(query.update).not.toHaveBeenCalled();
   });
 });
