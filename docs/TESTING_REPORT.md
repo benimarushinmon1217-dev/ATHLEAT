@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-31 Progress check-in rejection feedback
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `c652f4451f7589af6e30c651bc9eb67d4968347b`; fetched `origin/main` matched. Work was isolated on `codex/checkin-action-rejection-feedback`. `.serena/` was absent. |
+| Finding | A rejected check-in save/delete Server Action bypassed the handler's `isPending` reset and error feedback. Both handlers now use a safe-result wrapper matching the existing Nutrition and Workouts pattern. |
+| Focused tests | `npm run test -- src/features/progress/checkin-action-safety.test.ts src/features/progress/checkin-actions.test.ts` passed 11/11, including rejected-request feedback and wrapper wiring for save/delete. |
+| `npm run verify:release` | Passed lint, typecheck, 553 tests across 106 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Used CI's synthetic loopback Supabase placeholders. |
+| Additional source review | Account export owner scoping, no-store headers, row/byte limits, and formula escaping are present and covered by existing tests. Account deletion source remains fail-closed, service-role-only, bearer-guarded, and bounded to 50 due accounts per run. No defect was found in either review. |
+| Scope | No live Supabase, production data, hosted scheduler, or external provider was used. Authenticated RPC/browser behavior remains unverified. |
+
 ## 2026-12-31 AI request cancellation and export review
 
 | Check | Result |
@@ -8,6 +19,7 @@
 | Account export review | No change made. The loader uses the authenticated owner ID, the route returns private no-store responses, size limits are enforced, and CSV formula escaping is covered by existing tests. |
 | Focused cancellation tests | `npm run test -- src/app/api/intelligence/route.test.ts src/services/ai/intelligence.test.ts src/services/ai/openai.test.ts` passed 17/17. The regression uses a mocked fetch to observe caller abort propagation; no external AI request was made. |
 | `npm run verify:release` | Passed lint, typecheck, 550 tests across 105 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Used CI's synthetic loopback Supabase placeholders. |
+| GitHub CI | Run [52902489621](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52902489621) passed `npm ci` and `npm run verify:release` on commit `c652f44`. |
 | Scope | Live AI/provider and Supabase checks were skipped. No hosted service or production data was contacted. |
 
 ## 2026-12-31 provider-warning key fix

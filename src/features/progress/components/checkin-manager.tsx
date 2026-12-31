@@ -7,6 +7,7 @@ import {
   deleteBodyProgressCheckin,
   saveBodyProgressCheckin,
 } from "@/features/progress/checkin-actions";
+import { runCheckinActionSafely } from "@/features/progress/checkin-action-safety";
 import { createCheckinSchema } from "@/features/progress/checkin-schemas";
 import type { ProgressCheckin } from "@/domain/progress/analytics";
 import {
@@ -146,7 +147,9 @@ export function CheckinManager({
       return;
     }
     setIsPending(true);
-    const result = await saveBodyProgressCheckin(values, editing?.id);
+    const result = await runCheckinActionSafely(() =>
+      saveBodyProgressCheckin(values, editing?.id),
+    );
     setIsPending(false);
     if (!result.ok) {
       setError(result.error);
@@ -166,7 +169,9 @@ export function CheckinManager({
     setError("");
     setSuccess("");
     setIsPending(true);
-    const result = await deleteBodyProgressCheckin({ checkInId: checkIn.id });
+    const result = await runCheckinActionSafely(() =>
+      deleteBodyProgressCheckin({ checkInId: checkIn.id }),
+    );
     setIsPending(false);
     if (!result.ok) {
       setError(result.error);

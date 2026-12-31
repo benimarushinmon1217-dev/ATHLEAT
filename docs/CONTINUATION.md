@@ -1,10 +1,19 @@
+# 2026-12-31 Progress check-in rejection feedback
+
+- **Checkout** Started from clean `main` at `c652f4451f7589af6e30c651bc9eb67d4968347b`, matching fetched `origin/main`. Work is isolated on `codex/checkin-action-rejection-feedback`; `.serena/` is absent.
+- **Finding and change** The Progress check-in dialog awaited save/delete Server Actions directly. If a transient request rejected, its handler skipped the `isPending` reset and the user-facing error. Added the same safe-result boundary already used by Nutrition and Workouts; both check-in writes now return a neutral connection/retry error on rejection so the dialog can recover.
+- **Focused tests** Check-in action and action-safety suites passed 11/11. Tests cover preserved action results, rejected-request feedback, and that both save and delete handlers use the wrapper.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 553 tests across 106 files, the Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase placeholders. Live Supabase, authenticated browser, and external provider checks were skipped.
+- **Other reviewed risks** Account export remains owner-scoped, private/no-store, size-limited, and formula-safe in source and tests. Account deletion remains fail-closed, bearer-guarded, service-role-only, and bounded to 50 due accounts per purge call. No defect was found in either path; no hosted scheduler or provider was contacted.
+- **Next** The remaining check-in RPC and authenticated journeys need an already available disposable local Supabase/Auth stack. Hosted deletion scheduler delivery, schema reconciliation, protected backup/restore, and deployed AI configuration remain operational gates.
+
 # 2026-12-31 AI request cancellation and export review
 
 - **Checkout** Started from clean `main` at `f162d18455f9a5949a44f6671384a2c0bb71b216`, matching fetched `origin/main`. Work is isolated on `codex/abort-ai-on-disconnect`; `.serena/` is absent.
 - **Export review** Reviewed account export loaders and route tests. Queries use the authenticated user ID, responses are `private, no-store`, row/byte limits are enforced, and CSV formula-like values are escaped. No export defect was found, so that path was left unchanged.
 - **Finding and change** The Intelligence route had access to `request.signal`, and the OpenAI client already supports cancellation with its 30-second timeout, but the signal was not forwarded through reply generation. The route now passes the signal through all Intelligence response modes to the provider client, stopping an in-flight request when the caller disconnects.
 - **Focused tests** The Intelligence route, reply service, and OpenAI client suites passed 17/17. A mocked fetch confirmed that aborting the caller also aborts the in-flight upstream request. No provider traffic was made.
-- **Release verification** `npm run verify:release` passed lint, typecheck, 550 tests across 105 files, the Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase placeholders. Live Supabase, authenticated browser, and external provider checks were skipped.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 550 tests across 105 files, the Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase placeholders. GitHub CI run [52902489621](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52902489621) passed `npm ci` and `npm run verify:release` on `c652f44`. Live Supabase, authenticated browser, and external provider checks were skipped.
 - **Next** Hosted schema reconciliation and authenticated migration/Auth journeys remain gated on an already available disposable local stack and protected hosted backup/restore. The deployed AI quota, credentials, and provider behavior remain unverified; no hosted service or live provider was contacted.
 
 # 2026-12-31 provider-warning key fix
