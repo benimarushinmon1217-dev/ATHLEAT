@@ -8,6 +8,7 @@
 | Coverage addition | Added direct synthetic `loadMealPlans` and `loadMealPlanWeek` tests for owner/date bounds, scaled nutrition snapshots, malformed snapshot exclusion, local week counts, and failed/over-limit reads. Preserved the existing portion scaling and conversion migration contract tests. No application source defect was reproduced. |
 | Focused tests | `npm exec vitest -- run src/features/nutrition/meal-plans-data.test.ts src/features/nutrition/meal-plan-actions.test.ts src/features/nutrition/meal-plan-copy.test.ts src/features/nutrition/components/data-availability.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 50/50 across 5 files. |
 | Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 698 tests across 141 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase and authenticated browser/external-provider checks were skipped. |
+| Commit and CI | Committed and safely pushed as `e7d428a0ff3758782c5cf37ec21809c1d1441cb3`; GitHub Actions [run 53035686494](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53035686494) passed on that exact SHA. |
 | Limits | Mocks do not prove effective RLS or authenticated reads. The local Supabase CLI/disposable database remains unavailable. No hosted service, production data, account, secret, or provider was accessed. |
 
 ## 2026-12-31 Recheck service-worker privacy boundary
