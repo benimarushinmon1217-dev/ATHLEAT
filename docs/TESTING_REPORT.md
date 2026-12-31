@@ -8,6 +8,7 @@
 | Change | Nutrition tracker action errors now use `role="alert"`; no-result and partial-provider guidance, serving-unit warnings, and successes remain statuses. |
 | Focused test | `npm run test -- src/features/nutrition/components/nutrition-layout.test.ts` passed 19/19. |
 | `npm run verify:release` | Passed lint, typecheck, 621 tests across 127 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
+| GitHub CI | Run [52935840103](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52935840103) passed `npm ci` and `npm run verify:release` on `a50f5d8`. |
 | Scope and remaining gate | No database or hosted service was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists. |
 
 ## 2026-12-31 Announce workout tracker action failures promptly
