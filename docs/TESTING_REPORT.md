@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Audit account deletion and recovery window
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `23412f80bb6b78e04b174bfebf8141af62b97fa7`, matching `origin/main`; GitHub Actions run [52952136736](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52952136736) passed. |
+| Static review | Reviewed deletion request/cancel RPCs, RLS, schema references, purge RPC and route, settings deadline/cancel UI, and available storage/email paths. Source uses a seven-day `timestamptz` deadline; cancel requires a future deadline and purge uses the complementary due predicate. Cron is bearer-protected, service-role-only, lock-skipping and limited to 50 requests. The UI shows the UTC deadline and discloses backup retention. No email or Supabase Storage object use was found in application source. No deterministic defect was reproduced. |
+| Focused synthetic tests | `npm run test -- src/features/account/account-deletion-migration-contract.test.ts src/features/account-deletion/actions.test.ts src/app/api/cron/account-deletions/route.test.ts src/features/account-deletion/panel.test.ts` passed 22/22 across 4 files. Tests are source-contract, mocked action/route, and rendered-panel checks; they are not database integration tests. |
+| Database and timezone proof | No `supabase` or `psql` CLI, running Docker container, or local 54321 listener is available. The repository has no Supabase database timezone configuration. Exact boundary execution, DST elapsed-duration behavior, RLS/FK runtime behavior, concurrent workers, and rollback on partial failure remain unverified. No hosted/shared database was contacted. |
+| Scheduler | Per the verified task context, the hourly scheduler is paused and expired at 18:00 Asia/Manila with no environment attached. This checkout has no scheduler attachment control; it was left paused. |
+
 ## 2026-12-31 Recheck current release gate and workout Progress
 
 | Check | Result |
