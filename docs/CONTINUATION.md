@@ -1,3 +1,10 @@
+# 2026-12-31 Guard account deletion deadline eligibility contract
+
+- **Checkout** Started from clean `main` at `ff4c47645a735da43e5ac8931e1d2e4e31986021`, matching `origin/main`. `.serena/` was not accessed.
+- **Safe test improvement** The account-deletion migration contract already asserted cancellation uses `delete_after > clock_timestamp()` but did not assert purge uses the complementary `<=` boundary. Added a focused assertion scoped to `purge_due_account_deletions`. At exact equality, the source contract now guards that cancellation is closed and purge is due. This is a SQL-source assertion, not a runtime equality test.
+- **Checks** `npm run test -- src/features/account/account-deletion-migration-contract.test.ts` passed 3/3. With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 673 tests across 135 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Next gate** Runtime exact-deadline/DST, owner isolation, duplicate-worker, and failure-transaction behavior still need an already available disposable local Supabase database with synthetic accounts. The workout completion/set-race migration also remains unrun because that database is unavailable. No hosted service or production data was accessed.
+
 # 2026-12-31 Avoid spending AI quota when Intelligence is unconfigured
 
 - **Checkout** Started from clean `main` at `fd52191917ad09e4c8acc46bf2b468e1de1a9628`, matching `origin/main`. `.serena/` was not accessed.

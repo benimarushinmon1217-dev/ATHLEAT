@@ -28,7 +28,12 @@ describe("account deletion migration contract", () => {
   });
 
   it("purges a locked batch of due users in foreign-key-safe order for service role only", () => {
-    expect(sql).toMatch(/create function public\.purge_due_account_deletions\(\)[\s\S]*?language plpgsql\s+security definer\s+set search_path = ''/);
+    const purgeFunction = sql
+      .split("create function public.purge_due_account_deletions()")[1]
+      ?.split("$$;")[0] ?? "";
+
+    expect(purgeFunction).toMatch(/language plpgsql\s+security definer\s+set search_path = ''/);
+    expect(purgeFunction).toContain("request.delete_after <= clock_timestamp()");
     expect(sql).toMatch(/limit 50\s+for update of request skip locked/);
     expect(sql).toContain("if auth.role() is distinct from 'service_role'");
     expect(sql).toMatch(/revoke all on function public\.purge_due_account_deletions\(\) from public, anon, authenticated/);
