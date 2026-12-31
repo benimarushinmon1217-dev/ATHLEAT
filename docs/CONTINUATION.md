@@ -4,6 +4,7 @@
 - **Finding and change** Several privileged functions already had individual tests, but there was no migration-chain inventory ensuring every `SECURITY DEFINER` function pins an empty `search_path` and revokes execution from `PUBLIC` and `anon`. Added a source-only inventory that explicitly matches the 10 current definer functions and checks those invariants. No SQL was changed or applied.
 - **Focused tests** `npm run test -- src/lib/supabase/security-definer-migration-inventory.test.ts` passed 2/2.
 - **Release verification** `npm run verify:release` passed lint, typecheck, 581 tests across 117 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped.
+- **GitHub CI** Run [52917544104](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52917544104) passed `npm ci` and `npm run verify:release` on commit `f6739dd`.
 - **Scope and next gate** No database or hosted service was contacted. Effective grants and live Auth behavior remain unverified without disposable local Supabase/Auth; hosted schema reconciliation remains gated by a protected backup/restore rehearsal.
 
 # 2026-12-31 Workout table owner-access contract
