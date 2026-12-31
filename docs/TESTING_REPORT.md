@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Public responsive and offline browser recheck
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued on `main` at `86c12e0e1c7096a6dfa7ec66a6fb9a59066a08a1`, matching `origin/main`; `.serena/` was absent and untouched. |
+| Responsive browser | `tests/e2e/responsive-local.mjs` passed 72 public viewport/theme/route combinations on the local production build, with no horizontal overflow or browser runtime errors. The check used existing Chromium and Playwright and no account. |
+| PWA offline browser | `tests/e2e/pwa-offline-local.mjs` passed offline navigation fallback, API/manifest network bypass, static-only cache contents, and online recovery. The script started and stopped its loopback server. |
+| Scope and remaining gate | No hosted service, production data, or account was used. Authenticated journeys and workout-race integration remain blocked until an already available disposable local Supabase/Auth stack is present. |
+
 ## 2026-12-31 js-yaml dependency security update
 
 | Check | Result |

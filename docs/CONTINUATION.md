@@ -1,3 +1,10 @@
+# 2026-12-31 Public responsive and offline browser recheck
+
+- **Checkout** Continued on `main` at `86c12e0e1c7096a6dfa7ec66a6fb9a59066a08a1`, matching `origin/main`; `.serena/` was absent and untouched.
+- **Responsive browser check** `tests/e2e/responsive-local.mjs` passed 72 public combinations across eight viewport widths and three themes on the local production build. No horizontal overflow or browser runtime errors were found.
+- **PWA offline check** `tests/e2e/pwa-offline-local.mjs` passed offline navigation fallback, API/manifest bypass, static-only cache contents, and recovery when connectivity returned.
+- **Scope and next gate** Both checks used loopback servers, an existing local Chromium/Playwright runtime, and no account. No database or hosted service was contacted. Signed-in journeys and workout-race integration still need an already available disposable Supabase/Auth stack.
+
 # 2026-12-31 Patch vulnerable js-yaml dependency
 
 - **Checkout** Continued on clean `main` at `ce83b8ce29c08f59ba08addf6f8771a635b46a0f`; `.serena/` was absent and untouched.
