@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Recheck account-deletion recovery controls
+
+| Check | Result |
+| --- | --- |
+| Starting checkout and CI | Clean `main` at `cd9fd7108d7c815fae33777a4f9f6486f0100568`, matching `origin/main`; GitHub Actions [run 53027560309](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53027560309) passed for that exact SHA. `.serena/` was not accessed. |
+| Source review | Panel cancellation is hidden after the recovery window, load/configuration errors are announced, and backup retention is disclosed. Server actions require exact confirmation, fail closed without purge configuration, and route overdue requests outside recovery. No distinct defect reproduced. |
+| Focused tests | `npm exec vitest -- run src/features/account-deletion/panel.test.ts src/features/account-deletion/actions.test.ts src/features/account-deletion/availability.test.ts src/features/account/account-deletion-migration-contract.test.ts` passed 16/16 across 4 files. |
+| Limits | These are source and mocked tests, not live Auth, database timing/isolation, or provider backup expiry. No hosted service, production data, account, secret, or provider was accessed. |
+
 ## 2026-12-31 Review calendar local-date boundaries
 
 | Check | Result |
