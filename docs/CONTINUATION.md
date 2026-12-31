@@ -1,3 +1,10 @@
+# 2026-12-31 Guard training schedule states
+
+- **Checkout** Started from clean `main` at `c1bd491d67d672be9ecda71ba2c2f596e8adbc26`, matching `origin/main`. GitHub Actions [run 53026218010](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53026218010) passed on that exact SHA. `.serena/` was not accessed.
+- **Journey states** Added synthetic render tests for a started schedule entry linking to the active-workout heading, a planned entry being disabled when another workout is active, and an unavailable schedule rendering an alert. Focused suite `npm exec vitest -- run src/features/workouts/components/training-schedule.test.ts` passed 3/3.
+- **Release gate** With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 682 tests across 137 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and provider checks were skipped.
+- **Limits and next gate** These are component render tests, not authenticated schedule reads or database start transactions. The workout set race migration remains runtime-unverified; Supabase CLI/`psql` are unavailable and Docker has no running containers. No hosted service, production data, account, secret, or provider was accessed.
+
 # 2026-12-31 Guard workout dashboard CTA destinations
 
 - **Checkout** Started from clean `main` at `62af54b8fdb537bb7f0b372e2748c1e5c4ccd147`, matching `origin/main`; its exact-SHA CI run 53025406553 passed. `.serena/` was not accessed.

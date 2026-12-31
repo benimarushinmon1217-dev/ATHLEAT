@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Guard training schedule states
+
+| Check | Result |
+| --- | --- |
+| Starting checkout and CI | Clean `main` at `c1bd491d67d672be9ecda71ba2c2f596e8adbc26`, matching `origin/main`; GitHub Actions [run 53026218010](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53026218010) passed for the exact SHA. `.serena/` was not accessed. |
+| Journey states | Synthetic component renders cover a started schedule entry linking to the active-workout heading, a planned start disabled while a workout is active, and the unavailable schedule alert. |
+| Focused test | `npm exec vitest -- run src/features/workouts/components/training-schedule.test.ts` passed 3/3. |
+| Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 682 tests across 137 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Limits | Render tests do not prove authenticated schedule reads or database start transactions. The local disposable Supabase database is unavailable; no hosted service, production data, account, secret, or provider was accessed. |
+
 ## 2026-12-31 Guard workout dashboard CTA destinations
 
 | Check | Result |
