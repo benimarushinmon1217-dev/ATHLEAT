@@ -1,3 +1,10 @@
+## 2027-01-01 Recheck Nutrition thumbnail failure and dev startup
+
+- **Checkout** Clean `main` at `44926496d92e58ea571f5f34f2d38932c26d6b71`, matching `origin/main`.
+- **Loopback browser result** Started Next.js on `127.0.0.1:3610`; a temporary harness imported the actual `FoodThumbnail` component. Playwright mocked the first same-origin image as HTTP 504 and a replacement same-origin PNG as a valid 1×1 image. The first render replaced the broken image with the utensils placeholder; changing the keyed source rendered the replacement image without retaining the failed state. No non-loopback request occurred.
+- **Focused test** Existing `npm run test -- src/features/nutrition/components/nutrition-layout.test.ts` passed 23/23. That suite checks error-handler and fallback markup wiring.
+- **Cleanup and limits** Removed the temporary route, test script, component export, and auth exception; stopped the dev server. The worktree remained clean. No provider, database, hosted service, production data, or secret was accessed. This does not verify authenticated development routes or a signed-in Nutrition journey.
+
 ## 2027-01-01 Correct current migration-chain guidance
 
 - **Finding** `docs/LOCAL_MIGRATION_VERIFICATION.md`, `docs/KNOWN_ISSUES.md`, and `docs/DEVELOPMENT_ROADMAP.md` described the historical 27-file SQL rehearsal as current. The repository has 29 migrations, with workout set protections `20261230100000` and `20261230110000` added after that rehearsal.
