@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Review mobile nutrition summary layout
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `89345c821217f6ad2606ba6f9ff53b25a1c8de91`, matching `origin/main`; GitHub Actions run [52955546974](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52955546974) passed. |
+| Responsive source review | Reviewed `TodayNutritionSummary`, its authenticated dashboard caller, responsive breakpoints, macro label/value markup, calorie ring, and Log food action. Existing source stacks the ring above the macro row, allows the action row to wrap, and gives macro values wrapping text. No current source-level overlap defect was reproduced. |
+| Focused test | `npm run test -- src/features/nutrition/components/today-nutrition-summary.test.ts` passed 4/4. The test uses deterministic component data and verifies structure/utility classes, not rendered pixels. |
+| Browser verification limit | No disposable onboarded account credentials or safe read-only dashboard route were supplied. `tests/e2e/responsive-local.mjs` requires account credentials and performs meal writes. No session was fabricated or login attempted, so the screenshot’s exact mobile viewport geometry remains unverified. |
+| Scope | No source change was made. No hosted database or production data was accessed. |
+
 ## 2026-12-31 Verify ATHLEAT browser and installed-app identity
 
 | Check | Result |

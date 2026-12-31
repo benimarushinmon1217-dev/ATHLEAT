@@ -1,3 +1,11 @@
+# 2026-12-31 Review mobile nutrition summary layout
+
+- **Checkout** Continued from clean `main` at `89345c821217f6ad2606ba6f9ff53b25a1c8de91`, matching `origin/main`; GitHub Actions run [52955546974](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52955546974) passed on this SHA.
+- **Responsive review** `TodayNutritionSummary` is called from the authenticated dashboard. The dashboard becomes two columns only at `xl`; the summary keeps the calorie ring and detail stack in one column, makes the 112px ring non-shrinking, and puts macro cards in three columns at `sm`. Each macro card has `min-w-0`; its label and value are block-level, and the value uses `break-words`. The `Log food` action shares a wrapping flex row with the heading. Existing `today-nutrition-summary.test.ts` checks stacked summary structure and long/partial macro value markup. No current source-level overlap defect was reproduced; this is not a pixel-layout proof.
+- **Focused test** `npm run test -- src/features/nutrition/components/today-nutrition-summary.test.ts` passed 4/4. It renders deterministic component data and checks markup/classes, not browser geometry.
+- **Browser limit** The dashboard requires an authenticated profile. Existing `tests/e2e/responsive-local.mjs` requires disposable onboarded `@example.com` credentials and exercises meal writes; no fixture credentials or safe read-only dashboard route were supplied in this task. No login was attempted and no session was fabricated. The screenshot’s exact viewport pixels remain unverified.
+- **Scope and next gate** No concrete current layout defect was established, so no source change was made. A visual browser pass remains available once an already configured disposable, onboarded local account or a safe synthetic read-only route exists. No hosted Supabase, production data, secrets, or automation settings were touched.
+
 # 2026-12-31 Verify ATHLEAT browser and installed-app identity
 
 - **Checkout** Continued from clean `main` at `3e5d51bf583b3bb602dde6365fcfea617435de55`, matching `origin/main`; GitHub Actions run [52954257186](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52954257186) passed on this SHA.
