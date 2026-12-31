@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Announce barcode camera failures promptly
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued from clean `main` at `9d655788b910a9145b6f559fa5c700d0505a11d3`, matching `origin/main`; the starting docs-only CI run [52930112908](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52930112908) passed. `.serena/` was not changed. |
+| Change | Camera progress and the expected no-barcode result remain `role="status"`. Missing secure camera access, unsupported detection, and thrown scan errors now use `role="alert"`. |
+| Focused test | `npm run test -- src/features/nutrition/components/barcode-camera.test.ts` passed 3/3. Server-rendered feedback markup and source-path classification are covered. |
+| `npm run verify:release` | Passed lint, typecheck, 614 tests across 125 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
+| Scope and remaining gate | No camera hardware, provider, database, hosted service, or production data was accessed. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists. |
+
 ## 2026-12-31 Clear stale food selection before a new lookup
 
 | Check | Result |

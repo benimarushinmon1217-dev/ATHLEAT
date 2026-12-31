@@ -5,6 +5,18 @@ import { ScanBarcode } from "lucide-react";
 
 import { getProductBarcodeDetector, getScanError, scanProductBarcode } from "@/features/nutrition/barcode-scanner";
 
+type BarcodeCameraFeedbackRole = "status" | "alert";
+
+export function BarcodeCameraFeedback({
+  message,
+  role,
+}: {
+  message: string;
+  role: BarcodeCameraFeedbackRole;
+}) {
+  return <p role={role} className="text-sm text-muted-foreground">{message}</p>;
+}
+
 export function BarcodeCamera({
   disabled,
   onBarcode,
@@ -15,7 +27,7 @@ export function BarcodeCamera({
   const videoRef = useRef<HTMLVideoElement>(null);
   const activeScan = useRef<AbortController | null>(null);
   const [scanning, setScanning] = useState(false);
-  const [message, setMessage] = useState("");
+  const [feedback, setFeedback] = useState<{ message: string; role: BarcodeCameraFeedbackRole } | null>(null);
 
   useEffect(() => () => activeScan.current?.abort(), []);
 
@@ -23,25 +35,31 @@ export function BarcodeCamera({
     activeScan.current?.abort();
     activeScan.current = null;
     setScanning(false);
-    setMessage("");
+    setFeedback(null);
   }
 
   async function start() {
     if (activeScan.current) return;
     const video = videoRef.current;
     if (!video || !window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-      setMessage("Camera scanning needs a secure site and camera access. Enter the barcode instead.");
+      setFeedback({
+        message: "Camera scanning needs a secure site and camera access. Enter the barcode instead.",
+        role: "alert",
+      });
       return;
     }
     const controller = new AbortController();
     activeScan.current = controller;
     setScanning(true);
-    setMessage("Center a product barcode in the camera.");
+    setFeedback({ message: "Center a product barcode in the camera.", role: "status" });
     try {
       const detector = await getProductBarcodeDetector();
       if (controller.signal.aborted) return;
       if (!detector) {
-        setMessage("This browser does not support camera barcode scanning. Enter the barcode instead.");
+        setFeedback({
+          message: "This browser does not support camera barcode scanning. Enter the barcode instead.",
+          role: "alert",
+        });
         return;
       }
       const code = await scanProductBarcode({
@@ -55,13 +73,16 @@ export function BarcodeCamera({
       });
       if (controller.signal.aborted) return;
       if (code) {
-        setMessage("");
+        setFeedback(null);
         onBarcode(code);
       } else {
-        setMessage("No barcode was detected. Try again in good light or enter the barcode.");
+        setFeedback({
+          message: "No barcode was detected. Try again in good light or enter the barcode.",
+          role: "status",
+        });
       }
     } catch (error) {
-      if (!controller.signal.aborted) setMessage(getScanError(error));
+      if (!controller.signal.aborted) setFeedback({ message: getScanError(error), role: "alert" });
     } finally {
       if (activeScan.current === controller) {
         activeScan.current = null;
@@ -84,7 +105,7 @@ export function BarcodeCamera({
           </button>
         )}
       </div>
-      {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
+      {feedback && <BarcodeCameraFeedback message={feedback.message} role={feedback.role} />}
       <video ref={videoRef} muted playsInline hidden={!scanning} aria-label="Barcode camera preview" className="max-h-64 w-full rounded-lg bg-black object-contain" />
     </div>
   );
