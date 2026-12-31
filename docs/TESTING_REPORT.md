@@ -8,6 +8,7 @@
 | Contract gap and change | The contract asserted that the migration locks a workout row before checking active state, but not that the lock is scoped through the set’s original exercise and owner. Added a source assertion for the workout/exercise join and matching `old.workout_exercise_id` and `old.user_id` predicates. No migration SQL changed. |
 | Focused test | `npm exec vitest -- run src/features/workouts/completed-set-race-migration-contract.test.ts` passed 4/4. |
 | Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 678 tests across 136 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Post-push CI | GitHub Actions [run 53024228725](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53024228725) passed `npm run verify:release` for exact SHA `2cffa3462028c37e9b0eedbeb94ae1f6dbc430a6`. |
 | Runtime limit | `supabase` and `psql` are unavailable. Docker is installed, but `docker ps` returned no running containers. The migration was not applied or tested against a database. No hosted service, production data, account, secret, or provider was accessed. |
 
 ## 2026-12-31 Measure dashboard nutrition macro layout
