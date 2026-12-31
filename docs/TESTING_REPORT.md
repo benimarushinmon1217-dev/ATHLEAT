@@ -8,6 +8,7 @@
 | Contract coverage | Added source-only assertions for final profile read-only grants, RLS on body measurements, goals, and daily targets, authenticated select grants, and owner-scoped policies. No SQL source defect was found. |
 | Focused tests | `npm run test -- src/features/profile/profile-data-migration-contract.test.ts` passed 2/2. No database was contacted. |
 | `npm run verify:release` | Passed lint, typecheck, 575 tests across 114 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped. |
+| GitHub CI | Run [52914286352](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52914286352) passed `npm ci` and `npm run verify:release` on commit `d02602f`. |
 | Scope and remaining gate | No hosted service or production data was contacted. The disposable local Supabase/Auth stack remains unavailable (`supabase` and `psql` absent, no Docker containers, loopback port 54321 refused the connection); effective grants and live owner isolation remain unverified. |
 
 ## 2026-12-31 Food logging migration access contract
