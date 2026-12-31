@@ -62,7 +62,7 @@ export function AccountDeletionPanel({
         </p>
       )}
       {loadError ? (
-        <p className="mt-3 text-sm text-muted-foreground" role="status">
+        <p className="mt-3 text-sm text-muted-foreground" role="alert">
           Account deletion status is unavailable right now. Your account data
           has not been changed.
         </p>

@@ -84,4 +84,20 @@ describe("account deletion panel", () => {
     expect(failure).toContain('role="alert"');
     expect(confirmation).toContain('role="status"');
   });
+
+  it("announces an unavailable deletion status as an alert", () => {
+    const html = renderToStaticMarkup(
+      createElement(AccountDeletionPanel, {
+        request: null,
+        purgeConfigured: true,
+        recoveryWindowOpen: false,
+        notice: null,
+        loadError: true,
+      }),
+    );
+
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("Account deletion status is unavailable right now.");
+    expect(html).toContain("Your account data has not been changed.");
+  });
 });

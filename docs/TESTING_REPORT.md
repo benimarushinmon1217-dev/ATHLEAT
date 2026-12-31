@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Announce account deletion status failures promptly
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued from clean `main` at `e071e177d18635da6884eb0f67af225775cc76a3`, matching `origin/main`; the starting docs-only CI run [52932794911](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52932794911) passed. `.serena/` was not changed. |
+| Change | Account deletion status load failures now use `role="alert"` and retain the message that account data was not changed. |
+| Focused test | `npm run test -- src/features/account-deletion/panel.test.ts` passed 6/6. |
+| `npm run verify:release` | Passed lint, typecheck, 618 tests across 126 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
+| Scope and remaining gate | No database or hosted service was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists. |
+
 ## 2026-12-31 Announce routine and schedule failures promptly
 
 | Check | Result |
