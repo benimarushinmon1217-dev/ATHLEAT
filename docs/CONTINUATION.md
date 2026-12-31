@@ -1,3 +1,12 @@
+# 2026-12-31 Intelligence cancellation before quota and reply
+
+- **Checkout** Started from clean main at 65f17f82c11bd54be70aa72653d06a5b53b61085; fetched origin/main matched. Work is isolated on codex/intelligence-abort-before-quota. .serena/ was absent and untouched.
+- **Finding and change** The Intelligence route passed request.signal to the provider client but did not stop before authentication or durable quota checks when already aborted, and did not recheck after the quota call. It now returns 499 when aborted at entry and after authentication, body parsing, client setup, quota, or a rejected reply call, so a disconnect observed during quota does not start context or provider work.
+- **Focused tests** The Intelligence route, service, and OpenAI client suites passed 19/19. New mocked route cases verify that an already-aborted request skips auth/quota and an abort during quota skips reply generation. No provider call was made.
+- **Release verification** npm run verify:release passed lint, typecheck, 558 tests across 107 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using only CI's synthetic loopback Supabase settings. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Limit** If the caller disconnects while the quota RPC itself is running, that RPC can still consume an attempt; the route cannot safely refund it without a transactional quota contract. It now stops before reply/context/provider work as soon as the RPC returns.
+- **Next** The workout-race migration and signed-in journeys still need an already available disposable Supabase/Auth stack with synthetic accounts. The latest recorded local check found no Supabase CLI or psql, no Docker containers, and a closed 127.0.0.1:54321. Hosted schema reconciliation still requires a protected backup/restore rehearsal.
+
 # 2026-12-31 Private API error responses
 
 - **Checkout** Started from clean main at d8b4d35b4c7250bdb0fcff8acee867acf647f3c4; fetched origin/main matched. Work is isolated on codex/private-api-error-no-store. .serena/ was absent and remains untouched.

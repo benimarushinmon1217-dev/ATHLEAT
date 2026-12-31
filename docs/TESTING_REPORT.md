@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Intelligence cancellation before quota and reply
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean main at 65f17f82c11bd54be70aa72653d06a5b53b61085; fetched origin/main matched. Work was isolated on codex/intelligence-abort-before-quota. .serena/ was absent. |
+| Finding and change | Intelligence now checks request.signal before auth and after auth, body parsing, Supabase client creation, quota consumption, and errors. Disconnects observed before reply generation stop context/provider work and return 499. |
+| Focused tests | Intelligence route, service, and OpenAI client suites passed 19/19. New mocked cases cover an already-aborted request and abort during quota; no provider was called. |
+| npm run verify:release | Passed lint, typecheck, 558 tests across 107 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. |
+| Limit and remaining gate | An abort during the quota RPC can still spend one attempt; no refund is safe without a transactional contract. Live Supabase, authenticated browser, and provider checks were skipped. Local migration/Auth integration remains blocked by the unavailable CLI/database. |
+
 ## 2026-12-31 Private API error responses
 
 | Check | Result |

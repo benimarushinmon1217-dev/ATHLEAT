@@ -9,6 +9,7 @@ import { consumeAiQuota } from "@/services/ai/rate-limit";
 import { OpenAiServiceError } from "@/services/ai/openai";
 
 const MAX_BODY_BYTES = 16_000;
+const cancelledResponse = () => new Response(null, { status: 499 });
 
 async function readBoundedJson(request: Request) {
   const reader = request.body?.getReader();
@@ -43,7 +44,10 @@ async function readBoundedJson(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (request.signal.aborted) return cancelledResponse();
+
   const user = await getAuthenticatedUser();
+  if (request.signal.aborted) return cancelledResponse();
   if (!user) {
     return NextResponse.json(
       { error: "Sign in to use ATHLEAT Intelligence." },
@@ -60,6 +64,7 @@ export async function POST(request: Request) {
   }
 
   const bodyResult = await readBoundedJson(request);
+  if (request.signal.aborted) return cancelledResponse();
   if (bodyResult.tooLarge) {
     return NextResponse.json(
       { error: "The request is too large. Shorten your message and try again." },
@@ -82,7 +87,9 @@ export async function POST(request: Request) {
 
   try {
     const supabase = await createSupabaseServerClient();
+    if (request.signal.aborted) return cancelledResponse();
     const retryAfter = await consumeAiQuota(supabase);
+    if (request.signal.aborted) return cancelledResponse();
     if (retryAfter === null) {
       return NextResponse.json({ error: "AI usage limits are temporarily unavailable." }, { status: 503 });
     }
@@ -103,6 +110,7 @@ export async function POST(request: Request) {
       { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (error) {
+    if (request.signal.aborted) return cancelledResponse();
     if (error instanceof OpenAiServiceError) {
       return NextResponse.json(
         { error: error.message },

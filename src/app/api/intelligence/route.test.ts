@@ -120,6 +120,54 @@ describe("POST /api/intelligence", () => {
     );
   });
 
+  it("does not authenticate or consume quota after the request is already aborted", async () => {
+    const controller = new AbortController();
+    controller.abort();
+
+    const response = await POST(
+      new Request("http://localhost/api/intelligence", {
+        method: "POST",
+        body: JSON.stringify({
+          mode: "chat",
+          message: "How has my training changed?",
+        }),
+        signal: controller.signal,
+      }),
+    );
+
+    expect(response.status).toBe(499);
+    expect(getAuthenticatedUser).not.toHaveBeenCalled();
+    expect(createSupabaseServerClient).not.toHaveBeenCalled();
+    expect(consumeAiQuota).not.toHaveBeenCalled();
+    expect(createIntelligenceReply).not.toHaveBeenCalled();
+  });
+
+  it("does not start context or provider work when the request aborts during quota", async () => {
+    vi.mocked(getAuthenticatedUser).mockResolvedValue({
+      id: "authenticated-user",
+    } as Awaited<ReturnType<typeof getAuthenticatedUser>>);
+    const controller = new AbortController();
+    vi.mocked(consumeAiQuota).mockImplementationOnce(async () => {
+      controller.abort();
+      return 0;
+    });
+
+    const response = await POST(
+      new Request("http://localhost/api/intelligence", {
+        method: "POST",
+        body: JSON.stringify({
+          mode: "chat",
+          message: "How has my training changed?",
+        }),
+        signal: controller.signal,
+      }),
+    );
+
+    expect(response.status).toBe(499);
+    expect(consumeAiQuota).toHaveBeenCalledTimes(1);
+    expect(createIntelligenceReply).not.toHaveBeenCalled();
+  });
+
   it("returns provider errors with safe status handling and no provider payload", async () => {
     vi.mocked(getAuthenticatedUser).mockResolvedValue({
       id: "authenticated-user",
