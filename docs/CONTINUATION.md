@@ -1,3 +1,11 @@
+# 2026-12-31 Announce account download errors promptly
+
+- **Checkout** Continued from clean `main` at `2797e5b23b994b6e4eac17126d46e0a1e6e84fda`, matching `origin/main` before this change. `.serena/` was not changed.
+- **Finding and change** The account download component only displays failure messages, but marked them as a polite status. Changed that feedback to `role="alert"` so assistive technology announces a failed download promptly.
+- **Focused test** `npm run test -- src/features/account/downloads.test.ts` passed 2/2, including a regression assertion for the failure alert role.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 608 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **Scope and next gate** No database, hosted service, production data, or provider was contacted. The workout completion race migration still needs an already available disposable local Supabase stack; the current CLI/database blocker is recorded below.
+
 # 2026-12-31 Clear stale registration confirmation on retry
 
 - **Checkout** Started from clean `main` at `a52b1dc06ca886a855788be758d7914b985d5d00`, matching `origin/main`. `.serena/` was not changed.

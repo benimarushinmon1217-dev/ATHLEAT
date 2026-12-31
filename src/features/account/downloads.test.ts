@@ -9,4 +9,8 @@ describe("account export scope copy", () => {
     expect(source).toContain("Workout CSVs include session summaries, not exercise or set details");
     expect(source).toContain("Date filters apply only to CSVs.");
   });
+
+  it("announces download failures as alerts", () => {
+    expect(source).toContain('{message && <p role="alert"');
+  });
 });
