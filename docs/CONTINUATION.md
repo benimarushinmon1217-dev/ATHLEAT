@@ -1,3 +1,11 @@
+# 2026-12-31 Recheck recurring packaged food search failures
+
+- **Checkout** Continued from clean `main` at `edfee943f956c4e1950aac47a941e3f9e59bae42`, matching `origin/main`; `.serena/` was not accessed.
+- **Source review** Input edits abort and invalidate an old search, stale responses cannot replace current results, successful normalized responses cache for five minutes, duplicate in-flight queries share one request, and failed requests are not cached. Distinct Open Food Facts requests are paced at 6.1 seconds per process; HTTP 429/503 starts a 60-second cooldown and wakes queued requests. The User-Agent identifies `ATHLEAT/0.1.0` and can include configured contact metadata. No source defect was reproduced.
+- **Focused tests** `npm run test -- src/services/food-data/providers.test.ts src/app/api/nutrition/search/route.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 56/56 across three files. Synthetic coverage includes 15 distinct queries, separate query results, retry after mocked 5xx/timeout, cooldown recovery, queued cancellation, route status mapping, and client stale-result invalidation.
+- **Limits** No live provider request was made. The provider budget/cache are process-local, so this does not establish total traffic or rate-limit behavior across deployed instances, provider-side 502 causes, or whether deployment contact metadata is present. No live User-Agent/API behavior was claimed.
+- **Next gate** Diagnose any remaining 502/rate-limit reports only through approved provider telemetry or a user-provided trace. Do not probe the live provider or change its rate policy based on mocks. The disposable Supabase/Auth, authenticated browser, hosted provider configuration, and owner decisions remain open.
+
 # 2026-12-31 Audit account deletion and recovery lifecycle
 
 - **Checkout** Continued from clean `main` at `c5db85226169fc6b95412d7d07bb00ec3c7227f3`, matching `origin/main`; `.serena/` was not accessed.

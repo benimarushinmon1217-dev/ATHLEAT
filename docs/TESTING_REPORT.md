@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Recheck recurring packaged food search failures
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `edfee943f956c4e1950aac47a941e3f9e59bae42`, matching `origin/main`; `.serena/` was not accessed. |
+| Source review | Confirmed normalized success caching, duplicate in-flight coalescing, failed-response retry, 6.1-second per-process pacing, 60-second 429/503 cooldown, queued-request cancellation, and client stale-response invalidation. The outgoing User-Agent identifies `ATHLEAT/0.1.0` and may include configured contact metadata. No code defect was reproduced. |
+| Focused tests | Provider, authenticated search-route, and nutrition client-contract suites passed 56/56. All provider results and errors were mocked; 15 distinct search inputs were paced over 85.4 seconds. |
+| Limits | No external provider was contacted. These tests do not identify live 502 causes, cross-instance aggregate traffic, or actual deployed User-Agent/contact configuration. No provider policy change was made. |
+
 ## 2026-12-31 Audit account deletion and recovery lifecycle
 
 | Check | Result |
