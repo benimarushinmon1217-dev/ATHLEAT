@@ -30,6 +30,7 @@ export function RegisterForm({ nextPath }: { nextPath: string }) {
 
   async function onSubmit(values: RegisterFormValues) {
     setFeedback("");
+    setRegistered(false);
     try {
       const supabase = createSupabaseBrowserClient();
       const { data, error } = await supabase.auth.signUp({

@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Clear stale registration confirmation on retry
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Started from clean `main` at `a52b1dc06ca886a855788be758d7914b985d5d00`, matching `origin/main`; `.serena/` was not changed. |
+| Change | Registration retries now clear an earlier success confirmation before issuing a new signup request, so a failed retry cannot leave stale success feedback visible. |
+| Focused test | `npm run test -- src/features/auth/components/register-form.test.ts` passed 1/1; the contract verifies reset ordering before `auth.signUp`. |
+| `npm run verify:release` | Passed lint, typecheck, 607 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with synthetic loopback Supabase values. Live Supabase, authenticated browser, and provider stages were skipped. |
+| Scope and remaining gate | No database or hosted service was contacted. Migration `20261230110000_protect_completed_workout_set_races.sql` remains unapplied because no already available disposable local Supabase stack is present; the CLI/database blocker is recorded below. |
+
 ## 2026-12-31 Exercise catalog seed migration contract
 
 | Check | Result |

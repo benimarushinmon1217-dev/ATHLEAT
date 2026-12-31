@@ -1,3 +1,11 @@
+# 2026-12-31 Clear stale registration confirmation on retry
+
+- **Checkout** Started from clean `main` at `a52b1dc06ca886a855788be758d7914b985d5d00`, matching `origin/main`. `.serena/` was not changed.
+- **Finding and change** After signup returned without a session, the form displayed a verification confirmation. A later retry cleared error feedback but retained that old success message if the retry failed. The submit handler now clears the prior registration confirmation before starting each new request.
+- **Focused test** `npm run test -- src/features/auth/components/register-form.test.ts` passed 1/1. The source-level regression checks the reset happens before the signup request.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 607 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **Scope and next gate** No database, hosted service, production data, or provider was contacted. The workout completion race migration still needs a run against an already available disposable local Supabase stack; its CLI/database blocker remains in the preceding entry.
+
 # 2026-12-31 Exercise catalog seed migration contract
 
 - **Checkout** Continued on clean `main` at `e4d1b997a078ec9b21866ba03be60e03d637eab4`, matching `origin/main`; `.serena/` was absent and untouched.
