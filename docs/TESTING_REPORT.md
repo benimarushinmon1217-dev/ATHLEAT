@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Review completed-period Progress reporting
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `64b7fb5e5307f44edfb7b040ea6a32a008e623e9`, matching `origin/main`. `.serena/` was not accessed. |
+| Source review | Completed week/month bounds use calendar arithmetic and exclude the current period. Owner-scoped Progress queries extend to the earliest current/comparison/report date and derive UTC bounds from the profile timezone. Summaries keep recorded zero separate from missing data, deduplicate weights by local date, and count days from daily workout counts. No deterministic discrepancy was reproduced; no application code changed. |
+| Focused tests | `npm exec vitest -- run src/domain/progress/period-report.test.ts src/features/progress/data.test.ts src/features/progress/components/progress-dashboard.test.ts` passed 10/10 across 3 files. |
+| Limits | These are source and mocked data tests, not authenticated owner isolation or live aggregation. `supabase` and `psql` remain unavailable and Docker has no running containers. No hosted service, production data, account, secret, or provider was accessed. |
+
 ## 2026-12-31 Verify Philippines food discovery and mocked search pacing
 
 | Check | Result |
