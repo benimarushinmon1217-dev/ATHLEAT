@@ -62,6 +62,12 @@ describe("nutrition page section order", () => {
     expect(source).toContain('window.location.hash === "#food-barcode"');
   });
 
+  it("announces recent-food lookup failures but keeps the first-use message informational", () => {
+    expect(source).toContain('role={discoveryAvailable ? undefined : "alert"}');
+    expect(source).toContain("Foods you log will appear here.");
+    expect(source).toContain("Recent foods are temporarily unavailable.");
+  });
+
   it("lets the user change the historical date and retains the independently selected planner date", () => {
     expect(source).toMatch(/name="date"\s+key=\{localDate\}\s+defaultValue=\{localDate\}/);
     expect(source).toContain('type="hidden" name="planDate" value={planDate}');

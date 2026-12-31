@@ -886,7 +886,7 @@ export function NutritionTracker({
                 ))}
               </ul>
             ) : (
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p role={discoveryAvailable ? undefined : "alert"} className="mt-1 text-sm text-muted-foreground">
                 {discoveryAvailable ? "Foods you log will appear here." : "Recent foods are temporarily unavailable."}
               </p>
             )}
