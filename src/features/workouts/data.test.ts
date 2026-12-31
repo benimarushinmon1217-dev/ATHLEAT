@@ -429,6 +429,8 @@ describe("workout data reads", () => {
     expect(calls).toContain(
       "eq:workouts:user_id:00000000-0000-4000-8000-000000000001",
     );
+    expect(calls).toContain("order:workouts:completed_at");
+    expect(calls).toContain("order:workouts:id");
     expect(calls).toContain("gte:workouts:completed_at:2026-03-02T08:00:00.000Z");
     expect(calls).toContain("lt:workouts:completed_at:2026-03-09T07:00:00.000Z");
   });

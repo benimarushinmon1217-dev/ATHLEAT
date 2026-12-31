@@ -252,6 +252,7 @@ export async function loadWorkoutDashboardData(
       .eq("user_id", userId)
       .eq("status", "completed")
       .order("completed_at", { ascending: false })
+      .order("id", { ascending: false })
       .limit(1),
     supabase
       .from("workouts")

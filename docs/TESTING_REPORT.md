@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Stabilize latest workout selection
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `3e5eb8fadfed5758c941704191f8ebaabb60e556`, matching `origin/main`. `.serena/` was not accessed. |
+| Finding and change | The dashboard's latest completed-workout query ordered only by completion timestamp; equal timestamps had no deterministic tie-breaker. Added descending workout ID ordering, matching the stable history ordering, and asserted both keys. |
+| Focused tests | `npm exec vitest -- run src/features/workouts/data.test.ts src/features/workouts/components/workout-dashboard-summary.test.ts src/features/workouts/components/training-layout.test.ts src/domain/workouts/date-range.test.ts` passed 22/22 across 4 files. |
+| Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 699 tests across 141 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase and authenticated browser/external-provider checks were skipped. |
+| Limits | This verifies source query ordering with mocks, not authenticated database behavior. The local Supabase CLI/disposable database remains unavailable. No hosted service, production data, account, secret, or provider was accessed. |
+
 ## 2026-12-31 Assert profile wizard owner filters
 
 | Check | Result |

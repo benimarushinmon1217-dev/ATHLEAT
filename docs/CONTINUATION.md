@@ -1,3 +1,11 @@
+# 2026-12-31 Stabilize latest workout selection
+
+- **Checkout** Started from clean `main` at `3e5eb8fadfed5758c941704191f8ebaabb60e556`, matching `origin/main`. `.serena/` was not accessed.
+- **Finding and change** The workout dashboard selected its latest completed workout by `completed_at` alone, while history queries already used descending ID as a tie-breaker. Added the same secondary ID ordering to make equal-timestamp selection deterministic and extended the local-week dashboard query test to assert both ordering keys.
+- **Focused tests** `npm exec vitest -- run src/features/workouts/data.test.ts src/features/workouts/components/workout-dashboard-summary.test.ts src/features/workouts/components/training-layout.test.ts src/domain/workouts/date-range.test.ts` passed 22/22 across 4 files.
+- **Release gate** With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 699 tests across 141 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits and next gate** The new ordering is source-level deterministic evidence; authenticated database query behavior remains unverified. The local Supabase CLI/disposable database remains unavailable. No hosted service, production data, account, secret, or provider was accessed.
+
 # 2026-12-31 Assert profile wizard owner filters
 
 - **Checkout** Started from clean `main` at `876076603dd05912f2f6b0c08a8c395135818fab`, matching `origin/main`. `.serena/` was not accessed.
