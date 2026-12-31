@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Food logging migration access contract
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `3dcdb406da252dd43dc841b057ca0898dfdfc0e1`, matching `origin/main`; `.serena/` was absent and untouched. |
+| Contract coverage | Added assertions for RLS and authenticated-only CRUD grants on `food_items` and `food_logs`, all four owner-scoped policies, and same-owner custom-food references. No SQL source defect was found. |
+| Focused tests | `npm run test -- src/features/nutrition/food-logging-migration-contract.test.ts` passed 3/3. No database was contacted. |
+| `npm run verify:release` | Passed lint, typecheck, 573 tests across 113 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. |
+| Scope and remaining gate | No hosted Supabase, production data, or provider was used. Live RLS behavior and effective grants remain unverified because the disposable local Supabase/Auth stack is unavailable. |
+
 ## 2026-12-31 Exercise catalog read-only grant contract
 
 | Check | Result |
@@ -8,6 +18,7 @@
 | Contract coverage | Added assertions for exercise-catalog RLS, revoke of anonymous/public grants, authenticated select, and absence of write grants. No SQL source change was made. |
 | Focused tests | `npm run test -- src/features/workouts/exercise-catalog-migration-contract.test.ts` passed 1/1. No database was contacted. |
 | `npm run verify:release` | Passed lint, typecheck, 570 tests across 112 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. |
+| GitHub CI | Run [52913079035](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52913079035) passed `npm ci` and `npm run verify:release` on commit `3dcdb40`. |
 | Scope and remaining gate | No hosted Supabase or production data was used. Effective grants and authenticated catalog access remain unverified until the disposable local Supabase/Auth stack is available. |
 
 ## 2026-12-31 Public table RLS inventory
@@ -17,7 +28,7 @@
 | Starting checkout | Clean `main` at `571460c52432a5b9571fb5c9aeb2bf5ed02ce682`, matching `origin/main`; `.serena/` was absent and untouched. |
 | Contract coverage | Added an offline inventory that finds all 18 public tables created in repository migrations and requires each to enable RLS and define at least one policy. No SQL source defect was found. |
 | Focused tests | `npm run test -- src/lib/supabase/public-table-rls-inventory.test.ts` passed 2/2. No database was contacted. |
-| `npm run verify:release` | Passed lint, typecheck, 570 tests across 112 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped. |
+| `npm run verify:release` | Passed lint, typecheck, 573 tests across 113 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped. |
 | GitHub CI | Run [52912253338](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52912253338) passed `npm ci` and `npm run verify:release` on commit `d20d795`. |
 | Scope and remaining gate | No database was contacted. Effective policies, grants, and authenticated RLS behavior remain unverified without the disposable local database/Auth stack. |
 
