@@ -30,8 +30,10 @@ describe("shared server-side OpenAI structured client", () => {
     const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
       const requestBody = JSON.parse(String(init?.body)) as {
         model: string;
+        max_completion_tokens: number;
       };
       expect(requestBody.model).toBe("test-model");
+      expect(requestBody.max_completion_tokens).toBe(4096);
       expect(new Headers(init?.headers).get("Authorization")).toBe(
         "Bearer server-test-key",
       );

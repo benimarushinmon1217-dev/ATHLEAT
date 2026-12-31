@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Bound structured AI completion output
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `21b9a3fe0e1301d64a6b7d8de1b169db9d8c5d62`, matching `origin/main`; `.serena/` was not accessed. |
+| Finding and fix | The shared server-side structured OpenAI client did not set a completion-token ceiling. It now sends `max_completion_tokens: 4096` for structured requests. The cap applies to existing structured AI modes and bounds provider-generated output; no live request was made. |
+| Focused test | `npm run test -- src/services/ai/openai.test.ts` passed 4/4. Its mocked fetch assertion verifies the configured model, server-only authorization header, and 4,096-token request cap. |
+| Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 672 tests across 135 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Limits | The mocked test does not establish acceptance by the deployed OpenAI model or the usability of live structured responses at this ceiling. No hosted service, production data, or secret was accessed. |
+
 ## 2026-12-31 Refresh dependency security baseline
 
 | Check | Result |

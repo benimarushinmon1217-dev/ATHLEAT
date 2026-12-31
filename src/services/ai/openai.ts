@@ -2,6 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 
+const MAX_COMPLETION_TOKENS = 4096;
+
 export type OpenAiMessage = {
   role: "system" | "user" | "assistant";
   content: string;
@@ -51,6 +53,7 @@ export async function requestOpenAiStructured({
       signal: requestSignal,
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini",
+        max_completion_tokens: MAX_COMPLETION_TOKENS,
         temperature,
         response_format: {
           type: "json_schema",

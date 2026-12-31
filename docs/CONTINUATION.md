@@ -1,3 +1,10 @@
+# 2026-12-31 Bound structured AI completion output
+
+- **Checkout** Started from clean `main` at `21b9a3fe0e1301d64a6b7d8de1b169db9d8c5d62`, matching `origin/main`. `.serena/` was not accessed.
+- **Finding and change** The shared server-side structured OpenAI client set no completion-token limit. Added a 4,096-token `max_completion_tokens` ceiling to each structured request and a mocked request-body assertion. This bounds generated output; it does not verify deployed model compatibility or actual provider behavior.
+- **Checks** `npm run test -- src/services/ai/openai.test.ts` passed 4/4. With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 672 tests across 135 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Next gate** Workout completion/set-race migration execution still requires an already available disposable local Supabase database with synthetic accounts. Hosted AI configuration and real OpenAI behavior remain unverified; no live provider request was made.
+
 # 2026-12-31 Refresh dependency security baseline
 
 - **Checkout** Clean `main` at `657c6d557f60c84c6bdbfc7b25e8212bca0f9660`, matching `origin/main`; no release or test process was running. `.serena/` was not accessed.
