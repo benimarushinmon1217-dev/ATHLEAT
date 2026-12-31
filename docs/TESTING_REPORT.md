@@ -1,3 +1,12 @@
+## 2027-01-01 Review meal-plan conversion boundary
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `52364c98234f7eec2531f4615afefac725754dcb`, matching `origin/main`. `.serena/` was not accessed. |
+| Source review | The invoker RPC derives the user from `auth.uid()`, claims a nonfuture owned plan with `DELETE ... RETURNING`, and writes scaled food logs in the same function transaction. The action validates input/authentication and invalidates related views only after RPC success. No source defect was found. |
+| Focused suites | `npm run test -- src/features/nutrition/meal-plan-actions.test.ts src/features/nutrition/meal-plan-copy.test.ts src/features/nutrition/meal-plans-data.test.ts src/features/nutrition/meal-plan-table-migration-contract.test.ts` passed 25/25 across 4 files. |
+| Runtime boundary | The disposable integration script's concurrent copy/convert scenarios were not executed. Authenticated persistence and effective RLS remain unverified without a disposable local Supabase/Auth stack with synthetic users. No hosted service or production data was accessed. |
+
 ## 2027-01-01 Recheck dependency release health
 
 | Check | Result |

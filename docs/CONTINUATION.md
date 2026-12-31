@@ -1,3 +1,10 @@
+## 2027-01-01 Review meal-plan conversion boundary
+
+- **Checkout** Clean `main` at `52364c98234f7eec2531f4615afefac725754dcb`, matching `origin/main`. `.serena/` was not accessed.
+- **Source review** `log_meal_plan` derives the caller from `auth.uid()`, locks/claims only an owned plan whose date is not in the future through `DELETE ... RETURNING`, and inserts scaled food-log snapshots in that same PostgreSQL function transaction. The server action validates the plan ID, requires an authenticated user, and invalidates Nutrition, Calendar, Dashboard, and Progress views only after a successful RPC. Existing source/migration contracts and action tests cover this boundary; no source defect was found.
+- **Focused suites** `npm run test -- src/features/nutrition/meal-plan-actions.test.ts src/features/nutrition/meal-plan-copy.test.ts src/features/nutrition/meal-plans-data.test.ts src/features/nutrition/meal-plan-table-migration-contract.test.ts` passed 25/25 across 4 files.
+- **Limits and next gate** The integration script contains a concurrent conversion/idempotency scenario, but it was not executed. Authenticated copy/convert persistence and effective RLS still require an already available disposable local Supabase/Auth stack with synthetic accounts; no local CLI/database is available here. No hosted service or production data was accessed.
+
 ## 2027-01-01 Recheck dependency release health
 
 - **Checkout** Clean `main` at `d17d2615a09d4f8137ad1eb51c936f92dc8347f9`, matching `origin/main`. `.serena/` was not accessed.
