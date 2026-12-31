@@ -1,3 +1,10 @@
+## 2027-01-01 Review calendar journey boundaries
+
+- **Checkout** Continued from clean `main` at `65fffe9c557989488ae2f348773934c5dd6b4350`, matching `origin/main`; `.serena/` was not accessed.
+- **Source review** Calendar reads are filtered by the authenticated user ID. Nutrition uses its stored local date; completed workouts and measurements are selected in the user's timezone-bounded period and grouped by that timezone's local date. Schedule loading is bounded to the visible week/month. Profile-load failures are announced as errors, and failed or capped activity reads produce a partial-results notice. Date input is validated and navigation stays within the calendar's supported date range. No deterministic source defect was found.
+- **Focused tests** `npm run test -- src/features/calendar/calendar-window.test.ts src/features/calendar/calendar-page-feedback.test.ts` passed 5/5 across 2 files, including month clamping/leap dates, week boundaries, activity grouping, schedule links, and load feedback.
+- **Limits and next gate** This source and synthetic test review does not establish authenticated runtime query behavior or effective RLS. Those still require an already available disposable local Supabase/Auth stack with synthetic accounts; this environment has no local CLI/database. No hosted service or production data was accessed.
+
 ## 2027-01-01 Review meal-plan conversion boundary
 
 - **Checkout** Clean `main` at `52364c98234f7eec2531f4615afefac725754dcb`, matching `origin/main`. `.serena/` was not accessed.
