@@ -8,6 +8,7 @@
 | Coverage addition | Added direct `loadWorkoutRoutines` tests for owner-scoped routine/exercise reads, the 50-row bound, exercise association, empty-state query avoidance, and both errors failing closed without partial routines. No application source defect was reproduced. |
 | Focused tests | `npm exec vitest -- run src/features/workouts/routine-data.test.ts src/features/workouts/routine-actions.test.ts src/features/workouts/routine-form.test.ts src/features/workouts/components/training-layout.test.ts` passed 28/28 across 4 files. |
 | Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 691 tests across 139 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Commit and CI | Committed and safely pushed as `d562c398ab148eebc4bcda010c83b02c4a1d4614`; GitHub Actions [run 53032336794](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53032336794) passed `npm run verify:release` on that exact SHA. |
 | Limits | Mocked tests do not prove effective RLS or authenticated routine behavior. `supabase`, `psql`, and local database ports are unavailable. No hosted service, production data, account, secret, or provider was accessed. |
 
 ## 2026-12-31 Cover workout schedule reads
