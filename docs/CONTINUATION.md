@@ -1,9 +1,17 @@
+# 2026-12-31 Workout completion race migration gate
+
+- **Checkout** Reviewed clean `main` at `846b4ba0b180e35c28e8e96e6e74081c10d0ea3e`, matching `origin/main`; `.serena/` was absent and untouched.
+- **Source review** `20261230110000_protect_completed_workout_set_races.sql` locks the parent workout before checking active status, rejects edits when the workout is absent or no longer in progress, preserves cascade-trigger handling, and prevents changing a set's owner or exercise link. The existing integration script contains concurrent set-update and set-delete checks against completion.
+- **Focused source contract** `npm run test -- src/features/workouts/migration-contract.test.ts` passed 14/14. This verifies repository SQL and integration-test coverage; the migration was not applied in this turn.
+- **Disposable database blocker** The preceding Cloud check found no Supabase CLI or `psql`, no running Docker containers, and no listener at `127.0.0.1:54321`. No tools were installed and no hosted Supabase was contacted. Two-user migration/race execution remains blocked until an already available disposable local stack exists.
+
 # 2026-12-31 Cancel disconnected account exports
 
 - **Checkout** Continued on clean `main` at `edf0c08ff64d86370e3e5d5017c255ad39e3dcff`, matching `origin/main`; `.serena/` was absent and untouched.
 - **Finding and change** Account exports can read up to 10,000 rows across multiple Supabase pages, but those requests were not bound to the HTTP caller's cancellation. The route now stops on cancellation and passes its signal to each export query, including timezone and favorite-provider pages. Cancelled exports return an empty 499 response.
 - **Focused tests** `npm run test -- src/app/api/account/export/route.test.ts src/features/account/data-export.test.ts` passed 21/21, including an assertion that paged database queries receive the caller signal.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 604 tests across 122 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and provider stages were skipped.
+- **GitHub CI** Run [52922324136](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52922324136) passed `npm ci` and `npm run verify:release` on commit `846b4ba`.
 - **Scope and next gate** Tests and HTTP smoke used local/mocked services; no database or hosted service was contacted. The disposable local Supabase/Auth stack remains unavailable, so authenticated export and live RLS behavior are still unverified.
 
 # 2026-12-31 Cancel disconnected nutrition provider requests

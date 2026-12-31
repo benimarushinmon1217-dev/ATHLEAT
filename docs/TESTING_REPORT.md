@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Workout completion race migration gate
+
+| Check | Result |
+| --- | --- |
+| Source review | Reviewed `20261230110000_protect_completed_workout_set_races.sql`; it locks and checks the parent workout, preserves cascade-trigger handling, and keeps workout-set ownership and exercise linkage immutable. The existing disposable integration script contains concurrent set update/delete versus completion scenarios. |
+| Focused source contract | `npm run test -- src/features/workouts/migration-contract.test.ts` passed 14/14. It checks repository SQL and the presence of the integration scenarios. |
+| Migration application and live race | Blocked. The preceding Cloud check found no Supabase CLI or `psql`, no running Docker containers, and no listener at `127.0.0.1:54321`. The migration was not applied; hosted Supabase was not contacted. |
+| Next gate | Apply and execute the migration with synthetic accounts only on an already available disposable local Supabase stack. No tool installation is authorized. |
+
 ## 2026-12-31 Cancel disconnected account exports
 
 | Check | Result |
@@ -8,6 +17,7 @@
 | Change | The export route now short-circuits cancelled requests and passes the request signal to every paged Supabase query, including timezone and favorite-provider reads. Cancellation returns an empty 499 response. |
 | Focused tests | `npm run test -- src/app/api/account/export/route.test.ts src/features/account/data-export.test.ts` passed 21/21. Query builders were local mocks. |
 | `npm run verify:release` | Passed lint, typecheck, 604 tests across 122 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with synthetic loopback Supabase values. Live Supabase, authenticated browser, and provider stages were skipped. |
+| GitHub CI | Run [52922324136](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52922324136) passed `npm ci` and `npm run verify:release` on commit `846b4ba`. |
 | Scope and remaining gate | No database or hosted service was contacted. Authenticated export, live RLS, and local Supabase/Auth behavior remain unverified. |
 
 ## 2026-12-31 Cancel disconnected nutrition provider requests
