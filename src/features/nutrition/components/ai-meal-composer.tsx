@@ -9,7 +9,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { z } from "zod";
 
 import {
@@ -132,6 +132,9 @@ export function AiMealComposer({
     carbohydratesG: "",
     fatG: "",
   });
+  const analysisController = useRef<AbortController | null>(null);
+
+  useEffect(() => () => analysisController.current?.abort(), []);
 
   const totals = useMemo(
     () =>
@@ -159,17 +162,21 @@ export function AiMealComposer({
       setInputError("Describe at least one food before analyzing.");
       return;
     }
+    if (analysisController.current) return;
 
     setInputError("");
     setAnalysisError("");
     setSuccess("");
     setItems([]);
     setAnalyzing(true);
+    const controller = new AbortController();
+    analysisController.current = controller;
     try {
       const response = await fetch("/api/nutrition/interpret", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ description: text }),
+        signal: controller.signal,
       });
       const body: unknown = await response.json();
       const parsed = responseSchema.safeParse(body);
@@ -208,11 +215,15 @@ export function AiMealComposer({
         })),
       );
     } catch (error) {
+      if (controller.signal.aborted) return;
       setAnalysisError(
         error instanceof Error ? error.message : "Meal interpretation failed.",
       );
     } finally {
-      setAnalyzing(false);
+      if (analysisController.current === controller) {
+        analysisController.current = null;
+      }
+      if (!controller.signal.aborted) setAnalyzing(false);
     }
   }
 

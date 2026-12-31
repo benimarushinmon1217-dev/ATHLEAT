@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-31 Cancel abandoned AI meal estimates
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `e0ab19a898958cd3256b25ee8f5c4239955242f0`, matching `origin/main`; GitHub CI run [52948584801](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52948584801) passed. |
+| Audit and change | The route authenticates and validates before quota/provider work, forwards cancellation, and returns provider failures as errors. Structured response parsing rejects unsupported facts and signs returned estimates. The client composer now aborts an in-flight estimate on unmount and synchronously blocks a duplicate estimate submission. The save action verifies tokens and inserts rows scoped to the authenticated user, selected meal, local date, and profile timezone. |
+| Failure and duplicate review | A mocked provider 503 remains an error; an invalid signed estimate token returns failure and does not call the insert. The UI disables the save button while its transition is pending. The save action is not persistently idempotent across repeated independent requests; browser double-submit behavior was not verified without local synthetic Auth/database. |
+| Focused tests | Four focused suites passed 41/41 with mocked providers and Supabase. The save-action test verifies the selected `2026-11-05` lunch and `Asia/Manila` timezone; no live service was used. |
+| `npm run verify:release` | Passed lint, typecheck, 634 tests across 130 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
+| Local database and remaining gates | `supabase` and `psql` are unavailable; Docker has no running containers; `127.0.0.1:54321` is unavailable. No hosted database/provider was contacted. The workout completion race migration and authenticated/live-provider checks remain open. No usage meter or schedule attachment control was exposed; no reset was requested and the hourly automation remains paused and unverified. |
+
 ## 2026-12-31 Fail fast for queued food searches after rate limits
 
 | Check | Result |

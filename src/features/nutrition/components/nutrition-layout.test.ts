@@ -212,6 +212,23 @@ describe("nutrition page section order", () => {
     );
   });
 
+  it("prevents duplicate estimates and cancels an in-flight request when the composer unmounts", () => {
+    const normalized = aiComposerSource.replace(/\r\n/g, "\n");
+    const analyzeMeal = normalized.slice(
+      normalized.indexOf("async function analyzeMeal("),
+      normalized.indexOf("function updateItem(", normalized.indexOf("async function analyzeMeal(")),
+    );
+
+    expect(normalized).toContain(
+      "useEffect(() => () => analysisController.current?.abort(), []);",
+    );
+    expect(analyzeMeal).toMatch(/if \(analysisController\.current\) return;/);
+    expect(analyzeMeal).toMatch(
+      /fetch\("\/api\/nutrition\/interpret", \{[\s\S]*?signal: controller\.signal,/,
+    );
+    expect(analyzeMeal).toContain("if (controller.signal.aborted) return;");
+  });
+
   it("keeps the food editor open until a save succeeds", () => {
     const foodLogRow = source.slice(
       source.indexOf("function FoodLogRow("),

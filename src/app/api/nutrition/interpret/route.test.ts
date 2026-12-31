@@ -5,12 +5,22 @@ vi.mock("@/services/ai/rate-limit", () => ({
   consumeAiQuota: vi.fn(),
 }));
 vi.mock("@/services/nutrition/food-estimation", () => ({
+  FoodEstimationError: class FoodEstimationError extends Error {
+    status: number;
+    constructor(message: string, status: number) {
+      super(message);
+      this.status = status;
+    }
+  },
   interpretFoodDescription: vi.fn(),
 }));
 
 import { getAuthenticatedUser } from "@/lib/auth/server";
 import { consumeAiQuota } from "@/services/ai/rate-limit";
-import { interpretFoodDescription } from "@/services/nutrition/food-estimation";
+import {
+  FoodEstimationError,
+  interpretFoodDescription,
+} from "@/services/nutrition/food-estimation";
 import { POST } from "./route";
 
 function request(description: string, signal?: AbortSignal) {
@@ -106,6 +116,20 @@ describe("meal interpretation", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
     expect(interpretFoodDescription).toHaveBeenCalledWith("100 g oats", input.signal);
+  });
+
+  it("returns provider failures as errors instead of successful estimates", async () => {
+    vi.mocked(consumeAiQuota).mockResolvedValue(0);
+    vi.mocked(interpretFoodDescription).mockRejectedValue(
+      new FoodEstimationError("AI estimation is temporarily unavailable.", 503),
+    );
+
+    const response = await POST(request("100 g oats"));
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toEqual({
+      error: "AI estimation is temporarily unavailable.",
+    });
   });
 
   it("does not start estimation when the caller disconnects during quota work", async () => {

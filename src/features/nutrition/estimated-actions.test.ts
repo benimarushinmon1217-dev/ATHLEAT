@@ -29,6 +29,7 @@ vi.mock("@/services/nutrition/food-estimation", () => ({
 }));
 
 import { logEstimatedMeal } from "@/features/nutrition/estimated-actions";
+import { FoodEstimationError } from "@/services/nutrition/food-estimation";
 
 const userId = "00000000-0000-4000-8000-000000000001";
 
@@ -134,6 +135,32 @@ describe("estimated meal action", () => {
     });
 
     expect(result).toMatchObject({ ok: false });
+    expect(mocks.insertedRows).not.toHaveBeenCalled();
+  });
+
+  it("does not insert meal rows when an AI estimate token fails verification", async () => {
+    mocks.verifyFoodEstimateToken.mockImplementationOnce(() => {
+      throw new FoodEstimationError("A meal estimate could not be verified.", 400);
+    });
+
+    const result = await logEstimatedMeal({
+      localDate: "2026-11-05",
+      mealType: "lunch",
+      items: [
+        {
+          kind: "ai",
+          token: "invalid-estimate-token",
+          name: "Rice",
+          quantity: 100,
+          quantityUnit: "g",
+        },
+      ],
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      error: "A meal estimate could not be verified.",
+    });
     expect(mocks.insertedRows).not.toHaveBeenCalled();
   });
 
