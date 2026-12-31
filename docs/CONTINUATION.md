@@ -1,3 +1,11 @@
+# 2026-12-31 Protect password recovery contracts
+
+- **Checkout** Started from clean `main` at `aa71921c51697c0c55cf5cd40a310916b0982e5f`, matching `origin/main`. `.serena/` was not accessed.
+- **Coverage addition** Added source-contract tests for forgot-password retry feedback reset, the callback reset target, account-enumeration-safe confirmation, Auth error feedback, and password update ordering before redirect. No application source defect was reproduced.
+- **Focused tests** `npm exec vitest -- run src/features/auth/components/password-recovery-contract.test.ts src/features/auth/components/auth-contrast.test.ts src/features/auth/components/login-form.test.ts src/app/auth/callback/route.test.ts src/features/auth/schemas.test.ts` passed 17/17 across 5 files.
+- **Release gate** With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 701 tests across 142 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits and next gate** These source contracts do not verify a real Supabase email, recovery token, session, or password update. Auth runtime remains gated on an already available disposable local Supabase/Auth environment with synthetic accounts. No hosted service, production data, account, secret, or provider was accessed.
+
 # 2026-12-31 Stabilize latest workout selection
 
 - **Checkout** Started from clean `main` at `3e5eb8fadfed5758c941704191f8ebaabb60e556`, matching `origin/main`. `.serena/` was not accessed.
