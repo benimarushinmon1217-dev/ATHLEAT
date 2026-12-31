@@ -1,3 +1,10 @@
+# 2026-12-31 Recheck service-worker privacy boundary
+
+- **Checkout** Continued from clean `main` at `7e02af2671c8519561d66f7e39f3db3c6102c0d0`, matching `origin/main`. `.serena/` was not accessed.
+- **Source review** The worker precaches only `/offline.html`, intercepts failed GET navigations only, does not cache successful responses, and bypasses `/api`, API subpaths, and the manifest. Writes are not intercepted. No authenticated page or user response is added to its cache by this source. No defect was reproduced; no application code changed.
+- **Focused tests** `npm exec vitest -- run src/components/layout/service-worker.test.ts src/app/root-layout.test.ts src/lib/auth/route-policy.test.ts` passed 21/21 across 3 files.
+- **Limits and next gate** This recheck is source/mocked evidence; the prior local Chromium PWA run is recorded separately and was not repeated. HTTPS installation, platform-specific offline behavior, and CDN behavior remain unverified. Because no application code changed, the full release gate was not rerun. No hosted service, production data, account, secret, or provider was accessed.
+
 # 2026-12-31 Review adaptive goal evidence gates
 
 - **Checkout** Continued from clean `main` at `06a844b8d9501171bdcc2ac4e0b7f956e3ee4f54`, matching `origin/main`. `.serena/` was not accessed.
