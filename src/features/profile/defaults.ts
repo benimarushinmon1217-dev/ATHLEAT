@@ -5,10 +5,7 @@ import type {
   ProfileFormValues,
   ProfileRecords,
 } from "@/features/profile/form-types";
-import {
-  centimetersToHeight,
-  kilogramsToWeight,
-} from "@/lib/units/conversions";
+import { formatProfileMeasurementInput } from "@/features/profile/measurement-form";
 
 export function getEmptyProfileFormValues(
   timezone = "Asia/Manila",
@@ -71,22 +68,16 @@ export function profileRecordsToFormValues({
     height:
       profile.height_cm === null
         ? ""
-        : centimetersToHeight(profile.height_cm, units).toFixed(
-              2,
-          ),
+        : formatProfileMeasurementInput(profile.height_cm, "height", units),
     currentWeight:
       currentWeight === null
         ? ""
-        : kilogramsToWeight(currentWeight, units).toFixed(
-            units === "metric" ? 3 : 2,
-          ),
+        : formatProfileMeasurementInput(currentWeight, "weight", units),
     goalType: goal?.goal_type ?? "maintain",
     targetWeight:
       targetWeight === null
         ? ""
-        : kilogramsToWeight(targetWeight, units).toFixed(
-            units === "metric" ? 3 : 2,
-          ),
+        : formatProfileMeasurementInput(targetWeight, "weight", units),
     pacePercentPerWeek: goal
       ? nearestPacePercent(goal.goal_pace_kg_per_week, goal.current_weight_kg)
           .toString()

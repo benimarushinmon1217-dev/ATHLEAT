@@ -6,6 +6,7 @@ import type {
   GoalRecord,
   ProfileRecords,
 } from "@/features/profile/form-types";
+import { profileOnboardingSchema } from "@/features/profile/schemas";
 
 const profile: ProfileRecords = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -59,13 +60,35 @@ describe("profileRecordsToFormValues", () => {
     expect(values.displayName).toBe("Alex");
     expect(values.ageYears).toBe("32");
     expect(values.preferredUnits).toBe("imperial");
-    expect(Number(values.height)).toBeCloseTo(68.9, 1);
-    expect(Number(values.currentWeight)).toBeCloseTo(176.4, 1);
-    expect(Number(values.targetWeight)).toBeCloseTo(154.3, 1);
+    expect(values.height).toBe("68.898");
+    expect(values.currentWeight).toBe("176.370");
+    expect(values.targetWeight).toBe("154.324");
     expect(values.goalType).toBe("lose");
     expect(values.activityLevel).toBe("moderately_active");
     expect(values.calories).toBe("2200");
     expect(values.targetSource).toBe("manual");
+  });
+
+  it("hydrates canonical settings values to imperial precision that survives parsing", () => {
+    const values = profileRecordsToFormValues({
+      profile: { ...profile, height_cm: 120 },
+      currentWeightKg: 80.002,
+      goal: { ...goal, current_weight_kg: 80.002, target_weight_kg: 70.001 },
+      targets,
+    });
+
+    expect(values).toMatchObject({
+      preferredUnits: "imperial",
+      height: "47.244",
+      currentWeight: "176.374",
+      targetWeight: "154.326",
+    });
+    const parsed = profileOnboardingSchema.safeParse(values);
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    expect(parsed.data.heightCm).toBe(120);
+    expect(parsed.data.currentWeightKg).toBe(80.002);
+    expect(parsed.data.targetWeightKg).toBe(70.001);
   });
 
   it("provides an empty profile baseline and uses the supplied timezone fallback", () => {

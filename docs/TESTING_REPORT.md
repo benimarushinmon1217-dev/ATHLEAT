@@ -1,5 +1,17 @@
 # Testing report
 
+## 2026-12-31 Preserve canonical profile measurements across unit display changes
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `e8ebe23f057901d1303c9598f4d73c5b4f02cb29`, matching `origin/main`. `.serena/` was not accessed. |
+| Metric default | `getEmptyProfileFormValues()` defaults new forms to metric. The original profile table migration and latest metric-default migration both specify `preferred_units = 'metric'`; a focused migration contract now checks these facts. |
+| Reproduced canonical drift | Existing imperial hydration and unit-toggle conversion rounded height and weights to two decimals. Synthetic round trips reproduced `120.00 cm → 47.24 in → 119.99 cm`, `80.002 kg → 176.37 lb → 80.000 kg`, and `70.001 kg → 154.33 lb → 70.003 kg`. The profile RPC adds a body-measurement row and versions goal history when these canonical values differ. |
+| Fix and regression evidence | A shared profile measurement formatter now preserves three decimal places for imperial inches and pounds; metric height/weight keep their canonical 2/3 decimal precision. Schema validation and output use the same canonical precision as persistence before checking bounds. Focused coverage round-trips all supported stored height steps (120.00–230.00 cm in 0.01 steps) and weight steps (30.000–350.000 kg in 0.001 steps) with zero failures. It also covers hydration → schema parse, the 120 cm lower boundary, and saved RPC values for height, current weight, target weight, and unit preference. Static migration assertions confirm history rows append only when those canonical values change. |
+| Focused tests | `npm run test -- src/lib/units/conversions.test.ts src/features/profile/measurement-form.test.ts src/features/profile/defaults.test.ts src/features/profile/schemas.test.ts src/features/profile/actions.test.ts src/features/profile/components/profile-wizard.test.ts src/features/profile/profile-data-migration-contract.test.ts` passed 26/26 across seven files. |
+| Release verification | With loopback-only placeholder Supabase public settings, `npm run verify:release` passed lint, typecheck, 651 tests across 132 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP smoke checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Limits | No database or real user was used. The mocked save test verifies canonical RPC arguments, and migration-source tests inspect the history guards; actual profile-save/history behavior still needs an already available disposable local Supabase/Auth stack with synthetic accounts. |
+
 ## 2026-12-31 Correct nutrition rounding and zero-target progress
 
 | Check | Result |

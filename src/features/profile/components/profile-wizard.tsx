@@ -15,15 +15,10 @@ import { runProfileSaveSafely } from "@/features/profile/action-safety";
 import { saveProfileAndGoals } from "@/features/profile/actions";
 import { getEmptyProfileFormValues } from "@/features/profile/defaults";
 import type { ProfileFormValues } from "@/features/profile/form-types";
+import { convertProfileMeasurementInput } from "@/features/profile/measurement-form";
 import { profileOnboardingSchema } from "@/features/profile/schemas";
 import { MacroPercentages } from "./macro-percentages";
-import {
-  centimetersToHeight,
-  heightToCentimeters,
-  kilogramsToWeight,
-  roundTo,
-  weightToKilograms,
-} from "@/lib/units/conversions";
+import { roundTo } from "@/lib/units/conversions";
 
 const steps = [
   { title: "Personal information", description: "A few details to personalize your account." },
@@ -185,40 +180,31 @@ export function ProfileWizard({
   function changeMeasurementSystem(nextUnit: "metric" | "imperial") {
     if (nextUnit === unit) return;
     const current = form.getValues();
-    const height = Number(current.height);
-    const weight = Number(current.currentWeight);
-    const targetWeight = Number(current.targetWeight);
-
-    if (Number.isFinite(height) && height > 0) {
-      const centimeters = heightToCentimeters(height, unit);
-      form.setValue(
-        "height",
-        roundTo(centimetersToHeight(centimeters, nextUnit), 2).toString(),
-        { shouldDirty: true },
-      );
-    }
-    if (Number.isFinite(weight) && weight > 0) {
-      const kilograms = weightToKilograms(weight, unit);
-      form.setValue(
-        "currentWeight",
-        roundTo(
-          kilogramsToWeight(kilograms, nextUnit),
-          nextUnit === "metric" ? 3 : 2,
-        ).toString(),
-        { shouldDirty: true },
-      );
-    }
-    if (Number.isFinite(targetWeight) && targetWeight > 0) {
-      const kilograms = weightToKilograms(targetWeight, unit);
-      form.setValue(
-        "targetWeight",
-        roundTo(
-          kilogramsToWeight(kilograms, nextUnit),
-          nextUnit === "metric" ? 3 : 2,
-        ).toString(),
-        { shouldDirty: true },
-      );
-    }
+    form.setValue(
+      "height",
+      convertProfileMeasurementInput(current.height, "height", unit, nextUnit),
+      { shouldDirty: true },
+    );
+    form.setValue(
+      "currentWeight",
+      convertProfileMeasurementInput(
+        current.currentWeight,
+        "weight",
+        unit,
+        nextUnit,
+      ),
+      { shouldDirty: true },
+    );
+    form.setValue(
+      "targetWeight",
+      convertProfileMeasurementInput(
+        current.targetWeight,
+        "weight",
+        unit,
+        nextUnit,
+      ),
+      { shouldDirty: true },
+    );
     form.setValue("preferredUnits", nextUnit, { shouldDirty: true });
   }
 

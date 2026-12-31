@@ -55,17 +55,17 @@ const profileBaseSchema = z.object({
 
 export const profileOnboardingSchema = profileBaseSchema
   .superRefine((values, context) => {
-    const heightCm = heightToCentimeters(
-      values.height,
-      values.preferredUnits,
+    const heightCm = roundTo(
+      heightToCentimeters(values.height, values.preferredUnits),
+      2,
     );
-    const currentWeightKg = weightToKilograms(
-      values.currentWeight,
-      values.preferredUnits,
+    const currentWeightKg = roundTo(
+      weightToKilograms(values.currentWeight, values.preferredUnits),
+      3,
     );
-    const targetWeightKg = weightToKilograms(
-      values.targetWeight,
-      values.preferredUnits,
+    const targetWeightKg = roundTo(
+      weightToKilograms(values.targetWeight, values.preferredUnits),
+      3,
     );
 
     if (heightCm < 120 || heightCm > 230) {
@@ -134,9 +134,17 @@ export const profileOnboardingSchema = profileBaseSchema
     }
   })
   .transform((values) => {
-    const currentWeightKg = weightToKilograms(
-      values.currentWeight,
-      values.preferredUnits,
+    const heightCm = roundTo(
+      heightToCentimeters(values.height, values.preferredUnits),
+      2,
+    );
+    const currentWeightKg = roundTo(
+      weightToKilograms(values.currentWeight, values.preferredUnits),
+      3,
+    );
+    const targetWeightKg = roundTo(
+      weightToKilograms(values.targetWeight, values.preferredUnits),
+      3,
     );
     const goalPaceKgPerWeek =
       values.goalType === "maintain"
@@ -146,12 +154,9 @@ export const profileOnboardingSchema = profileBaseSchema
     return {
       ...values,
       ageYears: Math.round(values.ageYears),
-      heightCm: heightToCentimeters(values.height, values.preferredUnits),
+      heightCm,
       currentWeightKg,
-      targetWeightKg: weightToKilograms(
-        values.targetWeight,
-        values.preferredUnits,
-      ),
+      targetWeightKg,
       goalPaceKgPerWeek,
     };
   });

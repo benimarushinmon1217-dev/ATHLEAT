@@ -10,8 +10,31 @@ const profileGoals = readFileSync(
   "utf8",
 );
 const historyTables = ["body_measurements", "goals", "daily_targets"] as const;
+const finalMetricDefault = readFileSync(
+  "supabase/migrations/20261229150000_default_metric_profile_units.sql",
+  "utf8",
+);
 
 describe("profile and goal table migration contract", () => {
+  it("defaults new database profiles to metric units", () => {
+    expect(profileCreation).toMatch(/preferred_units\s+text\s+not null\s+default\s+'metric'/i);
+    expect(finalMetricDefault).toMatch(
+      /alter column preferred_units set default 'metric'/i,
+    );
+  });
+
+  it("only appends measurement and goal history when canonical values change", () => {
+    expect(profileGoals).toContain(
+      "if v_latest_weight is distinct from round(p_current_weight_kg, 3) then",
+    );
+    expect(profileGoals).toContain(
+      "or v_goal.current_weight_kg is distinct from round(p_current_weight_kg, 3)",
+    );
+    expect(profileGoals).toContain(
+      "or v_goal.target_weight_kg is distinct from round(p_target_weight_kg, 3)",
+    );
+  });
+
   it("leaves profile writes behind the authenticated SECURITY DEFINER RPC", () => {
     expect(profileCreation).toContain("grant select, insert, update on public.profiles to authenticated");
     expect(profileGoals).toMatch(

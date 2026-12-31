@@ -34,6 +34,22 @@ describe("profile onboarding validation", () => {
     expect(result.data.goalPaceKgPerWeek).toBe(0.4);
   });
 
+  it("accepts imperial boundary values after canonical storage-precision rounding", () => {
+    const result = profileOnboardingSchema.safeParse({
+      ...validInput(),
+      preferredUnits: "imperial",
+      height: "47.244",
+      currentWeight: "176.374",
+      targetWeight: "154.326",
+    });
+
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.heightCm).toBe(120);
+    expect(result.data.currentWeightKg).toBe(80.002);
+    expect(result.data.targetWeightKg).toBe(70.001);
+  });
+
   it("validates the goal type against current and target weight", () => {
     const input = { ...validInput(), goalType: "lose", targetWeight: "85" };
     const result = profileOnboardingSchema.safeParse(input);

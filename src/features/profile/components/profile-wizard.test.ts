@@ -8,6 +8,19 @@ const source = readFileSync(
 );
 
 describe("profile wizard step navigation", () => {
+  it("converts height and both weights through the shared precision-safe helper", () => {
+    const changeMeasurementSystem = source.slice(
+      source.indexOf("function changeMeasurementSystem("),
+      source.indexOf("async function onSubmit(", source.indexOf("function changeMeasurementSystem(")),
+    );
+
+    expect(changeMeasurementSystem).toContain(
+      'convertProfileMeasurementInput(current.height, "height", unit, nextUnit)',
+    );
+    expect(changeMeasurementSystem).toContain("current.currentWeight,");
+    expect(changeMeasurementSystem).toContain("current.targetWeight,");
+  });
+
   it("locks asynchronous validation against repeated Continue activations", () => {
     const continueStep = source.slice(
       source.indexOf("async function continueStep()"),

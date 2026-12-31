@@ -75,6 +75,25 @@ describe("saveProfileAndGoals", () => {
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
   });
 
+  it("preserves canonical values when saving an imperial unit-only settings change", async () => {
+    const result = await saveProfileAndGoals({
+      ...validProfileInput(),
+      height: "47.244",
+      currentWeight: "176.374",
+      targetWeight: "154.326",
+    });
+
+    expect(result).toEqual({ ok: true });
+    const [, args] = mocks.rpc.mock.calls[0] as [
+      string,
+      Record<string, unknown>,
+    ];
+    expect(args.p_preferred_units).toBe("imperial");
+    expect(args.p_height_cm).toBe(120);
+    expect(args.p_current_weight_kg).toBe(80.002);
+    expect(args.p_target_weight_kg).toBe(70.001);
+  });
+
   it("rejects invalid input before making a database request", async () => {
     const result = await saveProfileAndGoals({
       ...validProfileInput(),
