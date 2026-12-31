@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Preserve workout loads across unit changes
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `2cc8ade9d2e0661dba3f1271aa37b9a0cbb62dfb`, matching `origin/main`. `.serena/` was not accessed. |
+| Finding and fix | `workout_sets.load_lb` is canonical, but saved routine drafts used rounded display-unit values. Reopening `123.456 lb` in kg showed `55.999 kg`; a no-op save changed it to `123.457 lb`. The routine editor now keeps pounds in draft state, derives the controlled display value, and submits canonical pounds. It uses four decimal places for kg display and three for lb. |
+| Focused tests | `npm run test -- src/features/workouts/routine-form.test.ts src/features/workouts/routine-actions.test.ts src/features/workouts/routine-migration-contract.test.ts src/features/workouts/components/training-layout.test.ts` passed 30/30 across four files. Tests cover the fractional round trip, RPC payload, unit-change draft wiring, and supported bounds. |
+| Release verification | With loopback-only placeholder Supabase public settings, `npm run verify:release` passed lint, typecheck, 661 tests across 133 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP smoke checks. |
+| Limits | No database or real user was used. Actual routine-save database effects remain unverified without an already available disposable local Supabase/Auth stack with synthetic accounts. Workout set completion/race migration and two-user Auth/RLS checks remain open. |
+
 ## 2026-12-31 Preserve canonical profile measurements across unit display changes
 
 | Check | Result |

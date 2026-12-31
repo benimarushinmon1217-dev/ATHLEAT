@@ -38,4 +38,15 @@ describe("workout routine migration contract", () => {
     expect(setCountMigration).toContain("check (set_count between 1 and 16)");
     expect(routineBuilder).toContain("required min={1} max={16}");
   });
+
+  it("keeps routine drafts stable when the display unit changes", () => {
+    expect(routineBuilder).toContain(
+      "loadLb: exercise.load_lb",
+    );
+    expect(routineBuilder).toContain(
+      "value={getRoutineLoadInput(exercise.loadLb, weightUnit) ?? \"\"}",
+    );
+    expect(routineBuilder).toContain('unit: "lb"');
+    expect(routineBuilder).toContain("step={getRoutineLoadInputStep(weightUnit)}");
+  });
 });

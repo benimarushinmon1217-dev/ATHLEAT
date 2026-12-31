@@ -3,9 +3,13 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
-import { getLoadInUnit } from "@/domain/workouts/calculations";
 import { categoryOptions, equipmentOptions } from "@/domain/workouts/types";
 import type { CustomExerciseRecord, ExerciseLibraryRecord, WeightUnit } from "@/domain/workouts/types";
+import {
+  getRoutineLoadInput,
+  getRoutineLoadInputStep,
+  routineLoadInputToPounds,
+} from "@/features/workouts/routine-form";
 import { deleteWorkoutRoutine, saveWorkoutRoutine, startWorkoutRoutine } from "../routine-actions";
 import type { WorkoutRoutine } from "../routine-data";
 import { filterRoutineExerciseOptions } from "../routine-exercise-options";
@@ -14,9 +18,12 @@ import { workoutTemplates, type RoutineExerciseInput } from "../routine-schema";
 const fieldClass = "min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-foreground";
 const buttonClass = "min-h-11 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground hover:bg-accent disabled:opacity-50";
 type RoutineFeedback = { message: string; role: "status" | "alert" };
+type RoutineDraftExercise = Omit<RoutineExerciseInput, "load"> & {
+  loadLb: number | null;
+};
 
-function newExercise(source: RoutineExerciseInput["source"], exerciseId: string): RoutineExerciseInput {
-  return { source, exerciseId, setCount: 3, repetitions: 8, load: null, restSeconds: 90 };
+function newExercise(source: RoutineExerciseInput["source"], exerciseId: string): RoutineDraftExercise {
+  return { source, exerciseId, setCount: 3, repetitions: 8, loadLb: null, restSeconds: 90 };
 }
 
 export function RoutineBuilder({
@@ -37,7 +44,7 @@ export function RoutineBuilder({
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [equipment, setEquipment] = useState("");
-  const [exercises, setExercises] = useState<RoutineExerciseInput[]>([]);
+  const [exercises, setExercises] = useState<RoutineDraftExercise[]>([]);
   const [feedback, setFeedback] = useState<RoutineFeedback | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string>();
   const options = [
@@ -75,7 +82,7 @@ export function RoutineBuilder({
         source: exercise.exercise_library_id ? "library" : "custom",
         setCount: exercise.set_count,
         repetitions: exercise.repetitions,
-        load: exercise.load_lb === null ? null : Math.round(getLoadInUnit(exercise.load_lb, weightUnit) * 1000) / 1000,
+        loadLb: exercise.load_lb,
         restSeconds: exercise.rest_seconds,
       }];
     }));
@@ -91,7 +98,7 @@ export function RoutineBuilder({
     });
   }
 
-  function patch(index: number, change: Partial<RoutineExerciseInput>) {
+  function patch(index: number, change: Partial<RoutineDraftExercise>) {
     setExercises((current) => current.map((exercise, position) =>
       position === index ? { ...exercise, ...change } : exercise,
     ));
@@ -156,7 +163,15 @@ export function RoutineBuilder({
       {hasActiveWorkout && routines.length > 0 && <p className="text-sm text-muted-foreground">Finish or remove the current workout to start a routine.</p>}
       <form className="space-y-4" onSubmit={(event) => {
         event.preventDefault();
-        run(() => saveWorkoutRoutine({ id: editingId, name, unit: weightUnit, exercises }), editingId ? "Routine updated." : "Routine saved.", reset);
+        run(() => saveWorkoutRoutine({
+          id: editingId,
+          name,
+          unit: "lb",
+          exercises: exercises.map(({ loadLb, ...exercise }) => ({
+            ...exercise,
+            load: loadLb,
+          })),
+        }), editingId ? "Routine updated." : "Routine saved.", reset);
       }}>
         <fieldset disabled={pending} className="space-y-4">
           <legend className="mb-2 font-semibold">{editingId ? "Edit routine" : "Create a routine"}</legend>
@@ -225,7 +240,7 @@ export function RoutineBuilder({
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     <label className="text-sm">Sets<input className={fieldClass} type="number" required min={1} max={16} value={exercise.setCount || ""} onChange={(event) => patch(index, { setCount: Number(event.target.value) })} /></label>
                     <label className="text-sm">Reps<input className={fieldClass} type="number" required min={1} max={1000} value={exercise.repetitions || ""} onChange={(event) => patch(index, { repetitions: Number(event.target.value) })} /></label>
-                    <label className="text-sm">Load ({weightUnit})<input className={fieldClass} type="number" min={0} max={10000} step={0.001} value={exercise.load ?? ""} onChange={(event) => patch(index, { load: event.target.value === "" ? null : Number(event.target.value) })} /></label>
+                    <label className="text-sm">Load ({weightUnit})<input className={fieldClass} type="number" min={0} max={weightUnit === "kg" ? 10000 : 22046.226} step={getRoutineLoadInputStep(weightUnit)} value={getRoutineLoadInput(exercise.loadLb, weightUnit) ?? ""} onChange={(event) => patch(index, { loadLb: routineLoadInputToPounds(event.target.value === "" ? null : Number(event.target.value), weightUnit) })} /></label>
                     <label className="text-sm">Rest (seconds)<input className={fieldClass} type="number" required min={15} max={600} value={exercise.restSeconds || ""} onChange={(event) => patch(index, { restSeconds: Number(event.target.value) })} /></label>
                   </div>
                   <div className="flex flex-wrap gap-2">

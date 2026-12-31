@@ -1,3 +1,11 @@
+# 2026-12-31 Preserve workout loads across unit changes
+
+- **Checkout** Started from clean `main` at `2cc8ade9d2e0661dba3f1271aa37b9a0cbb62dfb`, matching `origin/main`. Read the installed Next.js client/server components guide before editing the routine editor. `.serena/` was not accessed.
+- **Finding and fix** `workout_sets.load_lb` is canonical, and PR/volume calculations use stored pounds. The saved routine editor separately held rounded display-unit numbers: reopening `123.456 lb` in kg showed `55.999 kg` and a no-op save changed it to `123.457 lb`; `1.000 lb → 0.454 kg → 1.001 lb` also reproduced. The editor now keeps canonical pounds in draft state, converts only for the controlled input, and saves pounds. Kg display keeps four decimals and lb display three; the range check matches the database’s canonical pounds limit.
+- **Focused tests** `npm run test -- src/features/workouts/routine-form.test.ts src/features/workouts/routine-actions.test.ts src/features/workouts/routine-migration-contract.test.ts src/features/workouts/components/training-layout.test.ts` passed 30/30 across four files. Coverage checks fractional canonical pound round trips, conversion to the RPC payload, unit-change draft wiring, and supported input bounds.
+- **Release verification** With loopback-only placeholder Supabase public settings, `npm run verify:release` passed lint, typecheck, 661 tests across 133 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP smoke checks. Live Supabase, authenticated browser, and external-provider checks were skipped. No database or real account was used.
+- **Next gate** Actual routine-save database effects remain unverified without an already available disposable local Supabase/Auth stack with synthetic accounts. The workout set completion/race migration and two-user Auth/RLS checks also remain open. No hosted service or production data was accessed.
+
 # 2026-12-31 Preserve canonical profile measurements across unit display changes
 
 - **Checkout** Started from clean `main` at `e8ebe23f057901d1303c9598f4d73c5b4f02cb29`, matching `origin/main`. `.serena/` was not accessed.

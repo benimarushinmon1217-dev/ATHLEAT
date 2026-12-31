@@ -7,7 +7,7 @@ const routineExerciseSchema = z.object({
   exerciseId: z.uuid(),
   setCount: z.number().int().min(1).max(16),
   repetitions: z.number().int().min(1).max(1000),
-  load: z.number().min(0).max(10000).nullable(),
+  load: z.number().min(0).max(22046.226).nullable(),
   restSeconds: z.number().int().min(15).max(600),
 });
 
@@ -16,10 +16,30 @@ export const workoutRoutineSchema = z.object({
   name: z.string().trim().min(1).max(120),
   unit: z.enum(["kg", "lb"]),
   exercises: z.array(routineExerciseSchema).min(1).max(16),
-}).refine(({ exercises }) => {
-  const keys = exercises.map(({ source, exerciseId }) => `${source}:${exerciseId}`);
-  return new Set(keys).size === keys.length;
-}, { message: "Each exercise can appear once in a routine.", path: ["exercises"] });
+})
+  .refine(
+    ({ exercises }) => {
+      const keys = exercises.map(
+        ({ source, exerciseId }) => `${source}:${exerciseId}`,
+      );
+      return new Set(keys).size === keys.length;
+    },
+    {
+      message: "Each exercise can appear once in a routine.",
+      path: ["exercises"],
+    },
+  )
+  .refine(
+    ({ exercises, unit }) =>
+      exercises.every(
+        ({ load }) =>
+          load === null || load <= (unit === "kg" ? 10000 : 22046.226),
+      ),
+    {
+      message: "Enter a routine load within the supported range for its unit.",
+      path: ["exercises"],
+    },
+  );
 
 export type RoutineExerciseInput = z.input<typeof routineExerciseSchema>;
 

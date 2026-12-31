@@ -29,7 +29,8 @@ describe("training page layout", () => {
     expect(routines).toMatch(/<details[^>]*id="routine-panel"[\s\S]*<summary id="routine-title"/);
     expect(routines).toContain('window.location.hash === "#routine-title"');
     expect(routines).toContain("startWorkoutRoutine(routine.id)");
-    expect(routines).toContain("saveWorkoutRoutine({ id: editingId");
+    expect(routines).toContain("saveWorkoutRoutine({");
+    expect(routines).toContain('unit: "lb"');
     expect(routines).toContain('<p id="routine-title" role="alert"');
     expect(routines).toContain("Saved routines are unavailable. Try again later.");
   });

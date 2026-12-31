@@ -10,6 +10,10 @@ import { getAuthenticatedUser } from "@/lib/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { deleteWorkoutRoutine, saveWorkoutRoutine, startWorkoutRoutine } from "./routine-actions";
 import { workoutRoutineSchema, workoutTemplates } from "./routine-schema";
+import {
+  getRoutineLoadInput,
+  routineLoadInputToPounds,
+} from "./routine-form";
 
 const routineId = "91d7ab75-020b-457c-b887-7d7576f35b9d";
 const exerciseId = "9fbca729-354e-4cc3-bbf0-93ea1f41a742";
@@ -44,6 +48,15 @@ describe("workout routine", () => {
       ...input,
       exercises: [{ ...input.exercises[0], restSeconds: 601 }],
     }).success).toBe(false);
+    expect(workoutRoutineSchema.safeParse({
+      ...input,
+      unit: "lb",
+      exercises: [{ ...input.exercises[0], load: 22046.226 }],
+    }).success).toBe(true);
+    expect(workoutRoutineSchema.safeParse({
+      ...input,
+      exercises: [{ ...input.exercises[0], load: 10000.001 }],
+    }).success).toBe(false);
     expect(workoutTemplates).toHaveLength(6);
   });
 
@@ -54,6 +67,26 @@ describe("workout routine", () => {
       p_exercises: [{ libraryId: exerciseId, customId: null, setCount: 3, repetitions: 5, loadLb: 110.231, restSeconds: 120 }],
     });
     expect(revalidatePath).toHaveBeenCalledWith("/workouts");
+  });
+
+  it("preserves a saved fractional pound load when an unchanged routine is reopened in kg", async () => {
+    const loadLb = 123.456;
+    const loadKg = getRoutineLoadInput(loadLb, "kg");
+    const loadPounds = routineLoadInputToPounds(loadKg, "kg");
+    await saveWorkoutRoutine({
+      ...input,
+      id: routineId,
+      unit: "lb",
+      exercises: [{ ...input.exercises[0], load: loadPounds }],
+    });
+
+    expect(rpc).toHaveBeenCalledWith(
+      "save_workout_routine",
+      expect.objectContaining({
+        p_id: routineId,
+        p_exercises: [expect.objectContaining({ loadLb })],
+      }),
+    );
   });
 
   it("preserves an explicitly empty load and custom reference while editing", async () => {
