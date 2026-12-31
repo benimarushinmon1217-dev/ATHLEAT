@@ -1,3 +1,10 @@
+# 2026-12-31 Recheck account export boundaries
+
+- **Checkout** Continued from clean `main` at `f371159c67ea661f25babc89d257c568c3616a09`, matching `origin/main`. `.serena/` was not accessed.
+- **Source review** Export kinds are allowlisted; each table read uses the supplied owner filter; date and timezone boundaries are validated; pagination must advance; row, byte, and serialized payload sizes are bounded; cancellation is passed to requests; and CSV formula-like values are escaped. The API route is covered for authentication and no-store responses. No source defect was reproduced; no application code changed.
+- **Focused tests** `npm exec vitest -- run src/features/account/data-export.test.ts src/features/account/downloads.test.ts src/app/api/account/export/route.test.ts` passed 23/23 across 3 files.
+- **Limits and next gate** Mocks do not prove authenticated RLS or an actual download in browser storage. No account was accessed and no export data was generated. No hosted service, production data, secret, or provider was accessed.
+
 # 2026-12-31 Review calendar and dashboard query indexes
 
 - **Checkout** Continued on clean `main` at `90c450fefbe21d80d3ea4d4b385ad1b3e6937e7b`, matching `origin/main`. `.serena/` was not accessed.

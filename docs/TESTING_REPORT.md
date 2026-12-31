@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Recheck account export boundaries
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `f371159c67ea661f25babc89d257c568c3616a09`, matching `origin/main`. `.serena/` was not accessed. |
+| Source review | Export kinds are allowlisted; reads are owner-filtered; date/timezone boundaries and pagination are validated; rows/bytes are bounded; abort signals propagate; and spreadsheet formula-like values are escaped. No source defect was reproduced. |
+| Focused tests | `npm exec vitest -- run src/features/account/data-export.test.ts src/features/account/downloads.test.ts src/app/api/account/export/route.test.ts` passed 23/23 across 3 files. |
+| CI | GitHub Actions [run 53038772977](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53038772977) passed `npm run verify:release` on exact SHA `f371159c67ea661f25babc89d257c568c3616a09`. |
+| Limits | Mocks do not establish effective RLS or actual browser download behavior. No account was accessed or export data generated. No hosted service, production data, secret, or provider was accessed. |
+
 ## 2026-12-31 Review calendar and dashboard query indexes
 
 | Check | Result |
