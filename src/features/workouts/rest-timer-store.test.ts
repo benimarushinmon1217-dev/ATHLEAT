@@ -35,4 +35,17 @@ describe("workout rest timer store", () => {
     finishWorkoutRest("first", 150000);
     expect(JSON.parse(storage.get("athleat:rest:first")!)).toEqual({ phase: "finished", durationSeconds: 60 });
   });
+
+  it("restores a running timer from session storage after store reinitialization", async () => {
+    startWorkoutRest("first", 90, 1000);
+    vi.resetModules();
+
+    const restoredStore = await import("./rest-timer-store");
+    restoredStore.finishWorkoutRest("first", 91000);
+
+    expect(JSON.parse(storage.get("athleat:rest:first")!)).toEqual({
+      phase: "finished",
+      durationSeconds: 90,
+    });
+  });
 });

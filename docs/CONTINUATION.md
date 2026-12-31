@@ -1,3 +1,12 @@
+# 2026-12-31 local Auth gate and rest-timer storage contract
+
+- **Cloud checkout** The selected ATHLEAT Cloud environment is running the configured repository. A clean local `main` at `97c4301` was fast-forwarded to GitHub `main` at `9ca8596`; `.serena/` is absent. The post-merge release workflow for `9ca8596` completed successfully.
+- **Usage and schedule controls** No account-usage or schedule-control tool is exposed in this session or the Codex CLI. Account usage could not be verified. The readiness automation remains untouched and paused because its Cloud binding cannot be proven.
+- **Disposable browser blocker** `supabase` and `psql` are unavailable, Docker lists no containers, and `127.0.0.1:54321` refuses connections. System Chromium exists, but no local Auth stack is running, so the signed-in meal-plan, workout, target, report, and provider journeys could not be exercised here. No hosted project was contacted.
+- **Source-level step** Added a store-level test that persists a running rest timer, reinitializes the module, and confirms the stored timer can still be read and completed. The focused timer store suite passed 3/3.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 546 tests across 104 files, production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Next** Run the remaining signed-in journeys only on an available disposable synthetic Supabase/Auth stack. Keep hosted schema reconciliation behind protected backup/restore.
+
 # 2026-12-30 stale meal plan edit protection
 
 - The meal planner submits the original date, meal and servings with each edit. The save matches all three values and the signed-in owner in the update. If the plan changed or disappeared, the planner asks the user to refresh.

@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 local Auth gate and rest-timer storage contract
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `97c4301` fast-forwarded to GitHub `main` at `9ca8596`. The selected Cloud environment's source configuration matches the latest published configuration. `.serena/` is absent. |
+| Rest-timer store | Focused suite passed 3/3, including persistence across store-module reinitialization. This is not an authenticated browser refresh result. |
+| `npm run verify:release` | Passed lint, typecheck, 546 tests across 104 files, production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Account usage and readiness automation | No usage or schedule-control endpoint is available in the current toolset or Codex CLI. Usage could not be checked; the automation was left paused and unchanged because its Cloud environment binding was not verifiable. |
+| Synthetic Auth environment | Blocked: `supabase` and `psql` are unavailable, Docker lists no containers, and `127.0.0.1:54321` refuses connections. No migration or hosted project was used. |
+
 ## 2026-12-30 stale meal plan edit protection
 
 | Check | Result |
