@@ -118,7 +118,7 @@ export function RoutineBuilder({
     });
   }
 
-  if (!available) return <p id="routine-title" className="mx-auto max-w-6xl rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">Saved routines are unavailable. Try again later.</p>;
+  if (!available) return <p id="routine-title" role="alert" className="mx-auto max-w-6xl rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">Saved routines are unavailable. Try again later.</p>;
 
   return (
     <details ref={routineRef} id="routine-panel" aria-labelledby="routine-title" className="mx-auto my-5 max-w-6xl rounded-2xl border border-border bg-card p-4 sm:p-6">

@@ -4,6 +4,7 @@ ATHLEAT remains a release candidate. The latest local source, database, and auth
 
 | Priority | Gate | Evidence or next action |
 | --- | --- | --- |
+| Passed locally; CI pending | Announce unavailable workout schedule and routines promptly | Initial schedule and saved-routine load failures now render alerts. Focused tests passed 10/10; `npm run verify:release` passed 622 tests across 127 files, 4/4 runner guards, and 25/25 HTTP checks. GitHub CI is pending on the code commit. |
 | Passed locally and on GitHub | Announce deletion purge misconfiguration promptly | An active deletion request waiting on server purge configuration now renders an alert. Focused tests passed 7/7; `npm run verify:release` passed 622 tests across 127 files, 4/4 runner guards, and 25/25 HTTP checks. GitHub run [52937448989](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52937448989) passed on `90cc636`. |
 | Passed locally | Audit current dependency advisories | `npm audit --no-fund` reported 0 vulnerabilities. No package install or lockfile change was made. |
 | Passed locally and on GitHub | Announce nutrition tracker failures promptly | Nutrition request and validation failures now render alerts; no-result/partial-provider guidance, serving-unit warnings, and successes remain statuses. Focused tests passed 19/19; `npm run verify:release` passed 621 tests across 127 files, 4/4 runner guards, and 25/25 HTTP checks. GitHub run [52935840103](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52935840103) passed on `a50f5d8`. |

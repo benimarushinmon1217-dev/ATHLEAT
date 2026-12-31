@@ -24,10 +24,14 @@ describe("training page layout", () => {
     expect(schedule).toMatch(/<details[^>]*id="training-schedule"[\s\S]*<summary id="schedule-title"/);
     expect(schedule).toContain('window.location.hash === "#training-schedule"');
     expect(schedule).toContain("function planWorkout(");
+    expect(schedule).toContain('<p id="training-schedule" role="alert"');
+    expect(schedule).toContain("The training schedule is temporarily unavailable.");
     expect(routines).toMatch(/<details[^>]*id="routine-panel"[\s\S]*<summary id="routine-title"/);
     expect(routines).toContain('window.location.hash === "#routine-title"');
     expect(routines).toContain("startWorkoutRoutine(routine.id)");
     expect(routines).toContain("saveWorkoutRoutine({ id: editingId");
+    expect(routines).toContain('<p id="routine-title" role="alert"');
+    expect(routines).toContain("Saved routines are unavailable. Try again later.");
   });
 
   it("locks workout set fields once a save request starts", () => {

@@ -101,7 +101,7 @@ export function TrainingSchedule({
   }
 
   if (!available) {
-    return <p id="training-schedule" className="mx-auto my-5 max-w-6xl rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">The training schedule is temporarily unavailable.</p>;
+    return <p id="training-schedule" role="alert" className="mx-auto my-5 max-w-6xl rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">The training schedule is temporarily unavailable.</p>;
   }
 
   return (

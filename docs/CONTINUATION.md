@@ -1,3 +1,12 @@
+# 2026-12-31 Announce unavailable workout schedule and routines promptly
+
+- **Checkout** Continued from clean `main` at `f62c01242d931433638f87e8395ced141f7afcf6`, matching `origin/main`; the starting docs-only CI run [52937772233](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52937772233) passed. `.serena/` was not changed.
+- **Finding and change** Initial schedule and saved-routine load failures rendered plain paragraphs without live-region semantics. Both unavailable-state messages now use `role="alert"`.
+- **Focused test** `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 10/10, including assertions for both fallback messages.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 622 tests across 127 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **GitHub CI** Pending on the code commit.
+- **Scope and next gate** No hosted service or production data was accessed. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists.
+
 # 2026-12-31 Announce deletion purge misconfiguration promptly
 
 - **Checkout** Continued from clean `main` at `a35f3d1ff68ba386e01a4cbab848e5fa4f4e65af`, matching `origin/main`; the latest report CI run [52936779920](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52936779920) passed. `.serena/` was not changed.
