@@ -1,3 +1,10 @@
+# 2026-12-31 Guard CI workflow permission boundaries
+
+- **Checkout** Started from clean `main` at `ceda47de3658813872bafa27957c439cd810db6d`, matching `origin/main`; GitHub Actions run `53016160588` had passed. `.serena/` was not accessed.
+- **Safe improvement** Added a static workflow contract for PR/main/manual triggers, `npm run verify:release`, `contents: read`, disabled checkout credential persistence, no GitHub secret references, and loopback-only Supabase placeholders. This guards the repository's CI source; it is not a hosted runtime-security check.
+- **Checks** The focused workflow contract passed 3/3. With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 676 tests across 136 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Next gate** Workout completion/set-race migration and account-deletion runtime boundary checks still require an already available disposable local Supabase database with synthetic accounts. No hosted service, production data, or secret was accessed.
+
 # 2026-12-31 Guard account deletion deadline eligibility contract
 
 - **Checkout** Started from clean `main` at `ff4c47645a735da43e5ac8931e1d2e4e31986021`, matching `origin/main`. `.serena/` was not accessed.

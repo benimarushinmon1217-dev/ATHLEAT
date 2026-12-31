@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Guard CI workflow permission boundaries
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `ceda47de3658813872bafa27957c439cd810db6d`, matching `origin/main`; GitHub Actions run `53016160588` passed. `.serena/` was not accessed. |
+| Workflow source contract | Added checks for `pull_request`, `main` push, and manual triggers; `npm run verify:release`; read-only `contents: read`; `persist-credentials: false`; absence of GitHub secret references; and loopback-only public Supabase placeholders. The workflow test passed 3/3. |
+| Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 676 tests across 136 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Limits | This protects repository workflow source from accidental permission/configuration changes; it does not verify hosted GitHub policy or runtime boundaries beyond the passing CI run. No hosted Supabase, production data, provider, or secret was accessed. |
+
 ## 2026-12-31 Guard account deletion deadline eligibility contract
 
 | Check | Result |
