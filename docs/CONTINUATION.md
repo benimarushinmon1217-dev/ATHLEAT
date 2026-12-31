@@ -1,3 +1,10 @@
+# 2026-12-31 Review calendar local-date boundaries
+
+- **Checkout** Started from clean `main` at `e119c228a089dcffb605f75de2ec3fd301bba273`, matching `origin/main`. Its exact-SHA CI passed as run 53027136478. `.serena/` was not accessed.
+- **Source review** Calendar query bounds are derived from validated local-date strings and profile timezone boundaries; date-only food/schedule records are grouped by their local dates, while completed workouts/measurements are converted to the profile timezone. Month and week navigation use calendar-day functions, and related-record links preserve the selected local date. No distinct defect was reproduced.
+- **Focused tests** `npm exec vitest -- run src/features/calendar/calendar-window.test.ts src/features/calendar/calendar-page-feedback.test.ts` passed 5/5 across 2 files.
+- **Limits and next gates** This is source and unit-test evidence, not an authenticated calendar session or representative large-account query-plan check. The disposable local Supabase stack remains unavailable; hosted operations and owner decisions remain open. No hosted service, production data, account, secret, or provider was accessed.
+
 # 2026-12-31 Guard training schedule states
 
 - **Checkout** Started from clean `main` at `c1bd491d67d672be9ecda71ba2c2f596e8adbc26`, matching `origin/main`. GitHub Actions [run 53026218010](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53026218010) passed on that exact SHA. `.serena/` was not accessed.

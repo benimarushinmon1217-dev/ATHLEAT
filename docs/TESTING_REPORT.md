@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Review calendar local-date boundaries
+
+| Check | Result |
+| --- | --- |
+| Starting checkout and CI | Clean `main` at `e119c228a089dcffb605f75de2ec3fd301bba273`, matching `origin/main`; GitHub Actions [run 53027136478](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53027136478) passed on the exact SHA. `.serena/` was not accessed. |
+| Source review | Calendar ranges use validated local-date values and profile timezone start boundaries. Date-only activity retains its local date; completed workouts and measurements are converted to the profile timezone before grouping. No distinct defect was reproduced. |
+| Focused tests | `npm exec vitest -- run src/features/calendar/calendar-window.test.ts src/features/calendar/calendar-page-feedback.test.ts` passed 5/5 across 2 files. |
+| Limits | This does not verify authenticated calendar reads or query plans at representative account scale. No hosted service, production data, account, secret, or provider was accessed. |
+
 ## 2026-12-31 Guard training schedule states
 
 | Check | Result |
