@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Recheck current release gate and workout Progress
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `5e182c549c87d00bb0d450a9f8da8a22a728afc9`, matching `origin/main`. GitHub Actions run [52951002851](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52951002851) passed on this SHA. |
+| Workout → history → Progress review | Reviewed workout set save/completion, workout detail loading, saved workout timezones, and Progress aggregation. Existing tests cover filtering completed, unfinished, invalid, warm-up, and bodyweight sets. No deterministic defect was reproduced in the reviewed paths; database race and authenticated browser behavior remain unverified. |
+| `npm run verify:release` | Passed lint, typecheck, 634 tests across 130 files, Next.js 16.5.3 production build, 4/4 disposable-runner guard tests, and 25/25 production HTTP smoke checks with synthetic loopback Supabase values. Live Supabase and authenticated browser/external-provider checks were skipped. |
+| Local database and next gate | `supabase` and `psql` are unavailable, Docker has no running containers, and port 54321 is unavailable. Do not apply `20261230110000_protect_completed_workout_set_races.sql` without an already available disposable local Supabase database and synthetic accounts. No hosted database or production data was accessed. |
+
 ## 2026-12-31 Cancel abandoned AI meal estimates
 
 | Check | Result |
