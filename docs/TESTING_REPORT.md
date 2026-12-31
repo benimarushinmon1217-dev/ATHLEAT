@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Exercise catalog seed migration contract
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued on clean `main` at `e4d1b997a078ec9b21866ba03be60e03d637eab4`, matching `origin/main`; `.serena/` was absent and untouched. |
+| Change | Added an offline contract for all 14 exercise seed slugs, uniqueness, the schema's unique slug key, and rerunnable `ON CONFLICT (slug) DO NOTHING` behavior. The SQL migration was unchanged. |
+| Focused tests | `npm run test -- src/features/workouts/exercise-catalog-seed-migration-contract.test.ts` passed 2/2. |
+| `npm run verify:release` | Passed lint, typecheck, 606 tests across 123 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and provider stages were skipped. |
+| Scope and remaining gate | No database or hosted service was contacted. Migration application and live seed visibility remain blocked until an already available disposable local Supabase stack exists. |
+
 ## 2026-12-31 Workout completion race migration gate
 
 | Check | Result |
