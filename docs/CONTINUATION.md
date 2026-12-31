@@ -1,3 +1,10 @@
+# 2026-12-31 Audit runtime dependencies and license metadata
+
+- **Checkout** Audited clean `main` at `8ce8d9470db32caa0125baaaa24572d2c59206eb`, matching `origin/main`. GitHub Actions run [52956462997](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52956462997) passed on this SHA before this documentation checkpoint.
+- **Dependency review** `npm audit --omit=dev --json` and `npm audit --json` both completed successfully with 0 reported vulnerabilities across all severities. `npm ls --depth=0` succeeded. The lockfile v3 root name/version and direct dependency declarations match `package.json`; installed top-level versions satisfy their declarations. There is no dedicated dependency audit script.
+- **License metadata** `package.json` has no `license` field and no tracked top-level LICENSE/COPYING file exists. The README and release-readiness report already record that the owner has not selected an open-source license. No license terms were inferred or added.
+- **Scope and next gate** No advisory justified a dependency change, so this was a documentation-only checkpoint. The owner’s license decision and existing operational release gates remain open. No hosted Supabase, production data, secrets, deployment, or automation settings were accessed or changed.
+
 # 2026-12-31 Review mobile nutrition summary layout
 
 - **Checkout** Continued from clean `main` at `89345c821217f6ad2606ba6f9ff53b25a1c8de91`, matching `origin/main`; GitHub Actions run [52955546974](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52955546974) passed on this SHA.

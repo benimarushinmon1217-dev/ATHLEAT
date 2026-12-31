@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-31 Audit runtime dependencies and license metadata
+
+| Check | Result |
+| --- | --- |
+| Checkout and prior CI | Audited clean `main` at `8ce8d9470db32caa0125baaaa24572d2c59206eb`, matching `origin/main`. GitHub Actions run [52956462997](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52956462997) passed on that SHA before this documentation checkpoint. |
+| Production dependency advisories | `npm audit --omit=dev --json` completed successfully and reported 0 vulnerabilities across all severities. |
+| All dependency advisories | `npm audit --json` completed successfully and reported 0 vulnerabilities across all severities. |
+| Installed and locked dependencies | `npm ls --depth=0` succeeded. Lockfile v3 root name/version and direct dependency declarations match `package.json`; installed top-level versions satisfy their declarations. No dedicated dependency audit script exists. |
+| License metadata | `package.json` has no `license` field and no tracked top-level LICENSE/COPYING file exists. The README and release-readiness report already record that the owner has not selected an open-source license; no terms were inferred or added. |
+| Scope | No dependency or source change was warranted. Registry advisory results do not prove the absence of unknown or undisclosed vulnerabilities. No hosted Supabase, production data, secrets, deployment, or automation settings were accessed or changed. |
+
 ## 2026-12-31 Review mobile nutrition summary layout
 
 | Check | Result |
