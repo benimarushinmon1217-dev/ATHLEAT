@@ -1,3 +1,11 @@
+# 2026-12-31 Cancel disconnected nutrition provider requests
+
+- **Checkout** Continued on clean `main` at `bfa9a28b87f23b3d3d2ce945adc0985f9b3460f0`, matching `origin/main`; `.serena/` was absent and untouched.
+- **Finding and change** Nutrition barcode and provider-detail GET routes did not pass the caller's abort signal to their provider adapters. Both routes now stop before auth/provider work when already cancelled, forward the signal through the service layer, and return an empty 499 response on cancellation. USDA and Open Food Facts detail requests now combine the caller signal with the existing 8-second timeout and preserve abort errors.
+- **Focused tests** `npm run test -- src/app/api/nutrition/barcode/route.test.ts 'src/app/api/nutrition/foods/[provider]/[providerId]/route.test.ts' src/services/food-data/provider-detail-cancellation.test.ts` passed 11/11. Provider fetches were mocked.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 601 tests across 122 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and provider stages were skipped.
+- **Scope and next gate** No external provider, database, hosted service, or production data was contacted. Local authenticated database/Auth and live provider behavior remain unverified because the disposable local Supabase/Auth stack and provider access are unavailable or intentionally unused.
+
 # 2026-12-31 Bound Auth callback code size
 
 - **Checkout** Continued on clean `main` at `fd9c03801702edabc9b5796de7115fc0aa646940`, matching `origin/main`; `.serena/` was absent and untouched.

@@ -322,6 +322,10 @@ async function fetchOpenFoodFacts(
   notFoundMessage?: string,
   signal?: AbortSignal,
 ) {
+  if (signal?.aborted) {
+    throw signal.reason ?? new DOMException("The operation was aborted.", "AbortError");
+  }
+
   let response: Response;
   try {
     response = await fetch(url, {
@@ -443,7 +447,10 @@ export async function searchOpenFoodFacts(
   return waitForSearch(key, entry, signal);
 }
 
-export async function getOpenFoodFactsProduct(barcode: string) {
+export async function getOpenFoodFactsProduct(
+  barcode: string,
+  signal?: AbortSignal,
+) {
   if (!/^\d{8,14}$/.test(barcode)) {
     throw new FoodProviderError("Enter a valid product barcode.", 400);
   }
@@ -452,7 +459,7 @@ export async function getOpenFoodFactsProduct(barcode: string) {
     `${OPEN_FOOD_FACTS_BASE}/api/v3.6/product/${encodeURIComponent(barcode)}.json`,
   );
   url.searchParams.set("fields", `${FIELDS},nutrition`);
-  const result = asRecord(await fetchOpenFoodFacts(url, missingBarcode));
+  const result = asRecord(await fetchOpenFoodFacts(url, missingBarcode, signal));
   if (
     result?.status === 0 || result?.status === "0" ||
     result?.status === "failure" || result?.status === "product_not_found"
@@ -477,6 +484,9 @@ export async function getOpenFoodFactsProduct(barcode: string) {
   return food;
 }
 
-export async function getOpenFoodFactsFood(productCode: string) {
-  return getOpenFoodFactsProduct(productCode);
+export async function getOpenFoodFactsFood(
+  productCode: string,
+  signal?: AbortSignal,
+) {
+  return getOpenFoodFactsProduct(productCode, signal);
 }

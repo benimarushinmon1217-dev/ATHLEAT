@@ -39,18 +39,19 @@ export async function searchFoodProviders(
 export async function getFoodProviderDetail(
   provider: "usda" | "open_food_facts" | "local",
   providerId: string,
+  signal?: AbortSignal,
 ) {
-  if (provider === "usda") return getUSDAFood(providerId);
+  if (provider === "usda") return getUSDAFood(providerId, signal);
   if (provider === "local") {
     const food = getLocalPhilippineFood(providerId);
     if (!food) throw new FoodProviderError("That local food reference could not be found.", 404);
     return food;
   }
-  return getOpenFoodFactsFood(providerId);
+  return getOpenFoodFactsFood(providerId, signal);
 }
 
-export async function lookupFoodBarcode(barcode: string) {
-  return getOpenFoodFactsProduct(barcode);
+export async function lookupFoodBarcode(barcode: string, signal?: AbortSignal) {
+  return getOpenFoodFactsProduct(barcode, signal);
 }
 
 export { FoodProviderError } from "./types";

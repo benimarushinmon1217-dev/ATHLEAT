@@ -103,7 +103,15 @@ function normalizeFood(value: unknown): FoodReference | null {
   };
 }
 
-async function request(path: string, init?: RequestInit): Promise<unknown> {
+async function request(
+  path: string,
+  init?: RequestInit,
+  signal?: AbortSignal,
+): Promise<unknown> {
+  if (signal?.aborted) {
+    throw signal.reason ?? new DOMException("The operation was aborted.", "AbortError");
+  }
+
   const apiKey = getUSDAFoodDataCentralApiKey();
   if (!apiKey) {
     throw new FoodProviderConfigurationError(
@@ -119,13 +127,16 @@ async function request(path: string, init?: RequestInit): Promise<unknown> {
     response = await fetch(url, {
       ...init,
       cache: "no-store",
-      signal: AbortSignal.timeout(8000),
+      signal: signal
+        ? AbortSignal.any([signal, AbortSignal.timeout(8000)])
+        : AbortSignal.timeout(8000),
       headers: {
         Accept: "application/json",
         ...init?.headers,
       },
     });
-  } catch {
+  } catch (error) {
+    if (signal?.aborted) throw signal.reason ?? error;
     throw new FoodProviderError(
       "USDA FoodData Central could not be reached. Try again shortly.",
     );
@@ -142,7 +153,8 @@ async function request(path: string, init?: RequestInit): Promise<unknown> {
 
   try {
     return await response.json();
-  } catch {
+  } catch (error) {
+    if (signal?.aborted) throw signal.reason ?? error;
     throw new FoodProviderError(
       "USDA FoodData Central returned an unreadable response. Try again later.",
     );
@@ -170,12 +182,14 @@ export async function searchUSDAFoods(query: string) {
     .filter((food): food is FoodReference => !!food && hasNutrients(food.nutrients));
 }
 
-export async function getUSDAFood(fdcId: string) {
+export async function getUSDAFood(fdcId: string, signal?: AbortSignal) {
   if (!/^\d+$/.test(fdcId)) {
     throw new FoodProviderError("The USDA food identifier is invalid.", 400);
   }
 
-  const food = normalizeFood(await request(`food/${encodeURIComponent(fdcId)}`));
+  const food = normalizeFood(
+    await request(`food/${encodeURIComponent(fdcId)}`, undefined, signal),
+  );
   if (!food || !hasNutrients(food.nutrients)) {
     throw new FoodProviderError("USDA food information was incomplete.");
   }

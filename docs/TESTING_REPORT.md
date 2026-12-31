@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Cancel disconnected nutrition provider requests
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued on clean `main` at `bfa9a28b87f23b3d3d2ce945adc0985f9b3460f0`, matching `origin/main`; `.serena/` was absent and untouched. |
+| Change | Barcode and provider-detail API routes now short-circuit cancelled requests, pass request signals to provider adapters, and return an empty 499 response after cancellation. USDA and Open Food Facts detail calls combine caller cancellation with the existing 8-second timeout. |
+| Focused tests | The two route suites and mocked adapter cancellation suite passed 11/11. No external provider was contacted. |
+| `npm run verify:release` | Passed lint, typecheck, 601 tests across 122 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with synthetic loopback Supabase values. Live Supabase, authenticated browser, and provider stages were skipped. |
+| Scope and remaining gate | No database or hosted service was contacted. The disposable local Supabase/Auth stack remains unavailable; live provider and authenticated database behavior are unverified. |
+
 ## 2026-12-31 Bound Auth callback code size
 
 | Check | Result |

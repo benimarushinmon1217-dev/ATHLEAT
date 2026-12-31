@@ -9,9 +9,13 @@ import {
 } from "@/services/food-data";
 
 const barcodeSchema = z.object({ code: z.string().regex(productBarcodePattern) });
+const cancelledResponse = () => new Response(null, { status: 499 });
 
 export async function GET(request: Request) {
+  if (request.signal.aborted) return cancelledResponse();
+
   const user = await getAuthenticatedUser();
+  if (request.signal.aborted) return cancelledResponse();
   if (!user) {
     return NextResponse.json({ error: "Sign in to look up products." }, { status: 401 });
   }
@@ -27,10 +31,13 @@ export async function GET(request: Request) {
   }
 
   try {
-    return NextResponse.json(await lookupFoodBarcode(parsed.data.code), {
+    const food = await lookupFoodBarcode(parsed.data.code, request.signal);
+    if (request.signal.aborted) return cancelledResponse();
+    return NextResponse.json(food, {
       headers: { "Cache-Control": "private, no-store" },
     });
   } catch (error) {
+    if (request.signal.aborted) return cancelledResponse();
     if (error instanceof FoodProviderError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
