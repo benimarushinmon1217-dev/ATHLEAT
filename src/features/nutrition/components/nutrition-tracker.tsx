@@ -197,7 +197,10 @@ export function NutritionTracker({
   const [describedFood, setDescribedFood] = useState<DescribedFood | null>(null);
   const [searchPending, setSearchPending] = useState(false);
   const [detailPending, setDetailPending] = useState(false);
-  const [feedback, setFeedback] = useState("");
+  const [feedback, setFeedback] = useState<{
+    message: string;
+    role: "status" | "alert";
+  } | null>(null);
   const [isPending, startTransition] = useTransition();
   const requestId = useRef(0);
   const detailRequestId = useRef(0);
@@ -313,7 +316,7 @@ export function NutritionTracker({
     }
     setProviderErrors([]);
     setSearchPending(true);
-    setFeedback("");
+    setFeedback(null);
     try {
       const params = new URLSearchParams({
         q: searchTerm,
@@ -347,13 +350,16 @@ export function NutritionTracker({
         setPackagedSearchAttempted(false);
       }
       if (parsed.data.results.length === 0) {
-        setFeedback(warnings.length > 0
-          ? preserveLocalResults
-            ? "Packaged food search is unavailable right now. Your home-cooked reference is still available."
-            : "Search could not check all providers. Try again or use a custom food."
-          : preserveLocalResults
-            ? "No packaged matches found. Your home-cooked reference is still available."
-            : "No foods with usable nutrition data matched your search.");
+        setFeedback({
+          message: warnings.length > 0
+            ? preserveLocalResults
+              ? "Packaged food search is unavailable right now. Your home-cooked reference is still available."
+              : "Search could not check all providers. Try again or use a custom food."
+            : preserveLocalResults
+              ? "No packaged matches found. Your home-cooked reference is still available."
+              : "No foods with usable nutrition data matched your search.",
+          role: "status",
+        });
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
@@ -365,9 +371,10 @@ export function NutritionTracker({
           setResults([]);
         }
         setProviderErrors([]);
-        setFeedback(
-          error instanceof Error ? error.message : "Food search failed.",
-        );
+        setFeedback({
+          message: error instanceof Error ? error.message : "Food search failed.",
+          role: "alert",
+        });
       }
     } finally {
       if (activeSearch.current === controller) activeSearch.current = null;
@@ -378,7 +385,7 @@ export function NutritionTracker({
   async function lookupBarcode(input: string) {
     const code = input.trim();
     if (!productBarcodePattern.test(code)) {
-      setFeedback("Enter a product barcode containing 8 to 14 digits.");
+      setFeedback({ message: "Enter a product barcode containing 8 to 14 digits.", role: "alert" });
       return;
     }
     setSelectedFood(null);
@@ -387,7 +394,7 @@ export function NutritionTracker({
     setDetailPending(false);
     setSearchPending(true);
     setDescribedFood(null);
-    setFeedback("");
+    setFeedback(null);
     setResults([]);
     setProviderErrors([]);
     activeSearch.current?.abort();
@@ -410,9 +417,10 @@ export function NutritionTracker({
       setResults([normalizeFoodReference(parsed.data)]);
     } catch (error) {
       if (!controller.signal.aborted && currentRequest === requestId.current) {
-        setFeedback(
-          error instanceof Error ? error.message : "Barcode lookup failed.",
-        );
+        setFeedback({
+          message: error instanceof Error ? error.message : "Barcode lookup failed.",
+          role: "alert",
+        });
       }
     } finally {
       if (activeSearch.current === controller) activeSearch.current = null;
@@ -426,7 +434,7 @@ export function NutritionTracker({
   ) {
     const currentRequest = ++detailRequestId.current;
     setDetailPending(true);
-    setFeedback("");
+    setFeedback(null);
     setSelectedFood(null);
     setSelectedCustomFood(null);
     try {
@@ -444,7 +452,10 @@ export function NutritionTracker({
       const detail = normalizeFoodReference(parsed.data);
       setSelectedFood(detail);
       if (previous && previous.unit !== detail.basisUnit) {
-        setFeedback("The food uses a different quantity unit. Review the serving before logging.");
+        setFeedback({
+          message: "The food uses a different quantity unit. Review the serving before logging.",
+          role: "status",
+        });
       }
       setQuantity(
         previous?.unit === detail.basisUnit
@@ -457,9 +468,10 @@ export function NutritionTracker({
       );
     } catch (error) {
       if (currentRequest === detailRequestId.current) {
-        setFeedback(
-          error instanceof Error ? error.message : "Food details could not load.",
-        );
+        setFeedback({
+          message: error instanceof Error ? error.message : "Food details could not load.",
+          role: "alert",
+        });
       }
     } finally {
       if (currentRequest === detailRequestId.current) setDetailPending(false);
@@ -472,14 +484,14 @@ export function NutritionTracker({
     setSelectedFood(null);
     setSelectedCustomFood(food);
     setQuantity(String(previousQuantity));
-    setFeedback("");
+    setFeedback(null);
   }
 
   function selectDiscoveredFood(food: FavoriteFood) {
     if (food.provider === "custom") {
       const current = customFoods.find(({ id }) => id === food.id);
       if (current) chooseCustomFood(current, food.quantity);
-      else setFeedback("That custom food is no longer available.");
+      else setFeedback({ message: "That custom food is no longer available.", role: "alert" });
       return;
     }
     void selectFood({ provider: food.provider, providerId: food.id }, food);
@@ -487,7 +499,7 @@ export function NutritionTracker({
 
   function favoriteSelectedFood() {
     if (!selectedDetails) return;
-    setFeedback("");
+    setFeedback(null);
     startTransition(async () => {
       try {
         const result = await saveFavoriteFood({
@@ -497,21 +509,25 @@ export function NutritionTracker({
           quantity: Number(quantity),
           unit: selectedDetails.basisUnit,
         });
-        setFeedback(result.ok ? "Favorite portion saved." : result.error);
+        setFeedback(result.ok
+          ? { message: "Favorite portion saved.", role: "status" }
+          : { message: result.error, role: "alert" });
       } catch {
-        setFeedback("Favorite could not be saved. Try again.");
+        setFeedback({ message: "Favorite could not be saved. Try again.", role: "alert" });
       }
     });
   }
 
   function removeFavorite(food: FavoriteFood) {
-    setFeedback("");
+    setFeedback(null);
     startTransition(async () => {
       try {
         const result = await removeFavoriteFood(food);
-        setFeedback(result.ok ? "Favorite removed." : result.error);
+        setFeedback(result.ok
+          ? { message: "Favorite removed.", role: "status" }
+          : { message: result.error, role: "alert" });
       } catch {
-        setFeedback("Favorite could not be removed. Try again.");
+        setFeedback({ message: "Favorite could not be removed. Try again.", role: "alert" });
       }
     });
   }
@@ -528,7 +544,7 @@ export function NutritionTracker({
   function submitFoodLog(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedDetails) return;
-    setFeedback("");
+    setFeedback(null);
     startTransition(async () => {
       const result = await runNutritionActionSafely(() =>
         logFood({
@@ -541,12 +557,12 @@ export function NutritionTracker({
         }),
       );
       if (!result.ok) {
-        setFeedback(result.error);
+        setFeedback({ message: result.error, role: "alert" });
         return;
       }
       setSelectedFood(null);
       setSelectedCustomFood(null);
-      setFeedback("Food added to your meal.");
+      setFeedback({ message: "Food added to your meal.", role: "status" });
       router.refresh();
     });
   }
@@ -558,10 +574,13 @@ export function NutritionTracker({
     const values = Object.fromEntries(formData.entries());
     const parsed = customFoodSchema.safeParse(values);
     if (!parsed.success) {
-      setFeedback(parsed.error.issues[0]?.message ?? "Review the custom food.");
+      setFeedback({
+        message: parsed.error.issues[0]?.message ?? "Review the custom food.",
+        role: "alert",
+      });
       return;
     }
-    setFeedback("");
+    setFeedback(null);
     startTransition(async () => {
       const result = await runNutritionActionSafely(() =>
         customFoodToEdit
@@ -569,10 +588,10 @@ export function NutritionTracker({
           : createCustomFood(values),
       );
       if (!result.ok) {
-        setFeedback(result.error);
+        setFeedback({ message: result.error, role: "alert" });
         return;
       }
-      setFeedback("Custom food saved. Refreshing your food list…");
+      setFeedback({ message: "Custom food saved. Refreshing your food list…", role: "status" });
       if (customFoodToEdit && customFoodToEdit.id === selectedCustomFood?.id) {
         setSelectedCustomFood(null);
       }
@@ -587,7 +606,7 @@ export function NutritionTracker({
     nextQuantity: string,
     nextMealType: MealType,
   ): Promise<boolean> {
-    setFeedback("");
+    setFeedback(null);
     return new Promise((resolve) => {
       startTransition(async () => {
         try {
@@ -599,14 +618,17 @@ export function NutritionTracker({
             }),
           );
           if (!result.ok) {
-            setFeedback(result.error);
+            setFeedback({ message: result.error, role: "alert" });
             resolve(false);
             return;
           }
           router.refresh();
           resolve(true);
         } catch {
-          setFeedback("The update could not be confirmed. Refresh to check whether it was saved.");
+          setFeedback({
+            message: "The update could not be confirmed. Refresh to check whether it was saved.",
+            role: "alert",
+          });
           resolve(false);
         }
       });
@@ -615,11 +637,11 @@ export function NutritionTracker({
 
   function removeLog(id: string) {
     if (!window.confirm("Delete this food from your meal history?")) return;
-    setFeedback("");
+    setFeedback(null);
     startTransition(async () => {
       const result = await runNutritionActionSafely(() => deleteFoodLog({ id }));
       if (!result.ok) {
-        setFeedback(result.error);
+        setFeedback({ message: result.error, role: "alert" });
         return;
       }
       router.refresh();
@@ -930,10 +952,10 @@ export function NutritionTracker({
           ))}
           {feedback && (
             <p
-              role="status"
+              role={feedback.role}
               className="mt-4 rounded-xl border border-blue-100 bg-cloud p-3 text-sm text-deep-ocean"
             >
-              {feedback}
+              {feedback.message}
             </p>
           )}
           {results.some((food) => food.provider === "local") &&

@@ -159,11 +159,11 @@ describe("nutrition page section order", () => {
     const failure = submitFoodLog.indexOf("if (!result.ok)");
     const refresh = submitFoodLog.indexOf("router.refresh()");
 
-    expect(submitFoodLog).toContain("setFeedback(result.error);");
+    expect(submitFoodLog).toContain('setFeedback({ message: result.error, role: "alert" });');
     expect(failure).toBeGreaterThan(-1);
     expect(refresh).toBeGreaterThan(failure);
     expect(submitFoodLog.slice(failure, refresh)).toContain("return;");
-    expect(submitFoodLog).toContain('setFeedback("Food added to your meal.");');
+    expect(submitFoodLog).toContain('setFeedback({ message: "Food added to your meal.", role: "status" });');
   });
 
   it("handles rejected meal, custom food, edit, and delete requests", () => {
@@ -179,8 +179,19 @@ describe("nutrition page section order", () => {
         source.indexOf(end, source.indexOf(start) + start.length),
       );
       expect(handler).toContain("runNutritionActionSafely");
-      expect(handler).toContain("setFeedback(result.error)");
+      expect(handler).toContain('setFeedback({ message: result.error, role: "alert" })');
     }
+  });
+
+  it("announces nutrition request failures as alerts and keeps expected updates polite", () => {
+    const normalized = source.replace(/\r\n/g, "\n");
+
+    expect(normalized).toContain('message: error instanceof Error ? error.message : "Food search failed.",\n          role: "alert",');
+    expect(normalized).toContain('setFeedback({ message: "Enter a product barcode containing 8 to 14 digits.", role: "alert" });');
+    expect(normalized).toContain('message: error instanceof Error ? error.message : "Barcode lookup failed.",\n          role: "alert",');
+    expect(normalized).toContain('message: "The food uses a different quantity unit. Review the serving before logging.",\n          role: "status",');
+    expect(normalized).toContain('role={feedback.role}');
+    expect(normalized).toContain('role="status"\n              className="mt-3 rounded-xl border border-amber-200');
   });
 
   it("shows retry feedback when an estimated meal save rejects", () => {
