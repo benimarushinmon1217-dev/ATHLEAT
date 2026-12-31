@@ -1,3 +1,10 @@
+# 2026-12-31 Review adaptive goal evidence gates
+
+- **Checkout** Continued from clean `main` at `06a844b8d9501171bdcc2ac4e0b7f956e3ee4f54`, matching `origin/main`. `.serena/` was not accessed.
+- **Source review** Goal trends use the 28 completed profile-local dates, require four weekly weight averages with at least three distinct weights in each week, and withhold target-review prompts unless the target is stable and each week has five comparable calorie days. Recorded-maintenance estimates require four weeks of seven valid non-estimated intake days, complete weight averages, and stable weight/intake checks; they are withheld for missing data and outliers. No deterministic defect was reproduced; no application code changed.
+- **Focused tests** `npm exec vitest -- run src/domain/progress/adaptive-goals.test.ts src/domain/progress/maintenance.test.ts src/features/progress/data.test.ts src/features/progress/components/progress-dashboard.test.ts` passed 19/19 across 4 files.
+- **Limits and next gate** These are source and synthetic tests, not clinical validation, authenticated database evidence, or live profile-data verification. Local disposable Supabase/Auth remains unavailable; no hosted service, production data, account, secret, or provider was accessed. Because no application code changed, `npm run verify:release` was not rerun for this read-only audit.
+
 # 2026-12-31 Cover saved food favorite reads
 
 - **Checkout** Started from clean `main` at `5bcef56110e44bc3292a08e67b54a22fb9f188d2`, matching `origin/main`. `.serena/` was not accessed.

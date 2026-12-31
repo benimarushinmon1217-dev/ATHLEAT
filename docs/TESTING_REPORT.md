@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Review adaptive goal evidence gates
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `06a844b8d9501171bdcc2ac4e0b7f956e3ee4f54`, matching `origin/main`. `.serena/` was not accessed. |
+| Source review | Goal trends align to 28 completed local dates, require four weekly weight averages with at least three observations each, and gate target review on stable targets plus comparable intake. Recorded maintenance requires complete non-estimated seven-day weeks, stable weight, and intake variance/outlier checks. No deterministic source discrepancy was reproduced; no application code changed. |
+| Focused tests | `npm exec vitest -- run src/domain/progress/adaptive-goals.test.ts src/domain/progress/maintenance.test.ts src/features/progress/data.test.ts src/features/progress/components/progress-dashboard.test.ts` passed 19/19 across 4 files. |
+| Limits | These tests do not constitute clinical validation, authenticated database proof, or live profile-data verification. Because no application code changed, the full release gate was not rerun. No hosted service, production data, account, secret, or provider was accessed. |
+
 ## 2026-12-31 Cover saved food favorite reads
 
 | Check | Result |
