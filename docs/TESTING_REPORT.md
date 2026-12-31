@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Refresh dependency security baseline
+
+| Check | Result |
+| --- | --- |
+| Starting checkout and CI | Clean `main` at `06d31c1213c0729f2a299bfa3fe43d812d34df83`, matching `origin/main`; GitHub Actions [run 53028271064](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53028271064) passed for the exact SHA. `.serena/` was not accessed. |
+| Dependency audits | `npm audit` and `npm audit --omit=dev` each reported 0 vulnerabilities. |
+| Installed tree | `npm ls --depth=0` completed successfully with all listed direct packages present. No manifest or lockfile changes were needed. |
+| Limits | This is an advisory database and installed dependency snapshot, not a hosted runtime or code-specific security review. No secrets or hosted service were accessed. |
+
 ## 2026-12-31 Recheck Progress check-in write recovery
 
 | Check | Result |
