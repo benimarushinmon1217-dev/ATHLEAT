@@ -8,6 +8,7 @@
 | Coverage addition | Added direct `loadFavoriteFoods` tests for owner filtering, stable newest/provider/id ordering, default/explicit limits, provider ID/unit mapping, and error handling. No application source defect was reproduced. |
 | Focused tests | `npm exec vitest -- run src/features/nutrition/favorite-foods-data.test.ts src/features/nutrition/favorite-food-actions.test.ts src/features/nutrition/food-discovery.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 34/34 across 4 files. |
 | Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 695 tests across 141 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Commit and CI | Committed and safely pushed as `27bf3d7d58aa477d7b7fae2fd0ceefbcb4f4ded2`; GitHub Actions [run 53033856973](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53033856973) passed `npm run verify:release` on that exact SHA. |
 | Limits | Mocked reads do not establish effective RLS or authenticated behavior. No hosted service, production data, account, secret, or provider was accessed. |
 
 ## 2026-12-31 Cover saved meal reads
