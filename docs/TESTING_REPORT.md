@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Provider identifier outbound-request guard
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued on `main` at `a772331fdbaa95c802fc7c13119cfa323d779980`, matching `origin/main`; `.serena/` was absent and untouched. |
+| Regression | Both USDA and Open Food Facts detail adapters returned 400 for a URL-shaped provider ID and made zero `fetch` calls. No external provider was contacted. |
+| Focused tests | `npm run test -- src/services/food-data/provider-detail-id-validation.test.ts` passed 2/2. |
+| `npm run verify:release` | Passed lint, typecheck, 583 tests across 118 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks, including public-route security headers. Live Supabase, Auth, and external-provider stages were skipped. |
+| Scope and remaining gate | No hosted service, database, or production data was contacted. Authenticated provider and database integration remain unverified. |
+
 ## 2026-12-31 Public route security headers
 
 | Check | Result |
@@ -8,6 +18,7 @@
 | Finding and change | Added global `nosniff`, frame denial, and strict-origin-when-cross-origin referrer headers. The production HTTP smoke now asserts all three on every checked route while preserving API `private, no-store`. |
 | Smoke script syntax | `node --check tests/integration/production-http-smoke.mjs` passed. |
 | `npm run verify:release` | Passed lint, typecheck, 581 tests across 117 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks including the new header assertions. Live Supabase, Auth, and external-provider stages were skipped. |
+| GitHub CI | Run [52918420747](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52918420747) passed `npm ci` and `npm run verify:release` on commit `a772331`. |
 | Scope and remaining gate | No database, hosted service, or production data was contacted. Live Auth and database behavior remain unverified. |
 
 ## 2026-12-31 SECURITY DEFINER migration inventory

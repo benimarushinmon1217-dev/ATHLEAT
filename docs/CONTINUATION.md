@@ -1,8 +1,17 @@
+# 2026-12-31 Provider identifier outbound-request guard
+
+- **Checkout** Continued on `main` at `a772331fdbaa95c802fc7c13119cfa323d779980`, matching `origin/main`; `.serena/` was absent and untouched.
+- **Finding and change** USDA and Open Food Facts detail adapters reject nonnumeric IDs before fetch, but there was no regression proving request-controlled path IDs cannot trigger provider calls. Added a synthetic `https://127.0.0.1:54321/admin` ID case for both adapters and asserted each rejects with 400 without calling `fetch`.
+- **Focused tests** `npm run test -- src/services/food-data/provider-detail-id-validation.test.ts` passed 2/2.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 583 tests across 118 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks, including all public-route security-header assertions. Live Supabase, Auth, and external-provider stages were skipped.
+- **Scope and next gate** Tests stubbed `fetch`; no external provider, hosted service, or database was contacted. Live Auth/database/provider integration remains unverified.
+
 # 2026-12-31 Public route security headers
 
 - **Checkout** Continued on clean `main` at `4af6c971512c3df5cab58f5ea2bea63de84f5c7b`; `.serena/` was absent and untouched.
 - **Finding and change** The Next.js config set private no-store on API routes but had no global framing or MIME-sniffing policy. Added `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: strict-origin-when-cross-origin` for all routes. Extended production HTTP smoke to require all three headers on every check. No account or database access is needed.
 - **Release verification** `node --check tests/integration/production-http-smoke.mjs` passed. `npm run verify:release` passed lint, typecheck, 581 tests across 117 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks, including all three new header assertions. Live Supabase, Auth, and external-provider stages were skipped.
+- **GitHub CI** Run [52918420747](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52918420747) passed `npm ci` and `npm run verify:release` on commit `a772331`.
 - **Scope and next gate** No hosted service or production data was contacted. Live Auth, database behavior, and provider integration remain unverified; no HSTS or content-security policy was introduced.
 
 # 2026-12-31 SECURITY DEFINER migration inventory
