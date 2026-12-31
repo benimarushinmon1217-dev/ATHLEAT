@@ -4,6 +4,7 @@
 - **Finding and change** An active account deletion request warns when server-side purge is not configured, so the request will wait. That operational failure warning now uses `role="alert"`.
 - **Focused test** `npm run test -- src/features/account-deletion/panel.test.ts` passed 7/7. The rendered test checks both the missing configuration and that purge is waiting.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 622 tests across 127 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **GitHub CI** Run [52937448989](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52937448989) passed `npm ci` and `npm run verify:release` on `90cc636`.
 - **Scope and next gate** No account data or hosted service was accessed. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists.
 
 # 2026-12-31 Current dependency advisory audit
