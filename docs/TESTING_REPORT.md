@@ -9,6 +9,7 @@
 | HTTP assertion | The production HTTP smoke script now checks the cache-control header for every API response in its list, including 401 and 405 cases. |
 | npm run verify:release | Passed lint, typecheck, 556 tests across 107 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with the CI's synthetic loopback Supabase settings. |
 | GitHub CI | Run [52905890779](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52905890779) passed npm ci and npm run verify:release on commit ca86a16. |
+| Report-only GitHub CI correction | Run [52906331884](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52906331884) completed successfully on report-only commit 2d1ed9a6d646f4e721accf1c17a0e41c4051e068 at 2026-12-31 05:09:26 UTC. |
 | Scope and remaining gate | No hosted Supabase, production data, authenticated session, or external provider was used. The callback review found no source issue; actual session exchange still requires local Auth. The latest recorded local check found the Supabase CLI and psql unavailable, no Docker containers, and port 54321 closed, so migration/Auth integration remains blocked. |
 
 ## 2026-12-31 Profile save rejection recovery
