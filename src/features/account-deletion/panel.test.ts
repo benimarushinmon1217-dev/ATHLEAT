@@ -62,4 +62,26 @@ describe("account deletion panel", () => {
 
     expect(html).toContain("The request may already be canceled");
   });
+
+  it("announces account deletion failures as alerts and confirmations as status", () => {
+    const failure = renderToStaticMarkup(
+      createElement(AccountDeletionPanel, {
+        request: null,
+        purgeConfigured: false,
+        recoveryWindowOpen: false,
+        notice: "error",
+      }),
+    );
+    const confirmation = renderToStaticMarkup(
+      createElement(AccountDeletionPanel, {
+        request: null,
+        purgeConfigured: false,
+        recoveryWindowOpen: false,
+        notice: "requested",
+      }),
+    );
+
+    expect(failure).toContain('role="alert"');
+    expect(confirmation).toContain('role="status"');
+  });
 });

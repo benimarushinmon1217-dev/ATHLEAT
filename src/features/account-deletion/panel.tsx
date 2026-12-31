@@ -57,7 +57,7 @@ export function AccountDeletionPanel({
         Account deletion
       </h2>
       {noticeMessage && (
-        <p className="mt-3 text-sm text-muted-foreground" role="status">
+        <p className="mt-3 text-sm text-muted-foreground" role={notice === "error" ? "alert" : "status"}>
           {noticeMessage}
         </p>
       )}

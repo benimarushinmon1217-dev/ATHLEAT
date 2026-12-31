@@ -1,5 +1,8 @@
 import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { AccountDownloadFeedback } from "./downloads";
 
 const source = readFileSync("src/features/account/downloads.tsx", "utf8");
 
@@ -10,7 +13,14 @@ describe("account export scope copy", () => {
     expect(source).toContain("Date filters apply only to CSVs.");
   });
 
-  it("announces download failures as alerts", () => {
-    expect(source).toContain('{message && <p role="alert"');
+  it("renders download failures as alerts", () => {
+    const html = renderToStaticMarkup(
+      createElement(AccountDownloadFeedback, {
+        message: "The download was interrupted. Check your connection and try again.",
+      }),
+    );
+
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("The download was interrupted.");
   });
 });

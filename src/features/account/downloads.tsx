@@ -9,6 +9,10 @@ const exportOptions = [
   ["weight", "Weight history (CSV)"],
 ] as const;
 
+export function AccountDownloadFeedback({ message }: { message: string }) {
+  return <p role="alert" className="text-sm text-destructive">{message}</p>;
+}
+
 export function AccountDownloads() {
   const [kind, setKind] = useState("account");
   const [pending, setPending] = useState(false);
@@ -80,7 +84,7 @@ export function AccountDownloads() {
         <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
           {pending ? "Preparing download…" : "Download"}
         </button>
-        {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
+        {message && <AccountDownloadFeedback message={message} />}
       </form>
     </section>
   );

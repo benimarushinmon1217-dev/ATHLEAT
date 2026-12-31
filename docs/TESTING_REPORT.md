@@ -1,13 +1,23 @@
 # Testing report
 
+## 2026-12-31 Announce account deletion failures promptly
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued from clean `main` at `51afcf185974bc0687bcef8d23214c2b98cc60ab`, matching `origin/main` before this change; `.serena/` was not changed. |
+| Change | The account deletion panel now announces the explicit request failure as an alert while keeping confirmation notices as polite status messages. |
+| Focused test | `npm run test -- src/features/account-deletion/panel.test.ts` passed 5/5; rendered HTML checks the error alert and confirmation status. |
+| `npm run verify:release` | Passed lint, typecheck, 609 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with synthetic loopback Supabase values. Live Supabase, authenticated browser, and provider stages were skipped. |
+| Scope and remaining gate | No database or hosted service was contacted. The workout completion race migration remains unapplied while no already available disposable local Supabase stack is present. |
+
 ## 2026-12-31 Announce account download errors promptly
 
 | Check | Result |
 | --- | --- |
 | Starting checkout | Continued from clean `main` at `2797e5b23b994b6e4eac17126d46e0a1e6e84fda`, matching `origin/main` before this change; `.serena/` was not changed. |
-| Change | Account download failure messages now use `role="alert"` because the component only renders `message` for failed downloads. |
-| Focused test | `npm run test -- src/features/account/downloads.test.ts` passed 2/2, including the alert-role regression. |
-| `npm run verify:release` | Passed lint, typecheck, 608 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with synthetic loopback Supabase values. Live Supabase, authenticated browser, and provider stages were skipped. |
+| Change | Account download failure messages now render through `AccountDownloadFeedback` with `role="alert"`. |
+| Focused tests | `npm run test -- src/features/account/downloads.test.ts src/features/account-deletion/panel.test.ts` passed 7/7. `react-dom/server` rendered the feedback components for alert/status assertions; no browser interaction was exercised. |
+| `npm run verify:release` | Passed lint, typecheck, 609 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with synthetic loopback Supabase values. Live Supabase, authenticated browser, and provider stages were skipped. |
 | Scope and remaining gate | No database or hosted service was contacted. The workout completion race migration remains unapplied while no already available disposable local Supabase stack is present. |
 
 ## 2026-12-31 Clear stale registration confirmation on retry
