@@ -4,6 +4,7 @@
 - **Finding and change** When the account deletion panel cannot load the current request state, it explicitly says the state is unavailable but used `role="status"`. That failure now uses `role="alert"` and retains the reassurance that account data was not changed.
 - **Focused test** `npm run test -- src/features/account-deletion/panel.test.ts` passed 6/6, including rendered alert markup and the data-preservation message.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 618 tests across 126 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **GitHub CI** Run [52933287650](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52933287650) passed `npm ci` and `npm run verify:release` on `aee2564`.
 - **Scope and next gate** No database, hosted service, production data, or provider was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists.
 
 # 2026-12-31 Announce routine and schedule failures promptly
