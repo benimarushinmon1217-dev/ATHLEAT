@@ -1,3 +1,12 @@
+# 2026-12-31 Announce Dashboard data-load failures promptly
+
+- **Checkout** Clean `main` at `e78773793fd291289f6a07d8be6918e78e467ce8`, matching `origin/main` after fetching the authorized ATHLEAT repository.
+- **Finding and change** Dashboard meal-plan and training-schedule load failures used routine `role="status"` announcements despite withholding the requested data. Both failures now use `role="alert"`; the normal no-plans and no-schedule states remain informational.
+- **Focused test** `npm run test -- 'src/app/(app)/dashboard-feedback.test.ts'` passed 2/2.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 630 tests across 130 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **Scope and blockers** No hosted service or production data was accessed. Supabase CLI and `psql` are unavailable, Docker has no running containers, and loopback port 54321 is unavailable; the workout completion race migration remains untested. The Cloud environment is connected and running on its published configuration, but no usage meter or Cloud scheduler attachment control is exposed in this task, so the hourly automation remains paused and unverified.
+- **Next gate** Test migration `20261230110000_protect_completed_workout_set_races.sql` only after an already available disposable local Supabase database with synthetic accounts is present. Authenticated browser and live-provider checks remain separate open gates.
+
 # 2026-12-31 Verify stale meal-plan edit protection on current main
 
 - **Checkout** Clean `main` at `578f6433136f94e947577895182c03986ae1c84b`, matching `origin/main`; GitHub CI run [52942233807](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52942233807) passed on this commit.

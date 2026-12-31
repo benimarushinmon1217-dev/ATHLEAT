@@ -96,7 +96,7 @@ async function DashboardContent() {
               <Link href={mealPlanHref} className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">Open plan</Link>
             </div>
             {mealPlans.error ? (
-              <p role="status" className="text-sm text-muted-foreground">Today’s plan couldn’t be loaded.</p>
+              <p role="alert" className="text-sm text-muted-foreground">Today’s plan couldn’t be loaded.</p>
             ) : mealPlans.data.length ? (
               <ul className="divide-y divide-border text-sm">
                 {mealPlans.data.map((plan) => (
@@ -120,7 +120,7 @@ async function DashboardContent() {
               <Link href="/workouts#training-schedule" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">Open schedule</Link>
             </div>
             {!schedule.available ? (
-              <p role="status" className="text-sm text-muted-foreground">The schedule couldn’t be loaded.</p>
+              <p role="alert" className="text-sm text-muted-foreground">The schedule couldn’t be loaded.</p>
             ) : upcoming.length ? (
               <ul className="divide-y divide-border text-sm">
                 {upcoming.map((entry) => (

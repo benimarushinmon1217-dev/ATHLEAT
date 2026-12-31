@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-31 Announce Dashboard data-load failures promptly
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `e78773793fd291289f6a07d8be6918e78e467ce8`, matching `origin/main` after fetch. |
+| Change | Dashboard meal-plan and training-schedule load failures now render `role="alert"`; the expected empty states remain informational. |
+| Focused test | `npm run test -- 'src/app/(app)/dashboard-feedback.test.ts'` passed 2/2. |
+| `npm run verify:release` | Passed lint, typecheck, 630 tests across 130 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
+| Local database gate | `supabase` and `psql` are unavailable; Docker has no running containers; `127.0.0.1:54321` is unavailable. The workout completion race migration was not applied or tested. No hosted database was contacted. |
+| Cloud automation and usage | Cloud status reports the published ATHLEAT environment running and connected. No Codex usage meter or Cloud scheduler attachment control is exposed in this task, so usage availability and the paused hourly automation could not be verified or changed. |
+
 ## 2026-12-31 Verify stale meal-plan edit protection on current main
 
 | Check | Result |
