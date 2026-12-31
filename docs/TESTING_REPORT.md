@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Auth signup trigger security contract
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `d4b3ec730197356b41c542d5bb581a9533884a08`, matching `origin/main`; `.serena/` was absent and untouched. |
+| Contract coverage | Added checks that the signup trigger function is `SECURITY DEFINER` with an empty `search_path`, inserts only the new Auth user's profile ID, and remains bound to the `auth.users` insert trigger. Existing grant migration remains a separate revoke-only migration. No SQL source change was made. |
+| Focused tests | `npm run test -- src/features/auth/trigger-function-grants.test.ts` passed 2/2. No database was contacted. |
+| `npm run verify:release` | Passed lint, typecheck, 562 tests across 108 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. |
+| Scope and remaining gate | No hosted Supabase, production data, or external provider was used. `supabase` and `psql` are unavailable, Docker reports no running containers, and `127.0.0.1:54321` refuses connections; live Auth/migration integration remains blocked. |
+
 ## 2026-12-31 Workout routine RPC execute grants
 
 | Check | Result |
@@ -8,6 +18,7 @@
 | Contract coverage | Added assertions for authenticated execute grants on workout routine save/start and scheduled-workout start. The schedule wrapper must revoke from `PUBLIC`, `anon`, and `authenticated` before granting only `authenticated`; the private implementation stays unavailable to those app roles. No SQL source defect was found. |
 | Focused tests | `npm run test -- src/features/workouts/routine-migration-contract.test.ts src/features/workouts/schedule-migration-contract.test.ts` passed 8/8. No database was contacted. |
 | `npm run verify:release` | Passed lint, typecheck, 561 tests across 108 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. |
+| GitHub CI | Run [52910199871](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52910199871) passed `npm ci` and `npm run verify:release` on commit `d4b3ec7`. |
 | Scope and remaining gate | No hosted Supabase, production data, or external provider was used. `supabase` and `psql` are unavailable, Docker reports no running containers, and `127.0.0.1:54321` refuses connections; live migration/Auth behavior remains blocked. |
 
 ## 2026-12-31 Account deletion RPC execution contract

@@ -1,9 +1,18 @@
+# 2026-12-31 Auth signup trigger security contract
+
+- **Checkout** Continued on clean `main` at `d4b3ec730197356b41c542d5bb581a9533884a08`, matching `origin/main`; `.serena/` was absent and untouched.
+- **Finding and change** The Auth trigger grant test covered the later revoke but not the original `SECURITY DEFINER` function context or its trigger binding. Added source-contract checks for the empty `search_path`, qualified profile insert using `new.id`, and the `auth.users` trigger. The migration SQL was not changed.
+- **Focused tests** `npm run test -- src/features/auth/trigger-function-grants.test.ts` passed 2/2.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 562 tests across 108 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values.
+- **Scope and next gate** No hosted Supabase, production data, or provider was contacted. `supabase` and `psql` are unavailable, Docker has no running containers, and `127.0.0.1:54321` refuses connections; live Auth/migration integration remains blocked. Hosted schema reconciliation still requires protected backup/restore.
+
 # 2026-12-31 Workout routine RPC execute grants
 
 - **Checkout** Continued on clean `main` at `94fd02a199a62b8da759a4cdddf9078f487cf729`, matching `origin/main`; `.serena/` was absent and untouched.
 - **Finding and change** Routine and scheduled-workout migration contracts asserted invoker mode and some revokes, but did not verify authenticated execute grants on the public RPCs or the wrapper's complete revoke-before-grant boundary. Added those assertions for routine save/start and schedule start. No SQL source defect was found and no SQL was applied.
 - **Focused tests** `npm run test -- src/features/workouts/routine-migration-contract.test.ts src/features/workouts/schedule-migration-contract.test.ts` passed 8/8.
 - **Release verification** `npm run verify:release` passed lint, typecheck, 561 tests across 108 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using CI's synthetic loopback Supabase values.
+- **GitHub CI** Run [52910199871](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52910199871) passed `npm ci` and `npm run verify:release` on commit `d4b3ec7`.
 - **Other review** The client async-action scan found no uncaught rejected request in the reviewed camera, Nutrition, Progress, or Intelligence handlers. No database or external provider was contacted.
 - **Next gate** `supabase` and `psql` remain unavailable, Docker has no running containers, and `127.0.0.1:54321` refuses connections. Live migration/Auth behavior remains blocked; hosted schema reconciliation still requires protected backup/restore.
 
