@@ -56,7 +56,7 @@ export function AccountDownloads() {
       <h2 id="account-export-title" className="text-lg font-semibold">Download your data</h2>
       <p className="mt-1 text-sm text-muted-foreground">Downloads are limited to 10,000 records or 16 MiB. For a large history, choose a CSV and filter by date.</p>
       <p className="mt-2 text-sm text-muted-foreground">
-        Account JSON contains your profile, tracking data, and login email; it excludes your password, internal service records, and backups. Each CSV covers one history type. Workout CSVs include session summaries, not exercise or set details. Date filters apply only to CSVs.
+        Account JSON contains your profile, tracking data, and login email; it excludes your password, internal service records, and backups. Each CSV covers one history type. The Nutrition CSV is a summary of logged amounts and macros; it omits brand, detailed serving/nutrient-basis, source ID/attribution, and estimation metadata available in Account JSON. Workout CSVs include session summaries, not exercise or set details. Date filters apply only to CSVs.
       </p>
       <form onSubmit={download} className="mt-4 space-y-4">
         <label className="block text-sm font-medium">

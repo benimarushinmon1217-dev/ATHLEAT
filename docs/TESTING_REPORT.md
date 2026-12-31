@@ -1,5 +1,17 @@
 # Testing report
 
+## 2026-12-31 Clarify nutrition CSV export scope
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `30a27f68cc926a9da6b49f9dbff0671cd2bf1ef4`, matching `origin/main`; GitHub Actions run [52959992493](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52959992493) passed on that SHA before the copy change. |
+| Authorization | The route authenticates before constructing the query client, passes the verified `user.id` into the exporter, and ignores a spoofed `userId` query parameter. Profile rows filter on `id`; other user tables filter on `user_id`, with favorites additionally partitioned by provider. Existing synthetic route tests assert these calls. |
+| Scope and copy finding | Account JSON reads current user-owned application tables except `account_deletion_requests` and adds the authenticated id/email; shared `exercise_library`, passwords, internal service records, and backups are excluded. Nutrition CSV exports 12 summary columns from a fuller food-log row. The UI described workout CSVs as summaries but omitted the equivalent nutrition limitation. The copy now identifies the omitted brand, serving/nutrient-basis, source, and estimation details and points to Account JSON. |
+| Serialization, bounds, and cancellation | CSV fields are quoted and spreadsheet formula prefixes escaped. Export paging uses 250 rows and advancing cursors, forwards cancellation, and enforces 10,000 rows/16 MiB. Success attachments are `private, no-store` and `nosniff`. |
+| Focused tests | `npm run test -- src/app/api/account/export/route.test.ts src/features/account/data-export.test.ts src/features/account/downloads.test.ts` passed 23/23 across 3 files. Coverage includes ownership, spoofed ids, invalid dates, timezone filtering, favorites, pagination, cancellation, limits, safe CSV text, and the updated copy. |
+| Release verification | `npm run verify:release` passed with synthetic localhost Supabase public configuration: lint, typecheck, 634 tests across 130 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase and authenticated browser checks were skipped. |
+| Limits | These tests use synthetic/mocked data and do not establish live RLS behavior or verify a full export against a real database. No hosted service, production data, or secrets were accessed. Account-deletion request metadata remains outside the export as internal service data; no deletion behavior changed. |
+
 ## 2026-12-31 Prevent caching auth callback redirects
 
 | Check | Result |
