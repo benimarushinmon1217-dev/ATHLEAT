@@ -11,6 +11,7 @@
 | Commit and CI | Committed and safely pushed as `c7bfd480bba0db5486732b58b985aec47a4def4b`; GitHub Actions [run 53040223030](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53040223030) passed on that exact SHA. |
 | Report commit CI | Report commit `ae1f38437f99b7d8e4c25fb051a09ee5c3ebed07` passed GitHub Actions [run 53040444727](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53040444727) on that exact SHA. |
 | Latest report commit CI | Follow-up report commit `c145e1643eec069d9b5715f9e2bdce5b95c7b572` passed GitHub Actions [run 53040631768](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53040631768) on that exact SHA. |
+| Latest report result | Follow-up report commit `59045be89be03a85dd9c635600532853677c0ca5` passed GitHub Actions [run 53040821513](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53040821513) on that exact SHA. |
 | Limits | These source contracts do not verify live Auth or confirmation email behavior. No hosted service, production data, account, secret, or provider was accessed. |
 
 ## 2026-12-31 Recheck workout set race migration
