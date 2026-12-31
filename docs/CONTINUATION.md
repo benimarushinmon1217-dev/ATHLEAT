@@ -4,6 +4,7 @@
 - **Coverage addition** Added source-contract tests for forgot-password retry feedback reset, the callback reset target, account-enumeration-safe confirmation, Auth error feedback, and password update ordering before redirect. No application source defect was reproduced.
 - **Focused tests** `npm exec vitest -- run src/features/auth/components/password-recovery-contract.test.ts src/features/auth/components/auth-contrast.test.ts src/features/auth/components/login-form.test.ts src/app/auth/callback/route.test.ts src/features/auth/schemas.test.ts` passed 17/17 across 5 files.
 - **Release gate** With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 701 tests across 142 files, production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Commit and CI** Committed and safely pushed as `6494b77ce65622f2f6ba237e02d8ad32ac13e82d`. GitHub Actions [run 53037321012](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53037321012) passed on that exact SHA.
 - **Limits and next gate** These source contracts do not verify a real Supabase email, recovery token, session, or password update. Auth runtime remains gated on an already available disposable local Supabase/Auth environment with synthetic accounts. No hosted service, production data, account, secret, or provider was accessed.
 
 # 2026-12-31 Stabilize latest workout selection
