@@ -1,3 +1,9 @@
+## 2027-01-01 Correct current migration-chain guidance
+
+- **Finding** `docs/LOCAL_MIGRATION_VERIFICATION.md`, `docs/KNOWN_ISSUES.md`, and `docs/DEVELOPMENT_ROADMAP.md` described the historical 27-file SQL rehearsal as current. The repository has 29 migrations, with workout set protections `20261230100000` and `20261230110000` added after that rehearsal.
+- **Change** Updated current file counts, documented both newest migrations, and clarified that no full-chain database run covers all 29 files. The migration guide now gives the current expected CLI migration-list endpoint while identifying the unavailable runtime check.
+- **Verification limits** Source-only review; no SQL was applied. Supabase CLI and `psql` are unavailable, Docker has no running containers, and port 54321 has no listener. No hosted database or production data was accessed.
+
 ## 2027-01-01 Pin CI actions to release commits
 
 - **Verified refs** Fetched the current lightweight release tags and inspected their action metadata: `actions/checkout` v7.0.1 resolves to `3d3c42e5aac5ba805825da76410c181273ba90b1`; `actions/setup-node` v7.2.0 resolves to `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`. The workflow now pins both full commit SHAs while retaining readable version comments.
