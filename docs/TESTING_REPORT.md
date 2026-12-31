@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Food favorites migration contract
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `c4a3c8c5e8ac5445f0ad8112f34ae828a2682683`, matching `origin/main`; `.serena/` was absent and untouched. |
+| Contract coverage | Added migration assertions for owner RLS and table grants, custom-food composite ownership, bounded portions, and the final provider allowlist after local-food support. No SQL source defect was found. |
+| Focused tests | `npm run test -- src/features/nutrition/favorite-food-migration-contract.test.ts` passed 3/3. No database was contacted. |
+| `npm run verify:release` | Passed lint, typecheck, 565 tests across 109 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. |
+| Scope and remaining gate | No hosted Supabase, production data, or external provider was used. `supabase` and `psql` are unavailable, Docker reports no running containers, and `127.0.0.1:54321` refuses connections; live RLS/Auth behavior remains blocked. |
+
 ## 2026-12-31 Auth signup trigger security contract
 
 | Check | Result |
@@ -8,6 +18,7 @@
 | Contract coverage | Added checks that the signup trigger function is `SECURITY DEFINER` with an empty `search_path`, inserts only the new Auth user's profile ID, and remains bound to the `auth.users` insert trigger. Existing grant migration remains a separate revoke-only migration. No SQL source change was made. |
 | Focused tests | `npm run test -- src/features/auth/trigger-function-grants.test.ts` passed 2/2. No database was contacted. |
 | `npm run verify:release` | Passed lint, typecheck, 562 tests across 108 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. |
+| GitHub CI | Run [52910707111](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52910707111) passed `npm ci` and `npm run verify:release` on commit `c4a3c8c`. |
 | Scope and remaining gate | No hosted Supabase, production data, or external provider was used. `supabase` and `psql` are unavailable, Docker reports no running containers, and `127.0.0.1:54321` refuses connections; live Auth/migration integration remains blocked. |
 
 ## 2026-12-31 Workout routine RPC execute grants
