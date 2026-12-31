@@ -1,3 +1,10 @@
+# 2026-12-31 Recheck Progress check-in write recovery
+
+- **Checkout** Started from clean `main` at `a1322fb6160d0ea3444eea4cca9493ffca0a9d3d`, matching `origin/main`. GitHub Actions [run 53027913037](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53027913037) passed on that exact SHA. `.serena/` was not accessed.
+- **Source review** Save/delete actions use authenticated server-owned RPC calls and generic failures. The client wraps rejected actions; on failed save it keeps the dialog and entered values, and on failed delete it preserves the existing row without refreshing, showing retry feedback. No distinct defect reproduced.
+- **Focused tests** `npm exec vitest -- run src/features/progress/checkin-actions.test.ts src/features/progress/checkin-action-safety.test.ts src/features/progress/checkin-schemas.test.ts src/features/progress/components/progress-dashboard.test.ts` passed 19/19 across 4 files.
+- **Limits and next gates** Mocked tests do not prove live RPC rejection, owner isolation, or authenticated browser behavior. Disposable database/Auth, hosted operations, and owner decisions remain unresolved. No hosted service, production data, account, secret, or provider was accessed.
+
 # 2026-12-31 Recheck account-deletion recovery controls
 
 - **Checkout** Started from clean `main` at `cd9fd7108d7c815fae33777a4f9f6486f0100568`, matching `origin/main`. GitHub Actions [run 53027560309](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53027560309) passed for that exact SHA. `.serena/` was not accessed.

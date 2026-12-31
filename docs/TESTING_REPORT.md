@@ -1,5 +1,14 @@
 # Testing report
 
+## 2026-12-31 Recheck Progress check-in write recovery
+
+| Check | Result |
+| --- | --- |
+| Starting checkout and CI | Clean `main` at `a1322fb6160d0ea3444eea4cca9493ffca0a9d3d`, matching `origin/main`; GitHub Actions [run 53027913037](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53027913037) passed on the exact SHA. `.serena/` was not accessed. |
+| Source review | Save/delete use authenticated server-owned RPCs and generic errors. Rejected actions become retry feedback. Failed save retains the dialog values without refreshing; failed delete leaves the record displayed without refreshing. No distinct defect reproduced. |
+| Focused tests | `npm exec vitest -- run src/features/progress/checkin-actions.test.ts src/features/progress/checkin-action-safety.test.ts src/features/progress/checkin-schemas.test.ts src/features/progress/components/progress-dashboard.test.ts` passed 19/19 across 4 files. |
+| Limits | This is source/mocked evidence, not live RPC rejection, owner isolation, or signed-in browser proof. No hosted service, production data, account, secret, or provider was accessed. |
+
 ## 2026-12-31 Recheck account-deletion recovery controls
 
 | Check | Result |
