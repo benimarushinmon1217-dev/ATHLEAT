@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Durable AI quota access contract
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean main at 9f38d3d243ddcd838c5f0f2d32fe412d38eb22a0; fetched origin/main matched. Work was isolated on codex/ai-quota-rpc-contract. .serena/ was absent. |
+| Contract coverage | Added migration-source assertions for private RLS tables, bounded settings, auth.uid() identity, definer/search-path, atomic per-user upsert, and the authenticated-only public wrapper. No SQL defect was found. |
+| Focused tests | AI quota runtime and migration-contract suites passed 8/8. No database was contacted. |
+| npm run verify:release | Passed lint, typecheck, 561 tests across 108 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using CI's synthetic loopback Supabase values. |
+| Scope and remaining gate | No hosted Supabase, production data, or external provider was used. Effective hosted grants, quota behavior, and authenticated AI use remain unverified; the disposable local database/Auth stack is unavailable. |
+
 ## 2026-12-31 Meal-plan RPC access contracts
 
 | Check | Result |

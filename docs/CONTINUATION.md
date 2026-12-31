@@ -1,3 +1,11 @@
+# 2026-12-31 Durable AI quota access contract
+
+- **Checkout** Started from clean main at 9f38d3d243ddcd838c5f0f2d32fe412d38eb22a0; fetched origin/main matched. Work is isolated on codex/ai-quota-rpc-contract. .serena/ was absent and untouched.
+- **Finding and change** The durable AI quota caller had runtime tests and source review but no focused migration access contract. Added offline checks for private RLS tables, bounded settings, caller identity via auth.uid(), the security-definer helper with an empty search_path, per-user atomic upsert, and authenticated-only wrapper grants. No SQL source defect was found.
+- **Focused tests** The AI quota runtime and migration-contract suites passed 8/8. The migration was read only; no database was contacted.
+- **Release verification** npm run verify:release passed lint, typecheck, 561 tests across 108 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase settings. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Next** Effective hosted RPC grants, AI configuration, and authenticated journeys remain unverified. The workout-race migration and signed-in flows need an already available disposable Supabase/Auth stack; the latest recorded local check found no CLI or psql, no Docker containers, and a closed port 54321. Hosted schema reconciliation still requires protected backup/restore.
+
 # 2026-12-31 Meal-plan RPC access contracts
 
 - **Checkout** Started from clean main at 16448349e74e919fb55e448ec3bb21dd24eeca6b; fetched origin/main matched. Work is isolated on codex/meal-plan-rpc-contracts. .serena/ was absent and untouched.
