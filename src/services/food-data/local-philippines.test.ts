@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { rankFoodResults } from "@/features/nutrition/food-discovery";
 import { getFoodProviderDetail, searchFoodProviders } from "@/services/food-data";
 import { getLocalPhilippineFood, searchLocalPhilippineFoods } from "./local-philippines";
 
@@ -81,6 +82,28 @@ describe("Philippine home-cooked food references", () => {
     });
     expect(getLocalPhilippineFood("fnri-pork-adobo-vegetables")).toEqual(adobo);
     await expect(getFoodProviderDetail("local", "unknown")).rejects.toMatchObject({ status: 404 });
+  });
+
+  it.each([
+    ["white rice", "philfct-a020", "Cooked white rice"],
+    ["pork adobo", "fnri-pork-adobo-vegetables", "Pork adobo with vegetables"],
+  ])("ranks sourced home-cooked %s above a synthetic packaged match", (query, providerId, name) => {
+    const local = searchLocalPhilippineFoods(query).find((food) => food.providerId === providerId);
+    expect(local).toBeDefined();
+    const packaged = {
+      ...local!,
+      provider: "open_food_facts" as const,
+      providerId: `synthetic-${providerId}`,
+      name: query,
+      brand: "Synthetic test brand",
+    };
+
+    const ranked = rankFoodResults([packaged, local!], query, []);
+    expect(ranked.map(({ provider, providerId: id }) => [provider, id])).toEqual([
+      ["local", providerId],
+      ["open_food_facts", `synthetic-${providerId}`],
+    ]);
+    expect(ranked[0]).toMatchObject({ name, attribution: local!.attribution });
   });
 
   it("returns sourced chicken adobo and pork monggo portions", () => {

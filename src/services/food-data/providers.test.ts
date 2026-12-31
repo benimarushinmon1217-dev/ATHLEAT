@@ -543,6 +543,25 @@ describe("local Philippines food search", () => {
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
+  it("resumes distinct provider searches after the rate-limit cooldown expires", async () => {
+    vi.resetModules();
+    const { searchOpenFoodFacts: freshSearch } = await import("./open-food-facts");
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(json({ message: "temporarily limited" }, 429))
+      .mockResolvedValueOnce(json({ products: [] }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(freshSearch("cooldown recovery first fixture"))
+      .rejects.toMatchObject({ status: 429 });
+    await expect(freshSearch("cooldown recovery during fixture"))
+      .rejects.toMatchObject({ status: 429 });
+    expect(fetchMock).toHaveBeenCalledOnce();
+
+    await vi.advanceTimersByTimeAsync(60_000);
+    await expect(freshSearch("cooldown recovery after fixture")).resolves.toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("rejects distinct searches already queued when a provider rate limit starts", async () => {
     vi.resetModules();
     const { searchOpenFoodFacts: freshSearch } = await import("./open-food-facts");
@@ -583,8 +602,10 @@ describe("local Philippines food search", () => {
     vi.resetModules();
     const { searchOpenFoodFacts: freshSearch } = await import("./open-food-facts");
     const starts: number[] = [];
-    const fetchMock = vi.fn().mockImplementation(() => {
+    const searchTerms: string[] = [];
+    const fetchMock = vi.fn().mockImplementation((input: RequestInfo | URL) => {
       starts.push(Date.now());
+      searchTerms.push(new URL(String(input)).searchParams.get("search_terms") ?? "");
       return Promise.resolve(json({ products: [] }));
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -595,6 +616,7 @@ describe("local Philippines food search", () => {
     await vi.advanceTimersByTimeAsync(85_400);
     await firstSearches;
     expect(fetchMock).toHaveBeenCalledTimes(15);
+    expect(new Set(searchTerms).size).toBe(15);
     expect(starts.every((time, index) => index === 0 || time - starts[index - 1]! >= 6_100)).toBe(true);
 
     const controller = new AbortController();

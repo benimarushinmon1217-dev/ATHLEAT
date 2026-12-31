@@ -1,5 +1,16 @@
 # Testing report
 
+## 2026-12-31 Verify Philippines food discovery and mocked search pacing
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `6812c8dd8db93ba108cb538638ded31713b1e007`. `.serena/` was not accessed. |
+| Local food data and ranking | Confirmed sourced local cooked white rice and pork adobo recipe portions and nutrient values in `local-philippines.ts`. Added a ranking regression for both local foods above synthetic packaged matches. Existing tests verify local-first general search and explicit packaged Open Food Facts mode. No data defect was reproduced. |
+| Mocked provider pacing | Added checks for 15 distinct outgoing query terms separated by at least 6,100 ms and successful recovery after an internal 60,000 ms cooldown following a mocked 429. Existing cache, normalized duplicate/in-flight reuse, cancellation, and 429 queue coverage passed. The 6.1-second interval is an internal minimum only; mocks cannot prove the provider's external per-IP threshold or guarantee. No live Open Food Facts or USDA requests were made. |
+| Focused tests | `npm exec vitest -- run src/services/food-data/local-philippines.test.ts src/services/food-data/providers.test.ts src/features/nutrition/food-discovery.test.ts src/app/api/nutrition/search/route.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 74/74 across 5 files. |
+| Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 685 tests across 137 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Limits | `supabase` and `psql` are unavailable and Docker has no running containers. The workout set race migration was not applied or runtime-tested. No hosted service, production data, account, secret, or provider was accessed. |
+
 ## 2026-12-31 Refresh dependency security baseline
 
 | Check | Result |
