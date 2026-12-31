@@ -21,6 +21,8 @@ describe("workout routine migration contract", () => {
     expect(sql.match(/security invoker set search_path = ''/g)).toHaveLength(2);
     expect(sql).toContain("revoke all on function public.save_workout_routine(uuid, text, jsonb) from public, anon");
     expect(sql).toContain("revoke all on function public.start_workout_routine(uuid) from public, anon");
+    expect(sql).toContain("grant execute on function public.save_workout_routine(uuid, text, jsonb) to authenticated");
+    expect(sql).toContain("grant execute on function public.start_workout_routine(uuid) to authenticated");
   });
 
   it("starts a session and populates workouts, exercises, and sets in one function call", () => {

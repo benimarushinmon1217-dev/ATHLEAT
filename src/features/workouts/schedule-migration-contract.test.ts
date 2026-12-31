@@ -26,6 +26,8 @@ describe("workout schedule migration contract", () => {
     expect(hardening).toMatch(/create function athleat_private\.start_scheduled_workout[\s\S]*?security definer\s+set search_path = ''/);
     expect(hardening).toMatch(/create or replace function public\.start_scheduled_workout[\s\S]*?security invoker[\s\S]*?select athleat_private\.start_scheduled_workout/);
     expect(hardening).toContain("revoke all on function athleat_private.start_scheduled_workout(uuid) from public, anon, authenticated");
+    expect(hardening).toContain("revoke all on function public.start_scheduled_workout(uuid) from public, anon, authenticated");
+    expect(hardening).toContain("grant execute on function public.start_scheduled_workout(uuid) to authenticated");
   });
 
   it("locks the routine before the plan and rechecks ownership, timing and unlinked status", () => {

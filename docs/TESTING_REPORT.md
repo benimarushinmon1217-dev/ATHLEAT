@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Workout routine RPC execute grants
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `94fd02a199a62b8da759a4cdddf9078f487cf729`, matching `origin/main`; `.serena/` was absent and untouched. |
+| Contract coverage | Added assertions for authenticated execute grants on workout routine save/start and scheduled-workout start. The schedule wrapper must revoke from `PUBLIC`, `anon`, and `authenticated` before granting only `authenticated`; the private implementation stays unavailable to those app roles. No SQL source defect was found. |
+| Focused tests | `npm run test -- src/features/workouts/routine-migration-contract.test.ts src/features/workouts/schedule-migration-contract.test.ts` passed 8/8. No database was contacted. |
+| `npm run verify:release` | Passed lint, typecheck, 561 tests across 108 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. |
+| Scope and remaining gate | No hosted Supabase, production data, or external provider was used. `supabase` and `psql` are unavailable, Docker reports no running containers, and `127.0.0.1:54321` refuses connections; live migration/Auth behavior remains blocked. |
+
 ## 2026-12-31 Account deletion RPC execution contract
 
 | Check | Result |
@@ -8,6 +18,7 @@
 | Contract coverage | Added assertions that the request, cancellation, and purge routines use `SECURITY DEFINER` with an empty `search_path`; purge revokes execute from `PUBLIC`, `anon`, and `authenticated` before granting only `service_role`. Existing checks retain caller scoping, service-role enforcement, 50-row skip-locked batch, and deletion order. No SQL source defect was found. |
 | Focused tests | `npm run test -- src/features/account/account-deletion-migration-contract.test.ts` passed 3/3. No database was contacted. |
 | `npm run verify:release` | Passed lint, typecheck, 561 tests across 108 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks with CI's synthetic loopback Supabase values. |
+| GitHub CI | Run [52909640081](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52909640081) passed `npm ci` and `npm run verify:release` on commit `94fd02a`. |
 | Scope and remaining gate | No hosted Supabase, production data, or external provider was used. `supabase` and `psql` are unavailable, Docker reports no running containers, and `127.0.0.1:54321` refuses connections, so live migration/Auth checks remain blocked. Hosted schema reconciliation still needs protected backup/restore. |
 
 ## 2026-12-31 Durable AI quota access contract
