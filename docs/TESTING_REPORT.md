@@ -8,6 +8,7 @@
 | Change | Unavailable favorite foods now use `role="alert"`; normal available and empty states remain unchanged. |
 | Focused test | `npm run test -- src/features/nutrition/components/favorite-foods.test.ts` passed 1/1. |
 | `npm run verify:release` | Passed lint, typecheck, 619 tests across 127 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
+| GitHub CI | Run [52934058563](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52934058563) passed `npm ci` and `npm run verify:release` on `2ea556f`. |
 | Scope and remaining gate | No database or hosted service was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists. |
 
 ## 2026-12-31 Announce account deletion status failures promptly
