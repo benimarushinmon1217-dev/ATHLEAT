@@ -20,4 +20,17 @@ describe("profile wizard step navigation", () => {
     expect(source).toMatch(/disabled=\{isContinuing \|\| isPending/);
     expect(source).toMatch(/aria-live="polite"[\s\S]*aria-atomic="true"/);
   });
+
+  it("shows retry feedback for a rejected save inside the pending transition", () => {
+    const onSubmit = source.slice(
+      source.indexOf("async function onSubmit("),
+      source.indexOf("function displayWeight(", source.indexOf("async function onSubmit(")),
+    );
+
+    expect(onSubmit).toContain("startTransition(async () => {");
+    expect(onSubmit).toContain("await runProfileSaveSafely(() =>");
+    expect(onSubmit).toContain("saveProfileAndGoals(formValues)");
+    expect(onSubmit).toContain("if (!result.ok) {");
+    expect(onSubmit).toContain("setFeedback(result.error");
+  });
 });

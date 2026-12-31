@@ -11,6 +11,7 @@ import {
   type ActivityLevel,
   type GoalType,
 } from "@/domain/goals/nutrition-targets";
+import { runProfileSaveSafely } from "@/features/profile/action-safety";
 import { saveProfileAndGoals } from "@/features/profile/actions";
 import { getEmptyProfileFormValues } from "@/features/profile/defaults";
 import type { ProfileFormValues } from "@/features/profile/form-types";
@@ -224,7 +225,9 @@ export function ProfileWizard({
   async function onSubmit(formValues: ProfileFormValues) {
     setFeedback("");
     startTransition(async () => {
-      const result = await saveProfileAndGoals(formValues);
+      const result = await runProfileSaveSafely(() =>
+        saveProfileAndGoals(formValues),
+      );
       if (!result.ok) {
         setFeedback(result.error ?? "Your profile could not be saved.");
         return;
