@@ -1,3 +1,11 @@
+# 2026-12-31 Patch vulnerable js-yaml dependency
+
+- **Checkout** Continued on clean `main` at `ce83b8ce29c08f59ba08addf6f8771a635b46a0f`; `.serena/` was absent and untouched.
+- **Finding and change** A full `npm audit` found one high-severity uncontrolled-resource-consumption advisory affecting the locked, dev-only `js-yaml` 4.3.2 dependency of `@eslint/eslintrc`. Updated only the `package-lock.json` resolution to compatible `js-yaml` 4.3.3; `package.json` and direct dependencies are unchanged.
+- **Dependency audit** `npm audit --no-fund` passed with 0 vulnerabilities after the update; `npm explain js-yaml` confirms the resolved version is 4.3.3.
+- **Release verification** `npm run verify:release` passed lint, typecheck, 575 tests across 114 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using CI's synthetic loopback Supabase values. Live Supabase, Auth, and external-provider stages were skipped.
+- **Scope and next gate** No application source or production dependency changed, and no database or hosted service was contacted. Disposable local Supabase/Auth integration and effective hosted grants remain blocked.
+
 # 2026-12-31 Profile and goal-history access contract
 
 - **Checkout** Continued on `main` at `397715d6cffc5670723f762d3db0718062f13e55`, matching `origin/main`; the only pending source change was this focused contract test. `.serena/` was absent and untouched.
