@@ -4,6 +4,7 @@
 - **Finding and change** A valid new text search or barcode lookup cleared the results but left the previous local/custom food selected and still confirmable. Both valid request paths now clear the previous selection. A too-short search and invalid barcode keep the current selection; provider cache, deduplication, and rate limits are unchanged.
 - **Focused test** `npm run test -- src/features/nutrition/components/nutrition-layout.test.ts` passed 18/18. The source contract covers both lookup types and verifies the selection reset happens only after input validation.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 611 tests across 124 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **GitHub CI** Run [52929885274](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52929885274) passed `npm ci` and `npm run verify:release` on `dfd8882`.
 - **Scope and next gate** No database, hosted service, production data, or provider was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists.
 
 # 2026-12-31 Scheduled ATHLEAT Cloud run handoff blocker
