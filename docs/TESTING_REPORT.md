@@ -1,3 +1,10 @@
+## 2027-01-01 Exercise Nutrition search and logging draft
+
+- **Checkout** Clean `main` at `86bee5d962afd8d9c23cb35545ac3f84160ee13f`, matching `origin/main`.
+- **Loopback browser evidence** A temporary public harness rendered the actual `NutritionTracker` with fixed synthetic props and intercepted every Nutrition search/detail request locally. Search for rice returned one result; a subsequent egg search replaced it. Selecting rice showed its 90 g detail default; after changing the draft to 180 g and `snack`, selecting egg replaced the selection and used its own 50 g default while retaining `snack` and the historical date `2026-12-30`. A mocked 503 for beans cleared the stale egg selection; retry returned beans at its 120 g detail default and kept the same date/category.
+- **Focused source test** `npm run test -- src/features/nutrition/components/nutrition-layout.test.ts` passed 23/23.
+- **Limits and cleanup** The browser harness did not submit “Confirm and log food”, so this is UI draft evidence only, not persistence or Auth/RLS verification. No external origin, provider, hosted service, database, production data, or secret was accessed. Temporary route, harness, and auth exception were removed and the local server stopped. No app defect or lasting source change was found.
+
 ## 2027-01-01 Recheck Nutrition thumbnail failure and dev startup
 
 - **Checkout** Clean `main` at `44926496d92e58ea571f5f34f2d38932c26d6b71`, matching `origin/main`.
