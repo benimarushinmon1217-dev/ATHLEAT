@@ -4,6 +4,7 @@
 - **Finding and change** The workout tracker reported both action errors and successes through a single status message. Start/edit and weight-unit failures, custom-exercise failures, and exercise-reorder failures now use `role="alert"`. Success messages remain statuses; set-save failure feedback continues using its local alert.
 - **Focused test** `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 10/10. The source contract checks alert/error and success/status paths.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 620 tests across 127 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **GitHub CI** Run [52934901580](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52934901580) passed `npm ci` and `npm run verify:release` on `56f33f0`.
 - **Scope and next gate** No database, hosted service, production data, or provider was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists.
 
 # 2026-12-31 Announce unavailable nutrition favorites promptly
