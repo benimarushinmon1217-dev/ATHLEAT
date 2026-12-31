@@ -4,6 +4,7 @@
 - **Finding and change** Routine builder and training schedule feedback covered both operation failures and successes but always used `role="status"`. Returned errors and thrown request failures now use `role="alert"`; success confirmations remain statuses. Missing template exercises also use an alert.
 - **Focused test** `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 9/9. The source contract checks returned and thrown failures, success status, and the unavailable-template case.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 617 tests across 126 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **GitHub CI** Run [52932557484](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52932557484) passed `npm ci` and `npm run verify:release` on `efbfee0`.
 - **Scope and next gate** No database, hosted service, production data, or provider was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists.
 
 # 2026-12-31 Announce dashboard load failures promptly
