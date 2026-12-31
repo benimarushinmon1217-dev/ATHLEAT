@@ -1511,6 +1511,16 @@
 - **Not verified** Authenticated screens could not be inspected in a signed-in session; the browser pass did not render every theme or emulate reduced-motion. No authenticated data was changed.
 # Continuation
 
+## 2027-01-01 Launch disclosure audit and release recheck
+
+- **Checkout** Clean `main` at `b87b8669a4e62ce3c7157b129d661743de85f557`, matching `origin/main`; `.serena/` was not accessed.
+- **Source audit** `README.md` says the public repository has no license file or metadata and the owner has not selected a license. No public privacy, terms, support, or contact route/file was found in the app/docs filename scan. The internal `docs/PRIVACY_DATA_MAP.md` explicitly is not a public policy and does not establish production provider, hosting, email, backup, or log retention. Account deletion has a seven-day recovery interval and depends on an externally configured scheduler; actual purge timing is not guaranteed by repository source.
+- **Owner decisions still required** Choose/approve the code license; provide a service/privacy contact; approve and publish privacy, terms, data retention/deletion, and AI data-sharing notices; confirm jurisdiction and service/provider configurations/retention. Open Food Facts production use also requires completing the README-linked API usage form and resolving applicable ODbL/attribution obligations. No legal copy or license was selected or added.
+- **Source-supported disclosures** README documents the optional OpenAI flow and data categories sent for Intelligence, client-memory-only conversations, and unverified meal estimates. Nutrition logs render each saved source attribution. These facts do not establish live provider settings, user consent, or third-party retention.
+- **Technical gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 705 tests across 142 files, Next.js 16.5.3 production build, 4/4 disposable-runner guard tests, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and provider checks were skipped.
+- **Database blocker** Supabase CLI/psql and an available disposable local database remain unavailable per the current environment check; no database, hosted service, production data, provider, or secret was accessed.
+- **Next gate** The next executable technical gate is migration `20261230110000_protect_completed_workout_set_races.sql` against an already available disposable local Supabase database with synthetic accounts. Public launch remains blocked on the owner decisions above and verified production operations/retention settings.
+
 ## 2026-12-28 local-first Filipino food search
 
 - **Implemented on `feature/local-first-ph-food-search`** Added DOST-FNRI home-cooked references for chicken adobo with egg (268 kcal, P 28 g, C 11.8 g, F 12.1 g per 180 g serving) and pork monggo made with white kidney beans (264 kcal, P 19.4 g, C 16.6 g, F 13.4 g per 255 g serving). See the [DOST-FNRI recipe booklet](https://ddb.gov.ph/wp-content/uploads/2023/01/healthy_recipes_for_PWUDs-min.pdf), printed pages 122 and 92. Existing white rice and pork adobo entries remain.

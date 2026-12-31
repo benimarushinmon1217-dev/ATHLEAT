@@ -1,3 +1,14 @@
+## 2027-01-01 Launch disclosure audit and release recheck
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `b87b8669a4e62ce3c7157b129d661743de85f557`, matching `origin/main`; `.serena/` was not accessed. |
+| Ownership and public routes | README confirms no license file/metadata and no owner-selected license. No public privacy, terms, support, or contact route/file was found in the source/docs scan. No legal text or license was added. |
+| Privacy/data source review | `docs/PRIVACY_DATA_MAP.md` labels itself an internal inventory, not a public privacy policy. Source documents optional OpenAI data flows and client-memory-only conversations; Nutrition renders saved attribution. The seven-day deletion recovery and external purge scheduler are described, but exact deletion completion and provider/hosting/email/backup/log retention are not established. |
+| Launch blockers | Owner must choose/approve license and jurisdiction, provide a service/privacy contact, approve public privacy/terms/retention/deletion and AI-sharing disclosures, and confirm production provider/hosting/email/backup/log settings. Open Food Facts production use also needs its documented API usage form and an owner decision on ODbL/attribution obligations. |
+| `npm run verify:release` | Passed lint, typecheck, 705 tests across 142 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback-only public Supabase placeholders. |
+| Skipped gates | Runner skipped live Supabase, authenticated browser, and external providers. No hosted service, production data, provider, or secret was accessed. Disposable local database/CLI remains unavailable. |
+
 ## 2027-01-01 Public, PWA, and callback readiness
 
 | Check | Result |
