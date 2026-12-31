@@ -1,4 +1,4 @@
-## 2027-01-01 Public-route and PWA browser smoke
+## 2027-01-01 Public, PWA, and callback readiness
 
 | Check | Result |
 | --- | --- |
@@ -8,6 +8,7 @@
 | Additional Chromium check | 36 public layouts across 320/390/768/1280 px and three themes; 7 protected-route unauthenticated redirects; ATHLEAT manifest, favicon, and 192/512 icons. Result: 0 console errors, 0 page errors, 0 unexpected failed requests, and 0 non-loopback requests allowed. `ERR_ABORTED` from expected navigation cancellation was excluded. |
 | Production HTTP smoke | `node tests/integration/production-http-smoke.mjs` passed all 25 checks: public login/forgot/reset/callback responses, protected redirects, unauthenticated APIs, cron method/auth gate, manifest, offline page, service worker, favicon, and both icon sizes. |
 | PWA runtime | `tests/e2e/pwa-offline-local.mjs` passed. Additional loopback-only Playwright verified active/controller state, ATHLEAT manifest and 192/512 icons, offline fallback on `/register`, and an update activation using a harmless query-versioned service-worker response. After `GET /api/account/export?kind=account` returned 401 with `private, no-store`, Cache Storage contained only `/offline.html`. No non-loopback request was allowed. |
+| Auth callback source and tests | Confirmed safe-relative target filtering, 2,048-character code bound before Supabase initialization, generic failure redirect, and `private, no-store` on callback redirects. `npm run test -- src/app/auth/callback/route.test.ts src/lib/auth/route-policy.test.ts` passed 20/20 with mocked Supabase. No Auth exchange was performed. |
 | Outcome and limits | No reproducible public UI/PWA defect was found and no app code changed. Auth forms were not submitted; no real account, hosted Supabase, external provider, or production data was accessed. The API test was unauthenticated, so it does not establish behavior for a signed-in private response. Effective RLS, migration concurrency, and live deployment state remain unverified. |
 | Exact-SHA CI | GitHub Actions [run 53046160668](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53046160668) passed `npm run verify:release` on `911daac0d2eb2e0a2908d69512642e259966dd8c`. |
 
