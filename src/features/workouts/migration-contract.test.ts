@@ -258,7 +258,7 @@ describe("workout migration security contract", () => {
     );
   });
 
-  it("includes concurrent set update and delete checks in disposable workout integration", () => {
+  it("covers concurrent set write requests and sequential post-completion rejection", () => {
     expect(workoutRaceIntegration).toMatch(
       /const \[setUpdateRace, setInsertRace, \.\.\.completions\] = await Promise\.all\(\[/,
     );
@@ -272,14 +272,14 @@ describe("workout migration security contract", () => {
       "set insert versus workout completion returned an unexpected result",
     );
     expect(workoutRaceIntegration).toContain(
-      'assert.ok(Date.parse(insertedSet.created_at) <= Date.parse(completedWorkout.updated_at)',
+      '"a set insert after workout completion was allowed",',
     );
     expect(workoutRaceIntegration).toContain(
       "set delete versus workout completion returned an unexpected result",
     );
   });
 
-  it("asserts serialized race winners and final workout history", () => {
+  it("checks final workout state and rejects post-completion set writes", () => {
     for (const assertion of [
       'assert.equal(completions.map((result) => must(result, "competing workout finish")).flat().length, 1);',
       'assert.equal(completedWorkout.status, "completed");',

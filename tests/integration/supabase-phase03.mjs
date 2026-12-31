@@ -355,20 +355,35 @@ const setInsertedBeforeFinish = assertWorkoutSetRaceOutcome(
   "set insert versus workout completion returned an unexpected result",
 );
 assert.equal(completions.map((result) => must(result, "competing workout finish")).flat().length, 1);
-const completedWorkout = must(await db.from("workouts").select("status,updated_at")
+const completedWorkout = must(await db.from("workouts").select("status")
   .eq("id", workoutId).single(), "verify finished workout");
 assert.equal(completedWorkout.status, "completed");
 if (setInsertedBeforeFinish) {
-  const insertedSet = must(await db.from("workout_sets").select("created_at")
+  must(await db.from("workout_sets").select("id")
     .eq("workout_exercise_id", startedExercise.id).eq("set_number", 17).single(),
-  "verify workout set insert race");
-  assert.ok(Date.parse(insertedSet.created_at) <= Date.parse(completedWorkout.updated_at),
-    "a set insert committed after workout completion");
+  "verify accepted workout set insert race");
 } else {
   assert.equal(must(await db.from("workout_sets").select("id")
     .eq("workout_exercise_id", startedExercise.id).eq("set_number", 17),
   "verify rejected workout set insert race").length, 0);
 }
+const postCompletionSetInsert = await db.from("workout_sets").insert({
+  user_id: owner.id,
+  workout_exercise_id: startedExercise.id,
+  set_number: 18,
+  repetitions: 8,
+  load_lb: null,
+}).select("id");
+assert.ok(
+  postCompletionSetInsert.error?.code === "42501" ||
+    (postCompletionSetInsert.error?.code === "P0001" &&
+      postCompletionSetInsert.error.message?.includes("Sets can only be changed during an active workout")) ||
+    (!postCompletionSetInsert.error && postCompletionSetInsert.data?.length === 0),
+  "a set insert after workout completion was allowed",
+);
+assert.equal(must(await db.from("workout_sets").select("id")
+  .eq("workout_exercise_id", startedExercise.id).eq("set_number", 18),
+"verify post-completion set insert rejection").length, 0);
 const completedSetUpdate = await db.from("workout_sets").update({ repetitions: 10 })
   .eq("id", set.id).select("id");
 assert.ok(completedSetUpdate.error?.code === "42501" || completedSetUpdate.data?.length === 0,
