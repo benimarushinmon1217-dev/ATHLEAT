@@ -48,4 +48,23 @@ describe("workout rest timer store", () => {
       durationSeconds: 90,
     });
   });
+
+  it("keeps a timer usable when browser session storage throws", () => {
+    const dispatchEvent = vi.fn();
+    vi.stubGlobal("window", {
+      sessionStorage: {
+        getItem: () => { throw new Error("storage unavailable"); },
+        setItem: () => { throw new Error("storage unavailable"); },
+        removeItem: () => { throw new Error("storage unavailable"); },
+      },
+      dispatchEvent,
+    });
+
+    startWorkoutRest("blocked-storage", 60, 1_000);
+    finishWorkoutRest("blocked-storage", 61_000);
+    finishWorkoutRest("blocked-storage", 61_000);
+
+    expect(dispatchEvent).toHaveBeenCalledTimes(2);
+    writeWorkoutRest("blocked-storage", null);
+  });
 });
