@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Announce routine and schedule failures promptly
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Continued from clean `main` at `a20a331b3bb4bd986ed8c285aaf009fb44153512`, matching `origin/main`; the starting docs-only CI run [52931897028](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52931897028) passed. `.serena/` was not changed. |
+| Change | Returned and thrown workout routine/schedule action errors now use `role="alert"`; success confirmations remain statuses. The unavailable-template error also uses an alert. |
+| Focused test | `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 9/9. |
+| `npm run verify:release` | Passed lint, typecheck, 617 tests across 126 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks using synthetic loopback Supabase values. Live Supabase, authenticated browser, and external providers were skipped. |
+| Scope and remaining gate | No database or hosted service was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists. |
+
 ## 2026-12-31 Announce dashboard load failures promptly
 
 | Check | Result |

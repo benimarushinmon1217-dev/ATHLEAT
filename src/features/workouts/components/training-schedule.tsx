@@ -21,6 +21,7 @@ const statusText = {
   missed: "Missed",
   rest: "Rest day",
 };
+type ScheduleFeedback = { message: string; role: "status" | "alert" };
 
 function dayLabel(date: string) {
   return new Intl.DateTimeFormat("en-US", {
@@ -46,7 +47,7 @@ export function TrainingSchedule({
   const router = useRouter();
   const scheduleRef = useRef<HTMLDetailsElement>(null);
   const [pending, startTransition] = useTransition();
-  const [feedback, setFeedback] = useState("");
+  const [feedback, setFeedback] = useState<ScheduleFeedback | null>(null);
   const [moveId, setMoveId] = useState<string>();
   const summary = summarizeWorkoutSchedule(entries);
   const byDate = new Map(entries.map((entry) => [entry.local_date, entry]));
@@ -68,18 +69,21 @@ export function TrainingSchedule({
 
   function run(task: () => Promise<{ error?: string }>, success: string, targetEntryId?: string) {
     startTransition(async () => {
-      setFeedback("");
+      setFeedback(null);
       try {
         const result = await task();
         if (result.error) {
-          setFeedback(result.error);
+          setFeedback({ message: result.error, role: "alert" });
           return;
         }
         if (targetEntryId && targetEntryId === moveId) setMoveId(undefined);
-        setFeedback(success);
+        setFeedback({ message: success, role: "status" });
         router.refresh();
       } catch {
-        setFeedback("Training is temporarily unavailable. Check your connection and try again.");
+        setFeedback({
+          message: "Training is temporarily unavailable. Check your connection and try again.",
+          role: "alert",
+        });
       }
     });
   }
@@ -114,7 +118,7 @@ export function TrainingSchedule({
           {weekOffset !== 0 && <Link className={action} href={`/workouts?period=${period}#training-schedule`}>This week</Link>}
           {weekOffset < 53 && <Link className={action} href={`/workouts?period=${period}&scheduleWeek=${weekOffset + 1}#training-schedule`}>Next week</Link>}
         </nav>
-      <p role="status" className="text-sm text-muted-foreground">{feedback}</p>
+      {feedback && <p role={feedback.role} className="text-sm text-muted-foreground">{feedback.message}</p>}
       <ul className="divide-y divide-border">
         {days.map((date) => {
           const entry = byDate.get(date);

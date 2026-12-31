@@ -13,6 +13,7 @@ import { workoutTemplates, type RoutineExerciseInput } from "../routine-schema";
 
 const fieldClass = "min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-foreground";
 const buttonClass = "min-h-11 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground hover:bg-accent disabled:opacity-50";
+type RoutineFeedback = { message: string; role: "status" | "alert" };
 
 function newExercise(source: RoutineExerciseInput["source"], exerciseId: string): RoutineExerciseInput {
   return { source, exerciseId, setCount: 3, repetitions: 8, load: null, restSeconds: 90 };
@@ -37,7 +38,7 @@ export function RoutineBuilder({
   const [category, setCategory] = useState("");
   const [equipment, setEquipment] = useState("");
   const [exercises, setExercises] = useState<RoutineExerciseInput[]>([]);
-  const [feedback, setFeedback] = useState("");
+  const [feedback, setFeedback] = useState<RoutineFeedback | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string>();
   const options = [
     ...library.map(({ id, name, category, equipment }) => ({ id, name, category, equipment, source: "library" as const })),
@@ -78,7 +79,7 @@ export function RoutineBuilder({
         restSeconds: exercise.rest_seconds,
       }];
     }));
-    setFeedback("");
+    setFeedback(null);
   }
 
   function move(index: number, direction: -1 | 1) {
@@ -97,19 +98,22 @@ export function RoutineBuilder({
   }
 
   function run(action: () => Promise<{ error?: string }>, message: string, onSuccess?: () => void) {
-    setFeedback("");
+    setFeedback(null);
     startTransition(async () => {
       try {
         const result = await action();
         if (result.error) {
-          setFeedback(result.error);
+          setFeedback({ message: result.error, role: "alert" });
           return;
         }
         onSuccess?.();
-        setFeedback(message);
+        setFeedback({ message, role: "status" });
         router.refresh();
       } catch {
-        setFeedback("Training is temporarily unavailable. Check your connection and try again.");
+        setFeedback({
+          message: "Training is temporarily unavailable. Check your connection and try again.",
+          role: "alert",
+        });
       }
     });
   }
@@ -125,7 +129,7 @@ export function RoutineBuilder({
         </span>
       </summary>
       <div className="mt-4 space-y-4">
-      <p role="status" className="text-sm text-muted-foreground">{feedback}</p>
+      {feedback && <p role={feedback.role} className="text-sm text-muted-foreground">{feedback.message}</p>}
       {routines.length > 0 && (
         <ul className="divide-y divide-border">
           {routines.map((routine) => (
@@ -167,13 +171,13 @@ export function RoutineBuilder({
               if (!template) return;
               const matches = template.slugs.map((slug) => library.find((exercise) => exercise.slug === slug));
               if (matches.some((exercise) => !exercise)) {
-                setFeedback("Some exercises in this template are unavailable.");
+                setFeedback({ message: "Some exercises in this template are unavailable.", role: "alert" });
                 return;
               }
               setEditingId(undefined);
               setName(template.name);
               setExercises(matches.flatMap((exercise) => exercise ? [newExercise("library", exercise.id)] : []));
-              setFeedback("");
+              setFeedback(null);
             }}>
               <option value="">Select a template</option>
               {workoutTemplates.map((template) => <option key={template.name}>{template.name}</option>)}

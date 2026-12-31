@@ -1,3 +1,11 @@
+# 2026-12-31 Announce routine and schedule failures promptly
+
+- **Checkout** Continued from clean `main` at `a20a331b3bb4bd986ed8c285aaf009fb44153512`, matching `origin/main`; the starting docs-only CI run [52931897028](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52931897028) passed. `.serena/` was not changed.
+- **Finding and change** Routine builder and training schedule feedback covered both operation failures and successes but always used `role="status"`. Returned errors and thrown request failures now use `role="alert"`; success confirmations remain statuses. Missing template exercises also use an alert.
+- **Focused test** `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 9/9. The source contract checks returned and thrown failures, success status, and the unavailable-template case.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 617 tests across 126 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **Scope and next gate** No database, hosted service, production data, or provider was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists.
+
 # 2026-12-31 Announce dashboard load failures promptly
 
 - **Checkout** Continued from clean `main` at `39f1aaf3fd4fb3613eb6c92fabbabe0e7e3f2fcb`, matching `origin/main`; the starting docs-only CI run [52931110440](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52931110440) passed. `.serena/` was not changed.

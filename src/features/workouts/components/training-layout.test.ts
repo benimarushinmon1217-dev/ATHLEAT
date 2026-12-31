@@ -56,6 +56,21 @@ describe("training page layout", () => {
     expect(setEditor).toContain('report("The request could not be confirmed. Check your connection and try again.")');
   });
 
+  it("announces routine and schedule action failures as alerts but keeps successes polite", () => {
+    const schedule = readSource("training-schedule.tsx").replace(/\r\n/g, "\n");
+    const routines = readSource("routine-builder.tsx").replace(/\r\n/g, "\n");
+
+    expect(schedule).toContain('setFeedback({ message: result.error, role: "alert" });');
+    expect(schedule).toContain('setFeedback({ message: success, role: "status" });');
+    expect(schedule).toContain('message: "Training is temporarily unavailable. Check your connection and try again.",\n          role: "alert",');
+    expect(schedule).toContain('role={feedback.role} className="text-sm text-muted-foreground">{feedback.message}</p>');
+    expect(routines).toContain('setFeedback({ message: result.error, role: "alert" });');
+    expect(routines).toContain('setFeedback({ message, role: "status" });');
+    expect(routines).toContain('message: "Training is temporarily unavailable. Check your connection and try again.",\n          role: "alert",');
+    expect(routines).toContain('setFeedback({ message: "Some exercises in this template are unavailable.", role: "alert" });');
+    expect(routines).toContain('role={feedback.role} className="text-sm text-muted-foreground">{feedback.message}</p>');
+  });
+
   it("locks custom exercise fields while creation is pending", () => {
     const source = readSource("workout-tracker.tsx").replace(/\r\n/g, "\n");
     const customExercise = source.slice(source.indexOf("function CustomExerciseForm("), source.indexOf("\nfunction RestTimer("));
