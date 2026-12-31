@@ -147,7 +147,7 @@ export function SavedMeals({
           )}
         </div>
       ) : (
-        <p className="mt-3 text-sm text-muted-foreground">Saved meals are temporarily unavailable.</p>
+        <p role="alert" className="mt-3 text-sm text-muted-foreground">Saved meals are temporarily unavailable.</p>
       )}
       <details className="mt-4 rounded-lg border border-border p-3">
         <summary className="min-h-10 cursor-pointer font-medium">Copy a logged meal</summary>

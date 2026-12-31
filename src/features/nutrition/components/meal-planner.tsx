@@ -142,7 +142,7 @@ export function MealPlanner({
       <h2 id="meal-planner" className="text-xl font-semibold">Meal planner</h2>
       <p className="mt-1 text-sm text-muted-foreground">Review meals still planned alongside food already logged for the selected date.</p>
       {message && <p className="mt-3 text-sm" role={message.error ? "alert" : "status"}>{message.text}</p>}
-      {!available ? <p className="mt-3 text-sm text-muted-foreground">Meal planning is temporarily unavailable.</p> : (
+      {!available ? <p role="alert" className="mt-3 text-sm text-muted-foreground">Meal planning is temporarily unavailable.</p> : (
         <>
           <nav aria-label="Meal planning dates" className="mt-3 flex flex-wrap items-center gap-3 text-sm">
             {previousDate >= firstMealPlanDate && <Link href={plannerLink(previousDate)} className="flex min-h-11 items-center underline">Previous day</Link>}

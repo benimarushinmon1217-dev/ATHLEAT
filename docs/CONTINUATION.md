@@ -1,3 +1,12 @@
+# 2026-12-31 Announce unavailable saved meals and planner promptly
+
+- **Checkout** Continued from clean `main` at `6d1ad9641cdb11f288b84cd87b3eef27c4cb3282`, matching `origin/main`; the starting docs-only CI run [52938559111](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52938559111) passed. `.serena/` was not changed.
+- **Finding and change** Failed saved-meal and meal-plan data loads rendered plain paragraphs. Both unavailable-state messages now use `role="alert"`.
+- **Focused test** `npm run test -- src/features/nutrition/components/data-availability.test.ts` passed 2/2 with server-rendered assertions for both unavailable states.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 624 tests across 128 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped.
+- **GitHub CI** Pending on the code commit.
+- **Scope and next gate** No hosted service or production data was accessed. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists.
+
 # 2026-12-31 Announce unavailable workout schedule and routines promptly
 
 - **Checkout** Continued from clean `main` at `f62c01242d931433638f87e8395ced141f7afcf6`, matching `origin/main`; the starting docs-only CI run [52937772233](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52937772233) passed. `.serena/` was not changed.
