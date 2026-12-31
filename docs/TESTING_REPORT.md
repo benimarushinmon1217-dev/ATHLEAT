@@ -1,5 +1,13 @@
 # Testing report
 
+## 2026-12-31 Current dependency advisory audit
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `845b4393cf709b48f6c88d17e9a75358eeeaf3b6`, matching `origin/main`; the preceding docs-only CI run [52936045200](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/52936045200) passed. `.serena/` was not changed. |
+| `npm audit --no-fund` | Passed with 0 vulnerabilities. No package install or lockfile change was performed. |
+| Scope and remaining gate | No hosted database was contacted. The workout completion race migration remains blocked until an already available disposable local Supabase stack exists. |
+
 ## 2026-12-31 Announce nutrition tracker failures promptly
 
 | Check | Result |
