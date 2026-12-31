@@ -5,6 +5,7 @@
 - **Focused tests** `npm exec vitest -- run src/features/account/data-export.test.ts src/features/account/downloads.test.ts src/app/api/account/export/route.test.ts` passed 23/23 across 3 files.
 - **Limits and next gate** Mocks do not prove authenticated RLS or an actual download in browser storage. No account was accessed and no export data was generated. No hosted service, production data, secret, or provider was accessed.
 - **Report commit CI** Report commit `64fd186a75b640bfa1a432428ebcc49caca0750f` passed GitHub Actions [run 53039029287](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53039029287) on that exact SHA.
+- **Latest report commit CI** Report follow-up `e1adf28fcad01ec8c4d3d786c1bfedc06a1bb5ee` passed GitHub Actions [run 53039198452](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53039198452) on that exact SHA.
 
 # 2026-12-31 Review calendar and dashboard query indexes
 
