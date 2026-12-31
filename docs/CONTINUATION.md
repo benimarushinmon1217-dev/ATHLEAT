@@ -1,3 +1,11 @@
+# 2026-12-31 Recheck workout set race migration
+
+- **Checkout** Continued on clean `main` at `7b30da3657b5e0a3816ec6e63977507fe0de9107`, matching `origin/main`. `.serena/` was not accessed.
+- **Source review** Rechecked `20261230110000_protect_completed_workout_set_races.sql`: the trigger locks the parent workout reached through the original set owner/exercise before checking active status; it bypasses deeper cascade triggers and rejects set owner/exercise changes. No source issue was reproduced.
+- **Focused tests** `npm exec vitest -- run src/features/workouts/completed-set-race-migration-contract.test.ts` passed 4/4.
+- **Runtime blocker** `supabase` and `psql` are unavailable and loopback port 54321 is closed. Therefore the migration and concurrent update/delete behavior were not applied or tested. Use only an already available disposable local Supabase database with synthetic accounts; no installation or hosted access was attempted.
+- **Limits** Source assertions are not transaction/concurrency evidence. No application code changed; no hosted service, production data, account, secret, or provider was accessed.
+
 # 2026-12-31 Recheck account export boundaries
 
 - **Checkout** Continued from clean `main` at `f371159c67ea661f25babc89d257c568c3616a09`, matching `origin/main`. `.serena/` was not accessed.
