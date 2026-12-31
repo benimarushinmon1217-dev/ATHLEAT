@@ -1,3 +1,11 @@
+# 2026-12-31 Guard workout trigger privilege scope
+
+- **Checkout** Continued from clean `main` at `e527eb36d0eeae9ba23f0a59fb24acac1bef1567`, matching `origin/main`; `.serena/` was not accessed.
+- **Safe improvement** The workout set race migration's contract covered locking, active status, cascade handling, and immutable set links, but did not guard the trigger function's privilege scope. Added a focused assertion that the function does not declare `SECURITY DEFINER`, preserving PostgreSQL's default invoker behavior and avoiding accidental privilege widening in this owner-sensitive trigger.
+- **Checks** Focused `npm run test -- src/features/workouts/completed-set-race-migration-contract.test.ts` passed 5/5. With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 705 tests across 142 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. The runner skipped live Supabase, authenticated browser, and external-provider checks.
+- **Database blocker** `supabase` and `psql` are unavailable; Docker is installed but has no running containers, and loopback port 54321 is closed. The migration and its concurrent set update/delete integration were not run. No tools were installed and no hosted service or production data was accessed.
+- **Next gate** Apply and exercise `20261230110000_protect_completed_workout_set_races.sql` only when an already available disposable local Supabase database with synthetic accounts is present. Hosted Auth/AI/provider settings, authenticated mobile journeys, production scheduler, and owner license/support/privacy decisions remain unresolved.
+
 # 2026-12-31 Recheck tab icon branding
 
 - **Checkout** Rechecked clean `main` at `9d7f040b265dbfd078282014f4ae3fb08ea64660`, matching `origin/main`. `.serena/` was not accessed.

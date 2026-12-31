@@ -31,6 +31,15 @@ describe("completed workout set race migration contract", () => {
     );
   });
 
+  it("keeps the trigger function invoker-scoped", () => {
+    const functionDefinition = raceMigration.match(
+      /create or replace function public\.keep_completed_workout_recorded\(\)([\s\S]*?)as \$\$/,
+    )?.[1];
+
+    expect(functionDefinition).toBeDefined();
+    expect(functionDefinition).not.toMatch(/\bsecurity\s+definer\b/i);
+  });
+
   it("locks only the parent workout linked to the old set owner and exercise", () => {
     expect(raceMigration).toMatch(
       /join public\.workouts w on w\.id = we\.workout_id and w\.user_id = we\.user_id[\s\S]*?where we\.id = old\.workout_exercise_id\s+and we\.user_id = old\.user_id\s+for update of w/,

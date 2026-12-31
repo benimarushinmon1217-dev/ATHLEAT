@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Guard workout trigger privilege scope
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `e527eb36d0eeae9ba23f0a59fb24acac1bef1567` before the change; `.serena/` was not accessed. |
+| Change | Added a source-contract assertion that `keep_completed_workout_recorded()` does not declare `SECURITY DEFINER`, retaining its default invoker-scoped execution. |
+| Focused test | `npm run test -- src/features/workouts/completed-set-race-migration-contract.test.ts` passed 5/5. |
+| Release gate | With `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321` and `NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key`, `npm run verify:release` passed lint, typecheck, 705 tests across 142 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 HTTP checks. Live Supabase, authenticated browser, and external providers were skipped. |
+| Limits | `supabase` and `psql` are unavailable, Docker has no running containers, and loopback 54321 is closed. The migration and concurrent update/delete runtime behavior remain unverified. No hosted service, production data, or secret was accessed. |
+
 ## 2026-12-31 Recheck tab icon branding
 
 | Check | Result |
