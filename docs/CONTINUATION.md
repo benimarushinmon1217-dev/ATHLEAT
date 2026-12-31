@@ -1,3 +1,9 @@
+## 2027-01-01 Recheck dependency release health
+
+- **Checkout** Clean `main` at `d17d2615a09d4f8137ad1eb51c936f92dc8347f9`, matching `origin/main`. `.serena/` was not accessed.
+- **Dependency checks** `npm audit --no-fund` and `npm audit --omit=dev --no-fund` each found 0 vulnerabilities. `npm ls --depth=0` passed with all declared top-level packages present. No package, lockfile, or dependency was changed or installed.
+- **Remaining gates** This registry check does not change the unresolved disposable Supabase/Auth migration gate, owner decisions, or live provider behavior. No hosted Supabase, production data, or food/AI provider was contacted.
+
 ## 2027-01-01 Close workout set insert race; recheck food-search limits
 
 - **Workout race finding and fix** Migration `20261230110000_protect_completed_workout_set_races.sql` serialized set updates and deletes but did not attach its parent-workout lock trigger to inserts. An insert relying only on the RLS active-workout check could race completion. Added `20261230120000_protect_workout_set_insert_races.sql`, which replaces the trigger with `before insert or update or delete`; its insert branch locks the parent reached through `NEW` and applies the active-state check. The earlier migration remains unchanged. Extended the migration contract and disposable integration scenario to cover insert-versus-completion and reject a set timestamped after workout completion.
