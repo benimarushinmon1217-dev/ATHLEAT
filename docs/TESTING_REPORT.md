@@ -1,5 +1,15 @@
 # Testing report
 
+## 2026-12-31 Cover saved routine reads
+
+| Check | Result |
+| --- | --- |
+| Starting checkout | Clean `main` at `90e076768082313335b43e796d30fc6e1f4970cd`, matching `origin/main`. `.serena/` was not accessed. |
+| Coverage addition | Added direct `loadWorkoutRoutines` tests for owner-scoped routine/exercise reads, the 50-row bound, exercise association, empty-state query avoidance, and both errors failing closed without partial routines. No application source defect was reproduced. |
+| Focused tests | `npm exec vitest -- run src/features/workouts/routine-data.test.ts src/features/workouts/routine-actions.test.ts src/features/workouts/routine-form.test.ts src/features/workouts/components/training-layout.test.ts` passed 28/28 across 4 files. |
+| Release gate | With loopback-only public Supabase placeholders, `npm run verify:release` passed lint, typecheck, 691 tests across 139 files, Next.js 16.5.3 production build, 4/4 disposable-runner guards, and 25/25 production HTTP checks. Live Supabase, authenticated browser, and external-provider checks were skipped. |
+| Limits | Mocked tests do not prove effective RLS or authenticated routine behavior. `supabase`, `psql`, and local database ports are unavailable. No hosted service, production data, account, secret, or provider was accessed. |
+
 ## 2026-12-31 Cover workout schedule reads
 
 | Check | Result |
