@@ -152,7 +152,12 @@ export function TrainingSchedule({
                 <form className="flex w-full flex-wrap items-end gap-2" onSubmit={(event) => {
                   event.preventDefault();
                   const localDate = new FormData(event.currentTarget).get("date");
-                  run(() => changeWorkoutSchedule({ id: entry.id, change: "move", localDate }), "Plan rescheduled.", entry.id);
+                  run(() => changeWorkoutSchedule({
+                    id: entry.id,
+                    change: "move",
+                    localDate,
+                    previousLocalDate: entry.local_date,
+                  }), "Plan rescheduled.", entry.id);
                 }}>
                   <label className="grid gap-1 text-sm text-muted-foreground">
                     New date

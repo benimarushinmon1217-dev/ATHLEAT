@@ -72,6 +72,31 @@ describe("workout schedule actions", () => {
     expect(schedule.is).toHaveBeenCalledExactlyOnceWith("workout_id", null);
   });
 
+  it("moves only the owned unscheduled plan from its displayed date", async () => {
+    expect(await changeWorkoutSchedule({
+      id: entryId,
+      change: "move",
+      localDate: "2026-12-07",
+      previousLocalDate: "2026-12-06",
+    })).toEqual({});
+    expect(schedule.update).toHaveBeenCalledExactlyOnceWith({ local_date: "2026-12-07" });
+    expect(schedule.eq.mock.calls).toEqual([
+      ["local_date", "2026-12-06"], ["skipped", false], ["id", entryId], ["user_id", "training-owner"],
+    ]);
+    expect(revalidatePath).toHaveBeenCalledWith("/calendar");
+  });
+
+  it("rejects a stale reschedule when the displayed date no longer matches", async () => {
+    schedule.maybeSingle.mockResolvedValue({ data: null, error: null });
+    expect(await changeWorkoutSchedule({
+      id: entryId,
+      change: "move",
+      localDate: "2026-12-08",
+      previousLocalDate: "2026-12-06",
+    })).toMatchObject({ error: expect.stringContaining("Refresh the training schedule") });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
   it("starts via the authenticated transaction and reports an active session conflict", async () => {
     rpc.mockResolvedValueOnce({ data: null, error: { code: "23505" } }).mockResolvedValueOnce({ data: entryId, error: null });
     expect(await startScheduledWorkout(entryId)).toMatchObject({ error: expect.stringContaining("current workout") });

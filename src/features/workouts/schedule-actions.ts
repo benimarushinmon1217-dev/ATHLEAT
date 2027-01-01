@@ -14,7 +14,7 @@ const createSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("workout"), localDate, weeks: z.number().int().min(1).max(12), routineId: z.uuid() }),
 ]);
 const changeSchema = z.discriminatedUnion("change", [
-  z.object({ id: z.uuid(), change: z.literal("move"), localDate }),
+  z.object({ id: z.uuid(), change: z.literal("move"), localDate, previousLocalDate: localDate }),
   z.object({ id: z.uuid(), change: z.literal("skip") }),
   z.object({ id: z.uuid(), change: z.literal("restore") }),
   z.object({ id: z.uuid(), change: z.literal("remove") }),
@@ -91,7 +91,8 @@ export async function changeWorkoutSchedule(input: unknown) {
       if (!today || change.localDate < today || change.localDate > addCalendarDays(today, 365)) {
         return { error: "Choose a date from today through the next 365 days." };
       }
-      query = table.update({ local_date: change.localDate }).eq("skipped", false);
+      query = table.update({ local_date: change.localDate })
+        .eq("local_date", change.previousLocalDate).eq("skipped", false);
       break;
     }
     case "skip":

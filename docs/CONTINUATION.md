@@ -1,3 +1,11 @@
+## 2027-01-01 Guard schedule moves against stale dates
+
+- **Checkout** Started clean on `main` at `4cafe21533017b71fff1fdb7f6c2aebf79a2ba4d`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Rescheduling a workout or rest day checked the owner and active state but did not check the date displayed in the editor. A stale tab could overwrite a more recent reschedule. The move action now requires the displayed previous local date and conditions its update on that date, active state, entry ID, and owner. A stale no-match asks the user to refresh.
+- **Focused tests** `npm run test -- src/features/workouts/schedule-actions.test.ts src/features/workouts/components/training-schedule.test.ts` passed 11/11 across 2 files. Tests verify the previous-date predicate and the stale no-match path.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 742 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase, authenticated browser, and external providers were skipped.
+- **Limits and next gate** No database or hosted service was accessed. Source review also found that editing a saved workout routine updates it by ID and owner without a displayed-version predicate; closing that separate stale-edit race requires an RPC migration. Supabase CLI and `psql` are absent and local port 54321 has no listener, so no migration/runtime test was attempted. Effective Auth/RLS and the existing completion-race migration remain blocked as well.
+
 ## 2027-01-01 Guard routine deletion against stale views
 
 - **Checkout** Started clean on `main` at `6dadddd5fb28db0fa2441e72b8f9a81ac6907880`, matching `origin/main`; `.serena/` was not accessed.
