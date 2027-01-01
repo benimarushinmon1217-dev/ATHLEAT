@@ -101,3 +101,9 @@ With the short window, the script checks concurrent exhaustion and verifies that
 - If PostgREST reports a missing table or RPC, check the applied migration list before retrying. Calendar, favorites, scheduling, and plan behavior depend on the corresponding schema.
 - If browser loopback times out while the production HTTP script passes, start the app from the same host that runs the browser with `npm run start -- --hostname 127.0.0.1 --port 3528`. Use disposable credentials for the authenticated paths.
 - Use [the Supabase local CLI guide](https://supabase.com/docs/guides/local-development/cli/getting-started) for an authorized host's prerequisites.
+
+## Workout set completion race check
+
+`npm run verify:workout-set-races` starts a fresh `postgres:17-alpine` container with a generated name, `--network none`, no host port, and a fixed synthetic-only password. It applies `20261230110000_protect_completed_workout_set_races.sql`, attaches the trigger as the preceding migration would, exercises completion races for update and delete, then applies `20261230120000_protect_workout_set_insert_races.sql` and exercises active insert plus an insert/completion race. It verifies rejected changes preserve data, active changes work, and deleting a synthetic Auth user cascades to its workout data. A `finally` cleanup removes only the generated container name.
+
+This check passed in the Cloud workspace on 2027-01-01. CI runs it on the isolated GitHub Actions runner before `npm run verify:release`. It validates PostgreSQL trigger and row-lock behavior against a minimal synthetic schema, not the full Supabase migration ledger, Auth/GoTrue, RLS, PostgREST, or application integration. Continue to use a separate disposable local Supabase stack for those checks; never point this test at a hosted or production database.

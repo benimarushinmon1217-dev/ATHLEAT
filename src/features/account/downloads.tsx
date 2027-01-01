@@ -8,13 +8,42 @@ const exportOptions = [
   ["workouts", "Workout sessions (CSV)"],
   ["weight", "Weight history (CSV)"],
 ] as const;
+type ExportKind = (typeof exportOptions)[number][0];
+type HistoryExportKind = Exclude<ExportKind, "account">;
+
+const inputClass = "mt-1 min-h-11 w-full rounded-lg border border-border bg-background px-3 focus-visible:ring-2 focus-visible:ring-ring";
 
 export function AccountDownloadFeedback({ message }: { message: string }) {
   return <p role="alert" className="text-sm text-destructive">{message}</p>;
 }
 
+export function AccountExportDateRange({
+  kind,
+  pending,
+}: {
+  kind: HistoryExportKind;
+  pending: boolean;
+}) {
+  return (
+    <fieldset disabled={pending}>
+      <legend className="text-sm font-medium">Date range (optional)</legend>
+      <p className="mt-1 text-xs text-muted-foreground">
+        {kind === "nutrition"
+          ? "Enter both dates to filter by the date saved with each food entry."
+          : kind === "weight"
+            ? "Enter both dates to filter by the saved check-in date. Older entries use your profile timezone."
+            : "Enter both dates to filter by workout start time in your profile timezone."}
+      </p>
+      <div className="mt-2 grid gap-3 sm:grid-cols-2">
+        <label className="min-w-0 text-sm">From<input type="date" className={inputClass} name="from" /></label>
+        <label className="min-w-0 text-sm">Through<input type="date" className={inputClass} name="to" /></label>
+      </div>
+    </fieldset>
+  );
+}
+
 export function AccountDownloads() {
-  const [kind, setKind] = useState("account");
+  const [kind, setKind] = useState<ExportKind>("account");
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -50,7 +79,6 @@ export function AccountDownloads() {
     }
   }
 
-  const inputClass = "mt-1 min-h-11 w-full rounded-lg border border-border bg-background px-3 focus-visible:ring-2 focus-visible:ring-ring";
   return (
     <section className="mt-6 rounded-xl border border-border bg-card p-4 sm:p-5" aria-labelledby="account-export-title">
       <h2 id="account-export-title" className="text-lg font-semibold">Download your data</h2>
@@ -61,25 +89,12 @@ export function AccountDownloads() {
       <form onSubmit={download} className="mt-4 space-y-4">
         <label className="block text-sm font-medium">
           File
-          <select name="kind" value={kind} disabled={pending} onChange={(event) => setKind(event.target.value)} className={inputClass}>
+          <select name="kind" value={kind} disabled={pending} onChange={(event) => setKind(event.target.value as ExportKind)} className={inputClass}>
             {exportOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
         {kind !== "account" && (
-          <fieldset>
-            <legend className="text-sm font-medium">Date range (optional)</legend>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {kind === "nutrition"
-                ? "Enter both dates to filter by the date saved with each food entry."
-                : kind === "weight"
-                  ? "Enter both dates to filter by the saved check-in date. Older entries use your profile timezone."
-                  : "Enter both dates to filter by workout start time in your profile timezone."}
-            </p>
-            <div className="mt-2 grid gap-3 sm:grid-cols-2">
-              <label className="min-w-0 text-sm">From<input type="date" className={inputClass} name="from" /></label>
-              <label className="min-w-0 text-sm">Through<input type="date" className={inputClass} name="to" /></label>
-            </div>
-          </fieldset>
+          <AccountExportDateRange kind={kind} pending={pending} />
         )}
         <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
           {pending ? "Preparing download…" : "Download"}

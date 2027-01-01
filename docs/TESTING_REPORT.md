@@ -2569,3 +2569,14 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | `npm run verify:release` | Passed lint, typecheck, 768/768 tests across 148 files, production build, runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. Local cron smoke probes returned 405 for GET and 401 for unauthenticated POST; no purge RPC was reached. |
 | Exact-SHA CI | GitHub Actions [run 53091842352](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53091842352) passed on `360f820e5930bec4f7d52a6360f12b3d7e734ba6`. |
 | Limits | No hosted service, database, provider, production data, or secret was accessed. Authenticated scheduling and effective RLS remain unverified. |
+
+## 2027-01-01 Exercise workout set completion races in disposable PostgreSQL
+
+| Check | Result |
+| --- | --- |
+| Checkout | Continued on `main` at `474755cad1c1706d21de4885b020f1ffe24fd5b7`, matching `origin/main`; preserved pre-existing account-export edits and did not access `.serena/`. |
+| PostgreSQL race test | `npm run verify:workout-set-races` passed against a fresh disposable PostgreSQL 17 container with `--network none`, no published port, synthetic users/workouts, and automatic container cleanup. It applied migrations `20261230110000` and `20261230120000` and passed concurrent update/delete/insert completion races, active writes, and account cascade. |
+| Focused tests | Account-export and workout race migration contract tests passed 9/9 across two files. |
+| `npm run verify:release` | Passed lint, typecheck, 769/769 tests across 148 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. |
+| CI | Exact-SHA GitHub Actions result pending push. |
+| Limits | The synthetic PostgreSQL schema validates trigger and row-lock behavior only. It does not prove the full Supabase migration ledger, Auth, RLS, PostgREST, or app integration. No hosted Supabase, production data, provider, or secret was accessed. |

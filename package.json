@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "verify:workout-set-races": "node scripts/verify-workout-set-races.mjs",
     "verify:release": "node scripts/verify-release.mjs",
     "test:watch": "vitest"
   },

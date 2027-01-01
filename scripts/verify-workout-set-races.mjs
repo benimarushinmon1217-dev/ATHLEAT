@@ -1,0 +1,266 @@
+import { spawn, spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+
+const containerName = `athleat-race-${randomUUID().slice(0, 8)}`;
+const advisoryKey = 20261230110000;
+const psqlArgs = ["psql", "-X", "-qAt", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "postgres"];
+
+function docker(args, options = {}) {
+  const result = spawnSync("docker", args, {
+    encoding: "utf8",
+    maxBuffer: 1024 * 1024,
+    ...options,
+  });
+  if (result.error) throw result.error;
+  return result;
+}
+
+function openPsql(applicationName) {
+  const child = spawn("docker", [
+    "exec", "-i", "--env", `PGAPPNAME=${applicationName}`,
+    containerName, ...psqlArgs,
+  ], { stdio: ["pipe", "pipe", "pipe"] });
+  let stdout = "";
+  let stderr = "";
+  child.stdout.setEncoding("utf8").on("data", (chunk) => { stdout += chunk; });
+  child.stderr.setEncoding("utf8").on("data", (chunk) => { stderr += chunk; });
+  let resolveExit;
+  const exited = new Promise((resolve) => { resolveExit = resolve; });
+  child.once("error", (error) => resolveExit({ code: null, error, stdout, stderr }));
+  child.once("close", (code, signal) => resolveExit({ code, signal, stdout, stderr }));
+
+  return {
+    send(sql) {
+      child.stdin.write(`${sql}\n`);
+    },
+    end() {
+      child.stdin.end();
+    },
+    async waitForOutput(value, timeoutMs = 10_000) {
+      const deadline = Date.now() + timeoutMs;
+      while (Date.now() < deadline) {
+        if (stdout.includes(value)) return;
+        const result = await Promise.race([
+          exited,
+          new Promise((resolve) => setTimeout(() => resolve(null), 25)),
+        ]);
+        if (result) throw new Error(`PostgreSQL session ended before ${value}: ${result.stderr}`);
+      }
+      throw new Error(`Timed out waiting for PostgreSQL session output ${value}.`);
+    },
+    exited,
+    kill() {
+      child.kill("SIGTERM");
+    },
+  };
+}
+
+function runPsql(sql, applicationName = "athleat-race-setup") {
+  const result = docker([
+    "exec", "-i", "--env", `PGAPPNAME=${applicationName}`,
+    containerName, ...psqlArgs,
+  ], { input: sql });
+  if (result.status !== 0) {
+    throw new Error(`Disposable PostgreSQL fixture failed: ${result.stderr || result.stdout}`);
+  }
+  return result.stdout.trim();
+}
+
+async function waitForLock(applicationName) {
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    const count = runPsql(
+      `select count(*) from pg_catalog.pg_stat_activity where application_name = '${applicationName}' and state = 'active' and wait_event_type = 'Lock';`,
+      "athleat-race-monitor",
+    );
+    if (count === "1") return;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error(`PostgreSQL session ${applicationName} did not reach the expected row-lock wait.`);
+}
+
+async function rejectMutationAfterCompletion({ label, workoutId, userId, mutationSql }) {
+  const holderName = `race-holder-${label}`;
+  const mutationName = `race-mutation-${label}`;
+  const coordinator = openPsql(`race-coordinator-${label}`);
+  let holder;
+  let mutation;
+  try {
+    coordinator.send(`select pg_advisory_lock(${advisoryKey}); select 'coordinator-ready-${label}';`);
+    await coordinator.waitForOutput(`coordinator-ready-${label}`);
+
+    holder = openPsql(holderName);
+    holder.send(`begin; update public.workouts set status = 'completed' where id = '${workoutId}' and user_id = '${userId}'; select pg_advisory_lock(${advisoryKey}); commit;`);
+    holder.end();
+    await waitForLock(holderName);
+
+    mutation = openPsql(mutationName);
+    mutation.send(mutationSql);
+    mutation.end();
+    await waitForLock(mutationName);
+
+    coordinator.send(`select pg_advisory_unlock(${advisoryKey}); select 'coordinator-released-${label}';`);
+    await coordinator.waitForOutput(`coordinator-released-${label}`);
+    coordinator.end();
+
+    const [holderResult, mutationResult] = await Promise.all([holder.exited, mutation.exited]);
+    if (holderResult.code !== 0) {
+      throw new Error(`Workout completion failed during ${label}: ${holderResult.stderr}`);
+    }
+    if (mutationResult.code === 0 || !`${mutationResult.stderr}${mutationResult.stdout}`.includes("Sets can only be changed during an active workout")) {
+      throw new Error(`The ${label} mutation did not fail after completion: ${mutationResult.stderr || mutationResult.stdout}`);
+    }
+  } finally {
+    coordinator.end();
+    holder?.kill();
+    mutation?.kill();
+  }
+}
+
+let containerStarted = false;
+try {
+  const start = docker([
+    "run", "--detach", "--rm", "--network", "none", "--name", containerName,
+    "--env", "POSTGRES_PASSWORD=athleat-disposable-test-only", "postgres:17-alpine",
+  ]);
+  if (start.status !== 0) throw new Error(`Could not start the disposable PostgreSQL container: ${start.stderr}`);
+  containerStarted = true;
+
+  const deadline = Date.now() + 45_000;
+  let ready = false;
+  while (Date.now() < deadline) {
+    if (docker(["exec", containerName, "pg_isready", "-U", "postgres", "-d", "postgres"]).status === 0) {
+      ready = true;
+      break;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  if (!ready) throw new Error("The disposable PostgreSQL container did not become ready.");
+
+  const owner = "00000000-0000-4000-8000-000000000101";
+  const cascadeOwner = "00000000-0000-4000-8000-000000000102";
+  const workouts = [
+    "00000000-0000-4000-8000-000000000201",
+    "00000000-0000-4000-8000-000000000202",
+    "00000000-0000-4000-8000-000000000203",
+    "00000000-0000-4000-8000-000000000204",
+    "00000000-0000-4000-8000-000000000205",
+  ];
+  const exercises = [
+    "00000000-0000-4000-8000-000000000301",
+    "00000000-0000-4000-8000-000000000302",
+    "00000000-0000-4000-8000-000000000303",
+    "00000000-0000-4000-8000-000000000304",
+    "00000000-0000-4000-8000-000000000305",
+  ];
+  const sets = [
+    "00000000-0000-4000-8000-000000000401",
+    "00000000-0000-4000-8000-000000000402",
+    "00000000-0000-4000-8000-000000000403",
+    "00000000-0000-4000-8000-000000000404",
+    "00000000-0000-4000-8000-000000000405",
+    "00000000-0000-4000-8000-000000000406",
+    "00000000-0000-4000-8000-000000000407",
+  ];
+
+  runPsql(`
+    create schema auth;
+    create table auth.users (id uuid primary key);
+    create table public.workouts (
+      id uuid not null,
+      user_id uuid not null references auth.users (id) on delete cascade,
+      status text not null check (status in ('in_progress', 'completed')),
+      primary key (id, user_id)
+    );
+    create table public.workout_exercises (
+      id uuid not null,
+      user_id uuid not null,
+      workout_id uuid not null,
+      primary key (id, user_id),
+      foreign key (workout_id, user_id) references public.workouts (id, user_id) on delete cascade
+    );
+    create table public.workout_sets (
+      id uuid primary key,
+      user_id uuid not null references auth.users (id) on delete cascade,
+      workout_exercise_id uuid not null,
+      set_number integer not null,
+      repetitions integer not null,
+      unique (workout_exercise_id, set_number),
+      foreign key (workout_exercise_id, user_id) references public.workout_exercises (id, user_id) on delete cascade
+    );
+    insert into auth.users (id) values ('${owner}'), ('${cascadeOwner}');
+    insert into public.workouts (id, user_id, status) values
+      ('${workouts[0]}', '${owner}', 'in_progress'),
+      ('${workouts[1]}', '${owner}', 'in_progress'),
+      ('${workouts[2]}', '${owner}', 'in_progress'),
+      ('${workouts[3]}', '${owner}', 'in_progress'),
+      ('${workouts[4]}', '${cascadeOwner}', 'completed');
+    insert into public.workout_exercises (id, user_id, workout_id) values
+      ('${exercises[0]}', '${owner}', '${workouts[0]}'),
+      ('${exercises[1]}', '${owner}', '${workouts[1]}'),
+      ('${exercises[2]}', '${owner}', '${workouts[2]}'),
+      ('${exercises[3]}', '${owner}', '${workouts[3]}'),
+      ('${exercises[4]}', '${cascadeOwner}', '${workouts[4]}');
+    insert into public.workout_sets (id, user_id, workout_exercise_id, set_number, repetitions) values
+      ('${sets[0]}', '${owner}', '${exercises[0]}', 1, 9),
+      ('${sets[1]}', '${owner}', '${exercises[0]}', 2, 8),
+      ('${sets[2]}', '${owner}', '${exercises[1]}', 1, 8),
+      ('${sets[3]}', '${owner}', '${exercises[3]}', 1, 8),
+      ('${sets[4]}', '${cascadeOwner}', '${exercises[4]}', 1, 8);
+  `);
+
+  const updateRaceMigration = await readFile("supabase/migrations/20261230110000_protect_completed_workout_set_races.sql", "utf8");
+  const insertRaceMigration = await readFile("supabase/migrations/20261230120000_protect_workout_set_insert_races.sql", "utf8");
+  runPsql(updateRaceMigration);
+  runPsql(`create trigger keep_completed_workout_recorded_before_write before update or delete on public.workout_sets for each row execute function public.keep_completed_workout_recorded();`);
+
+  runPsql(`update public.workout_sets set repetitions = 10 where id = '${sets[0]}'; delete from public.workout_sets where id = '${sets[1]}';`);
+  if (runPsql(`select repetitions from public.workout_sets where id = '${sets[0]}';`) !== "10") {
+    throw new Error("An active workout set update did not persist.");
+  }
+  if (runPsql(`select count(*) from public.workout_sets where id = '${sets[1]}';`) !== "0") {
+    throw new Error("An active workout set delete did not persist.");
+  }
+
+  await rejectMutationAfterCompletion({
+    label: "update",
+    workoutId: workouts[0],
+    userId: owner,
+    mutationSql: `update public.workout_sets set repetitions = 11 where id = '${sets[0]}';`,
+  });
+  if (runPsql(`select repetitions from public.workout_sets where id = '${sets[0]}';`) !== "10") {
+    throw new Error("The rejected update changed the completed workout set.");
+  }
+
+  await rejectMutationAfterCompletion({
+    label: "delete",
+    workoutId: workouts[1],
+    userId: owner,
+    mutationSql: `delete from public.workout_sets where id = '${sets[2]}';`,
+  });
+  if (runPsql(`select count(*) from public.workout_sets where id = '${sets[2]}';`) !== "1") {
+    throw new Error("The rejected delete removed a completed workout set.");
+  }
+
+  runPsql(insertRaceMigration);
+  runPsql(`insert into public.workout_sets (id, user_id, workout_exercise_id, set_number, repetitions) values ('${sets[5]}', '${owner}', '${exercises[3]}', 2, 8);`);
+  await rejectMutationAfterCompletion({
+    label: "insert",
+    workoutId: workouts[2],
+    userId: owner,
+    mutationSql: `insert into public.workout_sets (id, user_id, workout_exercise_id, set_number, repetitions) values ('${sets[6]}', '${owner}', '${exercises[2]}', 1, 8);`,
+  });
+  if (runPsql(`select count(*) from public.workout_sets where id = '${sets[6]}';`) !== "0") {
+    throw new Error("The rejected insert added a set to a completed workout.");
+  }
+
+  runPsql(`delete from auth.users where id = '${cascadeOwner}';`);
+  if (runPsql(`select count(*) from public.workout_sets where user_id = '${cascadeOwner}';`) !== "0") {
+    throw new Error("Deleting a synthetic account did not cascade through workout sets.");
+  }
+
+  console.log("PASS PostgreSQL workout set completion races (update, delete, insert) and synthetic account cascade");
+} finally {
+  if (containerStarted) docker(["rm", "--force", containerName]);
+}

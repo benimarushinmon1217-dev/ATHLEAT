@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { AccountDownloadFeedback } from "./downloads";
+import { AccountDownloadFeedback, AccountExportDateRange } from "./downloads";
 
 const source = readFileSync("src/features/account/downloads.tsx", "utf8");
 
@@ -23,5 +23,21 @@ describe("account export scope copy", () => {
 
     expect(html).toContain('role="alert"');
     expect(html).toContain("The download was interrupted.");
+  });
+
+  it("locks date filters during an export and enables them when it finishes", () => {
+    const pendingHtml = renderToStaticMarkup(
+      createElement(AccountExportDateRange, { kind: "nutrition", pending: true }),
+    );
+    const readyHtml = renderToStaticMarkup(
+      createElement(AccountExportDateRange, { kind: "nutrition", pending: false }),
+    );
+
+    expect(pendingHtml).toMatch(/<fieldset disabled=""/);
+    expect(pendingHtml).toContain('name="from"');
+    expect(pendingHtml).toContain('name="to"');
+    expect(readyHtml).toContain("<fieldset");
+    expect(readyHtml).not.toContain("disabled=");
+    expect(source).toContain("<AccountExportDateRange kind={kind} pending={pending} />");
   });
 });
