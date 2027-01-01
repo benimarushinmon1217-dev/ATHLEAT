@@ -2134,5 +2134,5 @@
 - **Synthetic PostgreSQL check** `npm run verify:workout-set-races` passed. In addition to completion races, it applied migration `20270101010000` against a minimal disposable schema and synthetic user: a current-version edit saved; a stale edit raised the conflict and left the latest routine name and exercise plan intact.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 772 tests across 148 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25.
 - **Migration guidance** Updated the current repository count to 31 files and documented that the targeted synthetic PostgreSQL run is not a full Supabase migration, Auth, RLS, or PostgREST rehearsal.
-- **Exact-SHA CI** Pending push of this change.
+- **Exact-SHA CI** GitHub Actions run [53096810780](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53096810780) passed on `a330717eb6b4028623b4748243e6f0c152da0c00`, including the PostgreSQL migration check and full release verification.
 - **Limits** No full Supabase stack or hosted service was used. The database test verifies the migration function against a minimal synthetic schema, not effective RLS or GoTrue behavior. No production data, provider, or secret was accessed.

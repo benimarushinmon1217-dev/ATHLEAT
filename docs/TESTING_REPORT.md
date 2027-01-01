@@ -2612,5 +2612,5 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | Focused tests | Routine action, migration-contract, and form suites passed 30/30 across three files. |
 | PostgreSQL test | `npm run verify:workout-set-races` passed against a disposable, network-disabled PostgreSQL container. It applied the new migration on a minimal synthetic schema and proved a current edit succeeds while a stale edit preserves the latest name/exercise plan. Existing update/delete/insert completion races and synthetic account cascade also passed. |
 | `npm run verify:release` | Passed lint, typecheck, 772/772 tests across 148 files, production build, runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider gates were skipped. |
-| Exact-SHA CI | Pending push of this change. |
+| Exact-SHA CI | GitHub Actions [run 53096810780](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53096810780) passed on `a330717eb6b4028623b4748243e6f0c152da0c00`, including the PostgreSQL migration check and full release verification. |
 | Limits | No full Supabase migration chain, GoTrue/Auth, effective RLS, or PostgREST run was performed. No hosted Supabase, production data, provider, or secret was accessed. |
