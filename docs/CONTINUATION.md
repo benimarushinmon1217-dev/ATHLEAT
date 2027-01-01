@@ -1,3 +1,11 @@
+## 2027-01-01 Show completed workout history read-only
+
+- **Checkout** Started clean on `main` at `2929e478709be4ed1c7fe245c7bfa5cdd7a15d44`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** The completed workout history card said “Review and edit recorded sets” and exposed save/delete controls, while both server actions require an in-progress workout and the migration rehearsal checklist requires completed set update/delete attempts to leave rows intact. History set editors now render disabled values and completion status without save/delete controls; active workout editing remains available.
+- **Focused tests** `npm run test -- src/features/workouts/components/training-layout.test.ts src/features/workouts/actions.test.ts` passed 39/39 across 2 files. The layout contract covers the history label, read-only editor prop, blocked form submission, and hidden destructive/save actions.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 745 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase, authenticated browser, and external providers were skipped.
+- **Limits and next gate** No database or hosted service was accessed. Runtime migration and Auth/RLS verification remain blocked. Source review still shows saved workout routine edits update by ID and owner without a displayed-version predicate; correcting that requires an RPC migration and disposable database verification. Supabase CLI and `psql` are unavailable and local port 54321 has no listener.
+
 ## 2027-01-01 Guard schedule removal against stale confirmations
 
 - **Checkout** Started clean on `main` at `f9203560a12a74149f2e2a9f566a82fb4cc26de7`, matching `origin/main`; `.serena/` was not accessed.

@@ -41,11 +41,29 @@ describe("training page layout", () => {
       .slice(source.indexOf("function SetEditor("), source.indexOf("\nfunction CustomExerciseForm("))
       .replace(/\r\n/g, "\n");
 
-    expect(setEditor).toContain('name="repetitions"\n          disabled={pending || isPending}');
-    expect(setEditor).toContain('name="load"\n          disabled={pending || isPending}');
-    expect(setEditor).toContain('name="setType"\n          disabled={pending || isPending}');
+    expect(setEditor).toContain('name="repetitions"\n          disabled={pending || isPending || readOnly}');
+    expect(setEditor).toContain('name="load"\n          disabled={pending || isPending || readOnly}');
+    expect(setEditor).toContain('name="setType"\n          disabled={pending || isPending || readOnly}');
     expect(setEditor).toContain('type="checkbox"\n            disabled={pending || isPending}');
-    expect(setEditor).toContain('name="notes"\n          disabled={pending || isPending}');
+    expect(setEditor).toContain('name="notes"\n          disabled={pending || isPending || readOnly}');
+  });
+
+  it("keeps completed-workout history read-only", () => {
+    const source = readSource("workout-tracker.tsx").replace(/\r\n/g, "\n");
+    const historyCard = source.slice(
+      source.indexOf("function WorkoutHistoryCard("),
+      source.indexOf("function MetricCard("),
+    );
+    const setEditor = source.slice(
+      source.indexOf("function SetEditor("),
+      source.indexOf("\nfunction CustomExerciseForm("),
+    );
+
+    expect(historyCard).toContain("Review recorded sets");
+    expect(historyCard).toContain("readOnly={true}");
+    expect(setEditor).toContain("if (readOnly) return;");
+    expect(setEditor).toContain("{!readOnly && <button");
+    expect(setEditor).toContain("{completed ? \"Completed\" : \"Not completed\"}");
   });
 
   it("announces failed workout set saves as alerts", () => {

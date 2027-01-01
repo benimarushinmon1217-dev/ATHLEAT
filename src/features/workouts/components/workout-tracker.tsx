@@ -1148,6 +1148,7 @@ function SetEditor({
   onFeedback,
   onRefresh,
   onNewlyCompleted,
+  readOnly = false,
 }: {
   set: WorkoutSetRecord;
   weightUnit: WeightUnit;
@@ -1155,6 +1156,7 @@ function SetEditor({
   onFeedback: WorkoutFeedbackHandler;
   onRefresh: () => void;
   onNewlyCompleted?: () => void;
+  readOnly?: boolean;
 }) {
   const [completed, setCompleted] = useState(set.completed);
   const [localFeedback, setLocalFeedback] = useState("");
@@ -1184,6 +1186,7 @@ function SetEditor({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (readOnly) return;
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const toggled = submitter instanceof HTMLButtonElement && submitter.value === "toggle-completion";
     const nextCompleted = toggled ? !completed : completed;
@@ -1219,7 +1222,7 @@ function SetEditor({
         <input
           className={`${controlClass} mt-1`}
           name="repetitions"
-          disabled={pending || isPending}
+          disabled={pending || isPending || readOnly}
           type="number"
           min={1}
           max={1000}
@@ -1234,7 +1237,7 @@ function SetEditor({
         <input
           className={`${controlClass} mt-1`}
           name="load"
-          disabled={pending || isPending}
+          disabled={pending || isPending || readOnly}
           type="number"
           min={0}
           max={weightUnit === "kg" ? 10000 : 22046.226}
@@ -1249,7 +1252,7 @@ function SetEditor({
         <select
           className={`${controlClass} mt-1`}
           name="setType"
-          disabled={pending || isPending}
+          disabled={pending || isPending || readOnly}
           defaultValue={set.set_type}
         >
           {setTypes.map((type) => (
@@ -1260,7 +1263,11 @@ function SetEditor({
         </select>
       </label>
       <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-4">
-        {!active && <label className="inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-xs font-semibold text-foreground">
+        {readOnly ? (
+          <span className="inline-flex min-h-11 items-center px-1 text-xs font-semibold text-foreground">
+            {completed ? "Completed" : "Not completed"}
+          </span>
+        ) : !active && <label className="inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-xs font-semibold text-foreground">
           <input
             type="checkbox"
             disabled={pending || isPending}
@@ -1270,13 +1277,13 @@ function SetEditor({
           />
           Completed
         </label>}
-        <button
+        {!readOnly && <button
           type="submit"
           className={active ? subtleButtonClass : actionClass}
           disabled={pending || isPending}
         >
           {isPending ? "Saving…" : "Save set"}
-        </button>
+        </button>}
         {active && (
           <button
             type="submit"
@@ -1304,7 +1311,7 @@ function SetEditor({
             Duplicate
           </button>
         )}
-        <button
+        {!readOnly && <button
           type="button"
           aria-label={`Delete set ${set.set_number}`}
           className="inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
@@ -1324,14 +1331,14 @@ function SetEditor({
           }}
         >
           <Trash2 aria-hidden="true" size={16} />
-        </button>
+        </button>}
       </div>
       <label className="col-span-2 text-xs font-medium text-slate-600 sm:col-span-4">
         Notes (optional)
         <input
           className={`${controlClass} mt-1`}
           name="notes"
-          disabled={pending || isPending}
+          disabled={pending || isPending || readOnly}
           maxLength={500}
           defaultValue={set.notes}
           placeholder="Add a note"
@@ -1705,7 +1712,7 @@ function WorkoutHistoryCard({
       </div>
       <details className="mt-4 border-t border-blue-50 pt-3">
         <summary className="min-h-10 cursor-pointer py-2 text-sm font-semibold text-electric">
-          Review and edit recorded sets
+          Review recorded sets
         </summary>
         <div className="mt-3 space-y-3">
           {workout.exercises.map((exercise) => (
@@ -1723,6 +1730,7 @@ function WorkoutHistoryCard({
                       pending={pending}
                       onFeedback={() => {}}
                       onRefresh={() => router.refresh()}
+                      readOnly={true}
                     />
                   ))}
                 </div>
