@@ -1,3 +1,10 @@
+## 2027-01-01 Review Profile target history and Progress dates
+
+- **Checkout** Read-only source audit on clean `main` at `83e62860dbccc5b81b307b13897118b94053208b`, matching `origin/main`; `.serena/` was not accessed.
+- **Review** Profile target-history paging is bounded and stable; date-specific target reads use half-open effective intervals in the profile timezone. Profile saves use the authenticated RPC, and check-in saves validate profile-timezone dates and canonical units. Progress reads remain owner-scoped. No source-level target, date, or unit defect was found in these paths.
+- **Focused tests** `npm run test -- src/features/profile/actions.test.ts src/features/profile/data.test.ts src/features/profile/schemas.test.ts src/features/profile/target-display.test.ts src/features/progress/data.test.ts src/features/progress/checkin-actions.test.ts` passed 37/37 across 6 files.
+- **Limits** Supabase CLI and `psql` are unavailable and local port 54321 has no listener, so effective RLS and persisted RPC behavior remain unverified. No code changed; `npm run verify:release` was not rerun. No database or hosted service was accessed.
+
 ## 2027-01-01 Review active workout exercise removal race
 
 - **Checkout** Read-only source audit on clean `main` at `0c6041b85c7c689f34b66e9ca1ace46c3f413652`, matching `origin/main`; `.serena/` was not accessed.
