@@ -153,6 +153,39 @@ describe("Open Food Facts adapter", () => {
     expect(url.searchParams.get("fields").split(",")).toContain("nutrition");
   });
 
+  it("falls back to as-sold label nutrients when aggregate preparation is unsupported", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({
+      status: "success",
+      product: {
+        code: "12345678",
+        product_name: "Prepared soup",
+        nutriments: {
+          "energy-kcal_100g": 64,
+          proteins_100g: 2.5,
+          carbohydrates_100g: 8,
+          fat_100g: 1.5,
+        },
+        nutrition: {
+          aggregated_set: {
+            preparation: "as_prepared",
+            per: "serving",
+            nutrients: {
+              "energy-kcal": { unit: "kcal", value: 110, source: "packaging" },
+              proteins: { unit: "g", value: 5, source: "packaging" },
+            },
+          },
+        },
+      },
+    })));
+
+    await expect(getOpenFoodFactsProduct("12345678")).resolves.toMatchObject({
+      nutrientBasis: "per_100g",
+      basisQuantity: 100,
+      basisUnit: "g",
+      nutrients: { calories: 64, proteinG: 2.5, carbohydratesG: 8, fatG: 1.5 },
+    });
+  });
+
   it("normalizes per-100-g product values and retains missing nutrients as null", async () => {
     vi.stubGlobal(
       "fetch",

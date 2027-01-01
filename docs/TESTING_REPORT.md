@@ -1,3 +1,13 @@
+## 2027-01-01 Cover unsupported aggregate nutrition fallback
+
+| Check | Result |
+| --- | --- |
+| Checkout | Started clean on `main` at `f3b9b28190c836c98027fbee688bbcdaa126b387`, matching `origin/main`; `.serena/` was not accessed. |
+| Synthetic fixture | Added an `as_prepared` aggregate plus ordinary per-100-g label fixture. Adapter fallback resolves the as-sold label values and does not consume the unsupported aggregate. No provider request occurred. |
+| Focused tests | `providers.test.ts` passed 25/25. |
+| `npm run verify:release` | Passed with synthetic loopback URL/key: lint, typecheck, 725 tests across 145 files, Next.js 16.5.3 production build, runner guards 4/4, and HTTP smoke 25/25. |
+| Limits | Live Open Food Facts behavior and overall nutrition/serving-field completeness remain unverified. No hosted service or production data was accessed. |
+
 ## 2027-01-01 Tighten unavailable-equipment phrase checks
 
 | Check | Result |

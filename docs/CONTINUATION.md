@@ -1,3 +1,11 @@
+## 2027-01-01 Cover unsupported aggregate nutrition fallback
+
+- **Checkout** Started clean on `main` at `f3b9b28190c836c98027fbee688bbcdaa126b387`, matching `origin/main`; `.serena/` was not accessed.
+- **Review and test** Added a synthetic Open Food Facts response where the aggregate set is `as_prepared` but ordinary `nutriments` contain as-sold label values. The adapter correctly ignores the unsupported aggregate and falls back to those label fields. This closes one deterministic fixture gap; it does not confirm live-provider field completeness. No source change or provider request was made.
+- **Focused tests** `npm run test -- src/services/food-data/providers.test.ts` passed 25/25.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 725 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25.
+- **Limits** Live Open Food Facts behavior, full Search-a-licious schema compatibility, and actual nutrition/serving-field completeness remain unverified. No provider, hosted service, database, or production data was accessed.
+
 ## 2027-01-01 Tighten unavailable-equipment phrase checks
 
 - **Checkout** Started clean on `main` at `2f10e69aa3b2fd38cdaf4e500ba4c3a0598d0aa7`, matching `origin/main`; `.serena/` was not accessed.
