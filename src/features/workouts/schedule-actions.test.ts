@@ -69,8 +69,21 @@ describe("workout schedule actions", () => {
   it("only changes an owned plan with no linked workout", async () => {
     expect(await changeWorkoutSchedule({ id: entryId, change: "skip" })).toEqual({});
     expect(schedule.update).toHaveBeenCalledExactlyOnceWith({ skipped: true });
-    expect(schedule.eq.mock.calls).toEqual([["kind", "workout"], ["id", entryId], ["user_id", "training-owner"]]);
+    expect(schedule.eq.mock.calls).toEqual([
+      ["kind", "workout"], ["skipped", false], ["id", entryId], ["user_id", "training-owner"],
+    ]);
     expect(schedule.is).toHaveBeenCalledExactlyOnceWith("workout_id", null);
+  });
+
+  it("restores only a plan still marked skipped in the displayed state", async () => {
+    schedule.maybeSingle.mockResolvedValue({ data: null, error: null });
+    expect(await changeWorkoutSchedule({ id: entryId, change: "restore" })).toMatchObject({
+      error: expect.stringContaining("Refresh the training schedule"),
+    });
+    expect(schedule.eq.mock.calls).toEqual([
+      ["kind", "workout"], ["skipped", true], ["id", entryId], ["user_id", "training-owner"],
+    ]);
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 
   it("moves only the owned unscheduled plan from its displayed date", async () => {

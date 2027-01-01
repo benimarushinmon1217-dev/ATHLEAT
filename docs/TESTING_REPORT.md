@@ -2625,3 +2625,12 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | `npm run verify:release` | Passed lint, typecheck, 775/775 tests across 148 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. |
 | Exact-SHA CI | GitHub Actions [run 53098139576](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53098139576) passed on `ccdee98126707e5f188c7dbf34bf510155aa5020`, including the PostgreSQL check and release verification. |
 | Limits | The PostgreSQL schema is minimal and does not establish full-chain migration, effective RLS, Auth/GoTrue, or PostgREST behavior. No hosted Supabase, production data, provider, or secret was accessed. |
+
+## 2027-01-01 Reject stale workout schedule skip and restore actions
+
+| Check | Result |
+| --- | --- |
+| Checkout | Continued on clean `main` at `1da2262e649a6e5fcc1fb7a4beb51312de242435`, matching `origin/main`; `.serena/` was not accessed. |
+| Focused tests | Schedule action and component suites passed 15/15 across two files, including a stale restore request that must not update or revalidate. |
+| `npm run verify:release` | Passed lint, typecheck, 776/776 tests across 148 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. |
+| Limits | Unit tests verify expected-state filtering; they do not establish effective RLS or authenticated schedule persistence. No database, hosted Supabase, production data, provider, or secret was accessed. |

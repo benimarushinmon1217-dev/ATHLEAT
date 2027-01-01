@@ -100,7 +100,9 @@ export async function changeWorkoutSchedule(input: unknown) {
     }
     case "skip":
     case "restore":
-      query = table.update({ skipped: change.change === "skip" }).eq("kind", "workout");
+      query = table.update({ skipped: change.change === "skip" })
+        .eq("kind", "workout")
+        .eq("skipped", change.change === "restore");
       break;
     case "remove":
       query = table.delete()
