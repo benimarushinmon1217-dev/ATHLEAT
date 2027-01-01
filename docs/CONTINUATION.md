@@ -1,3 +1,9 @@
+## 2027-01-01 Recheck dependency audit
+
+- **Checkout** Read-only checks on clean `main` at `668438a3bf51e9a04ad29997732985ee8bd58cf6`, matching `origin/main`; `.serena/` was not accessed.
+- **Checks** `npm audit --json` and `npm audit --omit=dev --json` each exited 0 and reported zero vulnerabilities across all severity levels. `npm ls --depth=0` exited 0 with the declared top-level dependencies installed consistently.
+- **Limits** No dependencies or lockfiles changed. No application source changed, so `npm run verify:release` was not rerun. The repository license decision remains open; this audit does not resolve it.
+
 ## 2027-01-01 Verify isolated mobile nutrition summary layout
 
 - **Checkout** Started from clean `main` at `608defea2f79482b7925c60986961134175e902f`, matching `origin/main`; `.serena/` was not accessed.
