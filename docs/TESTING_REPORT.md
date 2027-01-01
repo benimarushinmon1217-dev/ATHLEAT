@@ -1,3 +1,9 @@
+## 2027-01-01 Recheck public account-form layout
+
+- **Checkout** Read-only audit on clean `main` at `ff5d3827f0e26df1d8b97c789ae9b9260c3be234`, matching `origin/main`; `.serena/` was not accessed.
+- **Observed layout** Started the already-built app on loopback `127.0.0.1:3000` with synthetic public Supabase placeholders. Local Playwright/Chromium loaded `/login`, `/register`, and `/forgot-password` at 390×844 and 1440×900: all returned 200, had their expected headings and labeled email/password fields, and had no horizontal overflow. Inspected the 390 px login screenshot; no visual defect was reproduced. Request capture showed no off-origin requests; no form was submitted.
+- **Limits** The shared desktop control call failed with `the gaas-browser node_repl sandbox cannot be disabled`; the audit used installed local headless Chromium instead. It does not verify signed-in flows, actual Auth, cross-browser/device behavior, or the remaining local pixel matrix. No app code changed, so `npm run verify:release` was not rerun. No database, hosted service, provider, production data, or secret was accessed.
+
 ## 2027-01-01 Reject stale completed-workout renames
 
 - **Checkout** Started clean on `main` at `b7aaddcae277c36fe5a5521e99d45aaed11732a6`, matching `origin/main`; `.serena/` was not accessed.
