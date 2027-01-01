@@ -4,7 +4,19 @@ import { readFile } from "node:fs/promises";
 
 const containerName = `athleat-race-${randomUUID().slice(0, 8)}`;
 const advisoryKey = 20261230110000;
-const psqlArgs = ["psql", "-X", "-qAt", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "postgres"];
+const psqlArgs = [
+  "psql",
+  "-X",
+  "-qAt",
+  "-v",
+  "ON_ERROR_STOP=1",
+  "-h",
+  "127.0.0.1",
+  "-U",
+  "postgres",
+  "-d",
+  "postgres",
+];
 
 function docker(args, options = {}) {
   const result = spawnSync("docker", args, {
@@ -129,14 +141,24 @@ try {
 
   const deadline = Date.now() + 45_000;
   let ready = false;
+  let lastConnectionError;
   while (Date.now() < deadline) {
-    if (docker(["exec", containerName, "pg_isready", "-U", "postgres", "-d", "postgres"]).status === 0) {
-      ready = true;
-      break;
+    try {
+      if (runPsql("select 1;", "athleat-race-readiness") === "1") {
+        ready = true;
+        break;
+      }
+    } catch (error) {
+      lastConnectionError = error;
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  if (!ready) throw new Error("The disposable PostgreSQL container did not become ready.");
+  if (!ready) {
+    const reason = lastConnectionError?.message ?? "readiness query did not return 1";
+    throw new Error(
+      `The disposable PostgreSQL container did not accept a SQL connection: ${reason}`,
+    );
+  }
 
   const owner = "00000000-0000-4000-8000-000000000101";
   const cascadeOwner = "00000000-0000-4000-8000-000000000102";

@@ -2590,3 +2590,15 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | Anonymous browser smoke | Existing headless Chromium rendered login, registration, and forgot-password at 320, 390, and 1440 px with one form each, expected headings, and no document/body horizontal overflow. Anonymous `/` redirected to `/login?next=%2F` at mobile and desktop widths. No app-origin console errors occurred. An injected Chrome extension logged metadata errors. No form was submitted. |
 | Release verification | No application source changed, so `npm run verify:release` was not rerun locally. |
 | Limits | No email, hosted Auth, provider, database, production data, or secret was accessed. Callback delivery, authenticated sessions, and effective Auth/RLS remain unverified. |
+
+## 2027-01-01 Make PostgreSQL race-test readiness transactional
+
+| Check | Result |
+| --- | --- |
+| Checkout | Continued on clean `main` at `8467e091ff04ab3a9afd6ae1c8f75e070b0a99e5`, matching `origin/main`; `.serena/` was not accessed. |
+| CI failure | Exact-SHA GitHub Actions run `53094777207` and its same-SHA rerun failed at the race test. The delegated run-log inspection identified the first SQL command failing to connect to `/run/postgresql/.s.PGSQL.5432`; a one-time `pg_isready` check had allowed fixture setup to proceed. The log-download host is blocked from this environment. |
+| Fix | Race test now retries an actual `select 1` over container loopback TCP before applying migrations or creating fixtures. |
+| Disposable test | `node --check scripts/verify-workout-set-races.mjs` and `npm run verify:workout-set-races` passed locally against a disposable synthetic PostgreSQL container. |
+| `npm run verify:release` | Passed lint, typecheck, 769/769 tests across 148 files, production build, runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider gates were skipped. |
+| Exact-SHA CI | Pending push of the readiness fix. |
+| Limits | The PostgreSQL fixture does not validate the full Supabase migration ledger, Auth, RLS, PostgREST, or app integration. No hosted Supabase, production data, provider, or secret was accessed. |
