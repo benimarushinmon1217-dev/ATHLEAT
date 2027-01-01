@@ -1,3 +1,10 @@
+## 2027-01-01 Review ATHLEAT Intelligence data boundaries
+
+- **Checkout** Read-only review on clean `main` at `5f6f2748734488c336657d980f7220d9735872a5`, matching `origin/main`; `.serena/` was not accessed.
+- **Review** The Intelligence route authenticates before loading data or consuming AI quota. Context queries scope private profile, goal, measurement, nutrition, workout, and custom-exercise records to the authenticated user, bound history sizes, omit workout notes, and restrict recommendations to the shared library plus that user's custom exercises. Provider responses are schema-checked and exercise names are checked against the allowed catalog. No deterministic source defect was found.
+- **Focused tests** `npm run test -- src/services/ai/intelligence-context.test.ts src/services/ai/intelligence.test.ts src/app/api/intelligence/route.test.ts` passed 23/23 across 3 files; provider fetches and database access were mocked.
+- **Limits** This does not verify live provider behavior, effective RLS, or signed-in user data. No application source changed, so `npm run verify:release` was not rerun. No live provider, hosted service, database, production data, or secret was accessed.
+
 ## 2027-01-01 Review Progress chart data and accessibility
 
 - **Checkout** Read-only review on clean `main` at `8a529431703d1a0bfada465cb829eb43b8abe9c1`, matching `origin/main`; `.serena/` was not accessed.
