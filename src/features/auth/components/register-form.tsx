@@ -67,25 +67,27 @@ export function RegisterForm({ nextPath }: { nextPath: string }) {
           message="Your account is ready to verify. Check your inbox for the confirmation link."
         />
       )}
-      <EmailField
-        registration={form.register("email")}
-        error={form.formState.errors.email?.message}
-      />
-      <PasswordField
-        registration={form.register("password")}
-        error={form.formState.errors.password?.message}
-        autoComplete="new-password"
-      />
-      <PasswordField
-        id="confirm-password"
-        label="Confirm password"
-        registration={form.register("confirmPassword")}
-        error={form.formState.errors.confirmPassword?.message}
-        autoComplete="new-password"
-      />
-      <SubmitButton pending={form.formState.isSubmitting}>
-        Create account
-      </SubmitButton>
+      <fieldset disabled={form.formState.isSubmitting} className="m-0 min-w-0 space-y-5 border-0 p-0">
+        <EmailField
+          registration={form.register("email")}
+          error={form.formState.errors.email?.message}
+        />
+        <PasswordField
+          registration={form.register("password")}
+          error={form.formState.errors.password?.message}
+          autoComplete="new-password"
+        />
+        <PasswordField
+          id="confirm-password"
+          label="Confirm password"
+          registration={form.register("confirmPassword")}
+          error={form.formState.errors.confirmPassword?.message}
+          autoComplete="new-password"
+        />
+        <SubmitButton pending={form.formState.isSubmitting}>
+          Create account
+        </SubmitButton>
+      </fieldset>
       <p className="text-center text-sm text-slate-600">
         Already have an account?{" "}
         <Link

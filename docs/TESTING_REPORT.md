@@ -2511,3 +2511,10 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 - **Focused test** `npm run test -- src/features/nutrition/components/nutrition-layout.test.ts` passed 27/27.
 - **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 760/760 tests (147 files), production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
 - **Limits** Review controls are disabled while the submit action is pending. Source tests and local HTTP smoke do not prove persisted logging, effective RLS, or database concurrency. No database, hosted service, provider, production data, or secret was accessed.
+
+## 2027-01-01 Lock registration credentials while signing up
+
+- **Checkout** `main` at `c195622eb85c573f5dd6146d4194f46a0b2b5a71`, matching `origin/main` before the change; `.serena/` was not accessed.
+- **Focused test** `npm run test -- src/features/auth/components/register-form.test.ts` passed 2/2.
+- **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 761/761 tests (147 files), production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits** The client lock does not prove signup email delivery, callback handling, or persisted Auth/RLS behavior. No database, hosted service, provider, production data, or secret was accessed.

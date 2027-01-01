@@ -8,6 +8,20 @@ const source = readFileSync(
 );
 
 describe("registration form retries", () => {
+  it("locks credentials and password visibility controls while signup is pending", () => {
+    const normalized = source.replace(/\r\n/g, "\n");
+    const start = normalized.indexOf('<fieldset disabled={form.formState.isSubmitting}');
+    const end = normalized.indexOf("</fieldset>", start);
+    const pendingFields = normalized.slice(start, end);
+
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    expect(pendingFields).toContain('form.register("email")');
+    expect(pendingFields).toContain('form.register("password")');
+    expect(pendingFields).toContain('form.register("confirmPassword")');
+    expect(pendingFields).toContain("<SubmitButton pending={form.formState.isSubmitting}>");
+  });
+
   it("clears a prior verification confirmation before retrying signup", () => {
     const handlerStart = source.indexOf("async function onSubmit(");
     const handlerEnd = source.indexOf("\n  return (", handlerStart);

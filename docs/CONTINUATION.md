@@ -2043,3 +2043,11 @@
 - **Focused tests** `npm run test -- src/features/nutrition/components/nutrition-layout.test.ts` passed 27/27. The added regression checks that reviewed item editing, adding, and confirming are inside the pending-state fieldset.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 760 tests across 147 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
 - **Limits** This covers the client pending state, not persisted logging, Auth/RLS, provider behavior, or PostgreSQL migration races. No database, hosted service, provider, production data, or secret was accessed.
+
+## 2027-01-01 Lock registration credentials while signing up
+
+- **Checkout** Continued from clean `main` at `c195622eb85c573f5dd6146d4194f46a0b2b5a71`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Signup submits a snapshot of the validated email and password, while the fields and password-visibility buttons remained interactive until the request settled. Editing the email during a successful email-confirmation signup could leave the visible address inconsistent with the account awaiting confirmation. Registration credentials and the submit control now sit in a fieldset disabled during submission.
+- **Focused tests** `npm run test -- src/features/auth/components/register-form.test.ts` passed 2/2. The new contract checks that all credential fields and the submit control share the pending lock.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 761 tests across 147 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits** This prevents edits to the pending client form; it does not verify signup emails, Auth callbacks, or persisted Auth/RLS behavior. No database, hosted service, provider, production data, or secret was accessed.
