@@ -488,7 +488,7 @@ export function NutritionTracker({
     setFeedback(null);
   }
 
-  function selectDiscoveredFood(food: FavoriteFood) {
+  function selectDiscoveredFood(food: Pick<FavoriteFood, "provider" | "id" | "name" | "quantity" | "unit">) {
     if (food.provider === "custom") {
       const current = customFoods.find(({ id }) => id === food.id);
       if (current) chooseCustomFood(current, food.quantity);
@@ -516,6 +516,8 @@ export function NutritionTracker({
           name: selectedDetails.name,
           quantity: Number(quantity),
           unit: selectedDetails.basisUnit,
+          expectedUpdatedAt: favoriteFoods.find((food) =>
+            food.provider === selectedDetails.provider && food.id === selectedDetails.id)?.updatedAt ?? null,
         });
         setFeedback(result.ok
           ? { message: "Favorite portion saved.", role: "status" }
@@ -540,8 +542,9 @@ export function NutritionTracker({
     });
   }
 
-  const selectedIsFavorite = favoriteFoods.some((food) =>
+  const selectedFavorite = favoriteFoods.find((food) =>
     food.provider === selectedDetails?.provider && food.id === selectedDetails.id);
+  const selectedIsFavorite = Boolean(selectedFavorite);
 
   function searchDescribedFood(food: DescribedFood) {
     setDescribedFood(food);

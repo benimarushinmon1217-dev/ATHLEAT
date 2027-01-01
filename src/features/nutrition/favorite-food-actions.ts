@@ -20,20 +20,25 @@ const favorite = z.object({
   quantity: z.number().min(0.001).max(10000),
   unit: z.enum(["g", "ml", "serving"]),
 });
-const removal = z.intersection(identity, favorite);
+const expectedUpdatedAt = z.string().datetime({ offset: true });
+const saveFavorite = z.intersection(identity, z.intersection(favorite, z.object({
+  expectedUpdatedAt: expectedUpdatedAt.nullable().optional(),
+})));
+const removal = z.intersection(identity, z.intersection(favorite, z.object({
+  expectedUpdatedAt,
+})));
 
 export async function saveFavoriteFood(input: unknown): Promise<NutritionActionResult> {
-  const food = identity.safeParse(input);
-  const portion = favorite.safeParse(input);
-  if (!food.success || !portion.success || (
-    food.data.provider === "custom" && portion.data.unit !== "serving"
+  const parsed = saveFavorite.safeParse(input);
+  if (!parsed.success || (
+    parsed.data.provider === "custom" && parsed.data.unit !== "serving"
   )) return { ok: false, error: "Enter a valid default portion before saving this favorite." };
 
   const user = await getAuthenticatedUser();
   if (!user) return { ok: false, error: "Sign in to save favorite foods." };
   const supabase = await createSupabaseServerClient();
-  const { id, provider } = food.data;
-  let name = portion.data.name;
+  const { id, provider, expectedUpdatedAt: displayedVersion } = parsed.data;
+  let name = parsed.data.name;
   if (provider === "custom") {
     const { data, error } = await supabase.from("food_items")
       .select("name").eq("id", id).eq("user_id", user.id).maybeSingle();
@@ -41,16 +46,32 @@ export async function saveFavoriteFood(input: unknown): Promise<NutritionActionR
     name = data.name;
   }
 
-  const { error } = await supabase.from("food_favorites").upsert({
+  const values = {
     user_id: user.id,
     provider,
     provider_id: id,
     food_item_id: provider === "custom" ? id : null,
     name,
-    quantity: roundNutrition(portion.data.quantity),
-    quantity_unit: portion.data.unit,
-  }, { onConflict: "user_id,provider,provider_id" });
-  if (error) return { ok: false, error: "This favorite could not be saved. Try again." };
+    quantity: roundNutrition(parsed.data.quantity),
+    quantity_unit: parsed.data.unit,
+  };
+  if (displayedVersion) {
+    const { data, error } = await supabase.from("food_favorites").update(values)
+      .eq("user_id", user.id)
+      .eq("provider", provider)
+      .eq("provider_id", id)
+      .eq("updated_at", displayedVersion)
+      .select("provider_id")
+      .maybeSingle();
+    if (error) return { ok: false, error: "This favorite could not be saved. Try again." };
+    if (!data) return { ok: false, error: "This favorite changed in another session. Refresh and try again." };
+  } else {
+    const { error } = await supabase.from("food_favorites").insert(values);
+    if (error?.code === "23505") {
+      return { ok: false, error: "This favorite changed in another session. Refresh and try again." };
+    }
+    if (error) return { ok: false, error: "This favorite could not be saved. Try again." };
+  }
   revalidatePath("/nutrition");
   revalidatePath("/");
   return { ok: true };
@@ -69,6 +90,7 @@ export async function removeFavoriteFood(input: unknown): Promise<NutritionActio
     .eq("name", food.data.name)
     .eq("quantity", food.data.quantity)
     .eq("quantity_unit", food.data.unit)
+    .eq("updated_at", food.data.expectedUpdatedAt)
     .select("provider_id")
     .maybeSingle();
   if (error) return { ok: false, error: "This favorite could not be removed. Try again." };

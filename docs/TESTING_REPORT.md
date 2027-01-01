@@ -2614,3 +2614,13 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | `npm run verify:release` | Passed lint, typecheck, 772/772 tests across 148 files, production build, runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider gates were skipped. |
 | Exact-SHA CI | GitHub Actions [run 53096810780](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53096810780) passed on `a330717eb6b4028623b4748243e6f0c152da0c00`, including the PostgreSQL migration check and full release verification. |
 | Limits | No full Supabase migration chain, GoTrue/Auth, effective RLS, or PostgREST run was performed. No hosted Supabase, production data, provider, or secret was accessed. |
+
+## 2027-01-01 Guard stale favorite portions
+
+| Check | Result |
+| --- | --- |
+| Checkout | Started from clean `main` at `beb04870501eb33b6bf09a7f7fd50e6c5b210011`, matching `origin/main`; `.serena/` was not accessed. |
+| Focused tests | Favorite action, loading, and migration-contract tests passed 14/14 across three files. |
+| PostgreSQL test | `npm run verify:workout-set-races` passed in a disposable PostgreSQL 17 container using `--network none`, no published port, and synthetic users. The actual migration `20270101020000` passed current-version update and stale-version preservation checks. Routine version and workout-set race checks passed too. |
+| `npm run verify:release` | Passed lint, typecheck, 775/775 tests across 148 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. |
+| Limits | The PostgreSQL schema is minimal and does not establish full-chain migration, effective RLS, Auth/GoTrue, or PostgREST behavior. No hosted Supabase, production data, provider, or secret was accessed. |

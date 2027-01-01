@@ -615,6 +615,7 @@ export type Database = {
           quantity: number;
           quantity_unit: "g" | "ml" | "serving";
           created_at: string;
+          updated_at: string;
         };
         Insert: {
           user_id: string;
@@ -625,11 +626,17 @@ export type Database = {
           quantity: number;
           quantity_unit: "g" | "ml" | "serving";
           created_at?: string;
+          updated_at?: string;
         };
         Update: {
+          user_id?: string;
+          provider?: "usda" | "open_food_facts" | "local" | "custom";
+          provider_id?: string;
+          food_item_id?: string | null;
           name?: string;
           quantity?: number;
           quantity_unit?: "g" | "ml" | "serving";
+          updated_at?: string;
         };
         Relationships: [];
       };

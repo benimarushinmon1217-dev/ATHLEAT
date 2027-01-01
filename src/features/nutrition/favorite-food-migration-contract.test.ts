@@ -5,6 +5,10 @@ const favoritesMigration = readFileSync(
   "supabase/migrations/20261205014000_food_favorites.sql",
   "utf8",
 );
+const favoriteVersionMigration = readFileSync(
+  "supabase/migrations/20270101020000_guard_stale_food_favorite_updates.sql",
+  "utf8",
+);
 const localFoodsMigration = readFileSync(
   "supabase/migrations/20261206010000_local_philippine_foods.sql",
   "utf8",
@@ -41,5 +45,12 @@ describe("favorite foods migration contract", () => {
     );
     expect(favoritesMigration).toContain("check (quantity between 0.001 and 10000)");
     expect(favoritesMigration).toContain("check (quantity_unit in ('g', 'ml', 'serving'))");
+  });
+
+  it("adds a database-maintained favorite version for compare-and-update actions", () => {
+    expect(favoriteVersionMigration).toContain("add column updated_at timestamptz not null default now()");
+    expect(favoriteVersionMigration).toMatch(
+      /create trigger set_food_favorites_updated_at[\s\S]*?execute function public\.set_updated_at\(\)/i,
+    );
   });
 });

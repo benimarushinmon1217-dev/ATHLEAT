@@ -18,8 +18,8 @@ function favoritesQuery(result: { data: unknown; error: unknown }) {
 describe("loadFavoriteFoods", () => {
   it("scopes favorite portions to the owner and maps provider identities and units", async () => {
     const rows = [
-      { provider: "local", provider_id: "philfct-a020", name: "Cooked white rice", quantity: 150, quantity_unit: "g" },
-      { provider: "custom", provider_id: "custom-food-id", name: "Homemade soup", quantity: 2, quantity_unit: "serving" },
+      { provider: "local", provider_id: "philfct-a020", name: "Cooked white rice", quantity: 150, quantity_unit: "g", updated_at: "2026-12-31T12:00:00Z" },
+      { provider: "custom", provider_id: "custom-food-id", name: "Homemade soup", quantity: 2, quantity_unit: "serving", updated_at: "2026-12-30T12:00:00Z" },
     ];
     const query = favoritesQuery({ data: rows, error: null });
     const from = vi.fn(() => query);
@@ -27,7 +27,7 @@ describe("loadFavoriteFoods", () => {
     const result = await loadFavoriteFoods({ from } as unknown as SupabaseClient<Database>, "verified-owner");
 
     expect(from).toHaveBeenCalledExactlyOnceWith("food_favorites");
-    expect(query.select).toHaveBeenCalledWith("provider, provider_id, name, quantity, quantity_unit");
+    expect(query.select).toHaveBeenCalledWith("provider, provider_id, name, quantity, quantity_unit, updated_at");
     expect(query.eq).toHaveBeenCalledWith("user_id", "verified-owner");
     expect(query.order.mock.calls).toEqual([
       ["created_at", { ascending: false }],
@@ -37,8 +37,8 @@ describe("loadFavoriteFoods", () => {
     expect(query.limit).toHaveBeenCalledWith(200);
     expect(result).toEqual({
       foods: [
-        { provider: "local", id: "philfct-a020", name: "Cooked white rice", quantity: 150, unit: "g" },
-        { provider: "custom", id: "custom-food-id", name: "Homemade soup", quantity: 2, unit: "serving" },
+        { provider: "local", id: "philfct-a020", name: "Cooked white rice", quantity: 150, unit: "g", updatedAt: "2026-12-31T12:00:00Z" },
+        { provider: "custom", id: "custom-food-id", name: "Homemade soup", quantity: 2, unit: "serving", updatedAt: "2026-12-30T12:00:00Z" },
       ],
       error: null,
     });

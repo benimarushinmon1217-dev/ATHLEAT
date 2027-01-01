@@ -362,12 +362,41 @@ try {
     throw new Error("The rejected stale routine edit changed the current routine or its exercise plan.");
   }
 
+  const favoriteVersionMigration = await readFile("supabase/migrations/20270101020000_guard_stale_food_favorite_updates.sql", "utf8");
+  runPsql(`
+    create table public.food_favorites (
+      user_id uuid not null references auth.users (id) on delete cascade,
+      provider text not null,
+      provider_id text not null,
+      food_item_id uuid,
+      name text not null,
+      quantity numeric(12, 3) not null,
+      quantity_unit text not null,
+      created_at timestamptz not null default now(),
+      primary key (user_id, provider, provider_id)
+    );
+    insert into public.food_favorites (user_id, provider, provider_id, name, quantity, quantity_unit)
+      values ('${owner}', 'local', 'fnri-pork-adobo', 'Pork adobo', 1, 'serving');
+  `);
+  runPsql(favoriteVersionMigration);
+  const oldFavoriteVersion = runPsql(`select updated_at::text from public.food_favorites where user_id = '${owner}' and provider = 'local' and provider_id = 'fnri-pork-adobo';`);
+  const favoriteRow = `${owner}:local:fnri-pork-adobo`;
+  if (runPsql(`update public.food_favorites set name = 'Updated adobo', quantity = 2 where user_id = '${owner}' and provider = 'local' and provider_id = 'fnri-pork-adobo' and updated_at = '${oldFavoriteVersion}' returning user_id || ':' || provider || ':' || provider_id;`) !== favoriteRow) {
+    throw new Error("A current-version favorite update did not persist.");
+  }
+  if (runPsql(`update public.food_favorites set name = 'Stale adobo', quantity = 3 where user_id = '${owner}' and provider = 'local' and provider_id = 'fnri-pork-adobo' and updated_at = '${oldFavoriteVersion}' returning provider_id;`) !== "") {
+    throw new Error("A stale favorite update unexpectedly matched the current version.");
+  }
+  if (runPsql(`select name || ':' || quantity::text from public.food_favorites where user_id = '${owner}' and provider = 'local' and provider_id = 'fnri-pork-adobo';`) !== "Updated adobo:2.000") {
+    throw new Error("The rejected stale favorite update changed the latest portion.");
+  }
+
   runPsql(`delete from auth.users where id = '${cascadeOwner}';`);
   if (runPsql(`select count(*) from public.workout_sets where user_id = '${cascadeOwner}';`) !== "0") {
     throw new Error("Deleting a synthetic account did not cascade through workout sets.");
   }
 
-  console.log("PASS PostgreSQL workout set completion races (update, delete, insert), routine version guard, and synthetic account cascade");
+  console.log("PASS PostgreSQL workout set completion races (update, delete, insert), routine and favorite version guards, and synthetic account cascade");
 } finally {
   if (containerStarted) docker(["rm", "--force", containerName]);
 }
