@@ -122,7 +122,28 @@ describe("workout routine", () => {
     query.select.mockReturnValue(query);
     query.maybeSingle.mockResolvedValue({ data: null, error: null });
     from.mockReturnValue(query);
+    expect(await deleteWorkoutRoutine({ id: routineId, expectedUpdatedAt: "2026-12-05T06:00:00.012345+00:00" })).toMatchObject({ error: expect.any(String) });
+    expect(query.eq.mock.calls).toEqual([
+      ["id", routineId], ["user_id", "owner"], ["updated_at", "2026-12-05T06:00:00.012345+00:00"],
+    ]);
+  });
+
+  it("rejects a stale routine deletion and does not refresh pages", async () => {
+    const query = { delete: vi.fn(), eq: vi.fn(), select: vi.fn(), maybeSingle: vi.fn() };
+    query.delete.mockReturnValue(query);
+    query.eq.mockReturnValue(query);
+    query.select.mockReturnValue(query);
+    query.maybeSingle.mockResolvedValue({ data: null, error: null });
+    from.mockReturnValue(query);
+    expect(await deleteWorkoutRoutine({ id: routineId, expectedUpdatedAt: "2026-12-05T05:00:00+00:00" })).toEqual({
+      error: "This routine changed in another session. Refresh and try again.",
+    });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("rejects deletion without a displayed version before database access", async () => {
+    vi.mocked(getAuthenticatedUser).mockResolvedValue({ id: "owner" } as NonNullable<Awaited<ReturnType<typeof getAuthenticatedUser>>>);
     expect(await deleteWorkoutRoutine(routineId)).toMatchObject({ error: expect.any(String) });
-    expect(query.eq.mock.calls).toEqual([["id", routineId], ["user_id", "owner"]]);
+    expect(createSupabaseServerClient).not.toHaveBeenCalled();
   });
 });

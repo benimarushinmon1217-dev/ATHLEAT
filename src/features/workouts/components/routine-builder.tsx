@@ -148,7 +148,10 @@ export function RoutineBuilder({
                 <button type="button" className={buttonClass} disabled={pending} onClick={() => openRoutine(routine, true)}>Duplicate</button>
                 {confirmDelete === routine.id ? (
                   <>
-                    <button type="button" className={buttonClass} disabled={pending} onClick={() => run(() => deleteWorkoutRoutine(routine.id), "Routine deleted.", () => {
+                    <button type="button" className={buttonClass} disabled={pending} onClick={() => run(() => deleteWorkoutRoutine({
+                      id: routine.id,
+                      expectedUpdatedAt: routine.updated_at,
+                    }), "Routine deleted.", () => {
                       setConfirmDelete(undefined);
                       if (editingId === routine.id) reset();
                     })}>Confirm delete</button>

@@ -5,14 +5,14 @@ import type { Database } from "@/types/database";
 type Routine = Database["public"]["Tables"]["workout_routines"]["Row"];
 type RoutineExercise = Database["public"]["Tables"]["workout_routine_exercises"]["Row"];
 
-export type WorkoutRoutine = Pick<Routine, "id" | "name"> & {
+export type WorkoutRoutine = Pick<Routine, "id" | "name" | "updated_at"> & {
   exercises: RoutineExercise[];
 };
 
 export async function loadWorkoutRoutines(supabase: SupabaseClient<Database>, userId: string) {
   const { data: routines, error } = await supabase
     .from("workout_routines")
-    .select("id,name")
+    .select("id,name,updated_at")
     .eq("user_id", userId)
     .order("updated_at", { ascending: false })
     .order("id")

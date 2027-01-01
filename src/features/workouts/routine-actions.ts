@@ -24,14 +24,19 @@ export async function saveWorkoutRoutine(input: unknown) {
 }
 
 export async function deleteWorkoutRoutine(input: unknown) {
-  const id = z.uuid().safeParse(input);
-  if (!id.success) return { error: "Choose a valid routine." };
+  const parsed = z.object({
+    id: z.uuid(),
+    expectedUpdatedAt: z.string().datetime({ offset: true }),
+  }).safeParse(input);
+  if (!parsed.success) return { error: "Refresh your routines and choose a valid routine." };
   const user = await getAuthenticatedUser();
   if (!user) return { error: "Sign in to remove a routine." };
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.from("workout_routines")
-    .delete().eq("id", id.data).eq("user_id", user.id).select("id").maybeSingle();
-  if (error || !data) return { error: "The routine could not be removed." };
+    .delete().eq("id", parsed.data.id).eq("user_id", user.id)
+    .eq("updated_at", parsed.data.expectedUpdatedAt).select("id").maybeSingle();
+  if (error) return { error: "The routine could not be removed." };
+  if (!data) return { error: "This routine changed in another session. Refresh and try again." };
   revalidatePath("/workouts");
   revalidatePath("/");
   return { id: data.id };

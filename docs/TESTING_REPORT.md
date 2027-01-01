@@ -1,3 +1,11 @@
+## 2027-01-01 Guard routine deletion against stale views
+
+- **Checkout** Started clean on `main` at `6dadddd5fb28db0fa2441e72b8f9a81ac6907880`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Workout routine deletion previously matched only routine ID and owner. A stale delete confirmation could remove a routine after another tab saved changes. The routine list now loads `updated_at`, the delete request includes the displayed timestamp, and the server delete predicate checks it alongside ID and owner. Stale no-match results ask the user to refresh; no migration is needed because the table already has an `updated_at` trigger.
+- **Focused tests** `npm run test -- src/features/workouts/routine-actions.test.ts src/features/workouts/routine-data.test.ts` passed 12/12 across 2 files. Coverage checks the selected version, owner/version delete predicate, stale no-match, and missing-version rejection before client creation.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 740 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase, authenticated browser, and external providers were skipped.
+- **Limits and next gate** No database or hosted service was accessed. Migration application and effective Auth/RLS verification remain unverified without an already available disposable local Supabase/Auth stack.
+
 ## 2027-01-01 Guard meal-plan removal against stale views
 
 - **Checkout** Started clean on `main` at `24ed8e8846e8c6d8d9766afbf24bdd6a9d155c81`, matching `origin/main`; `.serena/` was not accessed.
