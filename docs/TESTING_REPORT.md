@@ -2675,3 +2675,11 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | Checkout | Continued from clean `main` at `8c9e6626afc43a2f251173c7864145b716cbba4a`, matching `origin/main`; `.serena/` was not accessed. |
 | Source review | Three-decimal nutrition rounding, basis-unit matching, null-vs-zero handling, partial-total markers, source-unit meal scaling, and range rejection are implemented and covered by existing domain/display tests. No deterministic defect was reproduced and no code changed. |
 | Limits | The full release gate at this checkout passed 781/781 tests across 149 files. It does not prove persisted trigger totals or authenticated database behavior. No disposable full Supabase stack, hosted database, production data, provider, or secret was used. |
+
+## 2027-01-01 Review meal-plan conversion and planner submissions
+
+| Area | Result |
+|---|---|
+| Planner pending state | Source review confirmed the shared pending transition disables meal-plan controls during an action. Update and delete compare the signed-in owner's row with the displayed plan values. |
+| Conversion and copy retries | Source review confirmed `log_meal_plan` claims an eligible plan and inserts its scaled food logs in one database transaction; day/week copies use owner-scoped RPCs and a unique copy identity. Existing action and migration contract tests cover the corresponding call and SQL contracts. No deterministic application defect was reproduced. |
+| Runtime limits | Full migration-chain execution, effective RLS, and authenticated conversion concurrency remain unverified because local Supabase CLI/Auth is unavailable. Production purge scheduler ownership and operation also remain unresolved. No hosted database, production data, provider, or secret was accessed. No application source changed. |
