@@ -117,6 +117,28 @@ describe("POST /api/intelligence", () => {
     expect(createIntelligenceReply).not.toHaveBeenCalled();
   });
 
+  it("treats a whitespace-only provider key as unconfigured before context and quota work", async () => {
+    vi.stubEnv("OPENAI_API_KEY", " \t ");
+    vi.mocked(getAuthenticatedUser).mockResolvedValue({
+      id: "authenticated-user",
+    } as Awaited<ReturnType<typeof getAuthenticatedUser>>);
+
+    const response = await POST(
+      new Request("http://localhost/api/intelligence", {
+        method: "POST",
+        body: JSON.stringify({
+          mode: "chat",
+          message: "How has my training changed?",
+        }),
+      }),
+    );
+
+    expect(response.status).toBe(503);
+    expect(createSupabaseServerClient).not.toHaveBeenCalled();
+    expect(consumeAiQuota).not.toHaveBeenCalled();
+    expect(createIntelligenceReply).not.toHaveBeenCalled();
+  });
+
   it("uses the authenticated user id and returns private uncached responses", async () => {
     vi.mocked(getAuthenticatedUser).mockResolvedValue({
       id: "authenticated-user",

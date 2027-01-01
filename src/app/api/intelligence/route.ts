@@ -85,7 +85,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!process.env.OPENAI_API_KEY) {
+  if (!process.env.OPENAI_API_KEY?.trim()) {
     return NextResponse.json(
       { error: "AI features are not configured. Contact the application administrator." },
       { status: 503 },

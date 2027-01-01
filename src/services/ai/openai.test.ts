@@ -24,6 +24,21 @@ describe("shared server-side OpenAI structured client", () => {
     ).rejects.toMatchObject({ status: 503 });
   });
 
+  it("treats whitespace-only server keys as unconfigured without calling the provider", async () => {
+    vi.stubEnv("OPENAI_API_KEY", " \t ");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      requestOpenAiStructured({
+        name: "test",
+        schema: { type: "object" },
+        messages: [{ role: "user", content: "hello" }],
+      }),
+    ).rejects.toMatchObject({ status: 503 });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("uses the configured server model and parses structured responses", async () => {
     vi.stubEnv("OPENAI_API_KEY", "server-test-key");
     vi.stubEnv("OPENAI_MODEL", "test-model");

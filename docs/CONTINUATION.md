@@ -1,3 +1,11 @@
+## 2027-01-01 Reject whitespace-only AI configuration
+
+- **Checkout** Started from clean `main` at `ad3ff36d77e1d877caea387f53c373017217089c`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** A whitespace-only `OPENAI_API_KEY` was treated as configured. Intelligence could therefore create a database client and consume quota before the provider rejected the key. The route and shared provider client now trim the setting and treat an empty result as unconfigured.
+- **Focused tests** `npm run test -- src/app/api/intelligence/route.test.ts src/services/ai/openai.test.ts` passed 14/14 across 2 files. The route test confirms no database, quota, or reply work; the provider test confirms no fetch.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 754 tests across 146 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25. The first attempt encountered an ignored generated Next dev validator for the earlier temporary layout fixture; after removing that stale generated file, the complete rerun passed.
+- **Limits** No live provider or hosted Supabase request was made and no secret value was inspected. Authenticated provider/configuration behavior remains unverified.
+
 ## 2027-01-01 Recheck dependency audit
 
 - **Checkout** Read-only checks on clean `main` at `668438a3bf51e9a04ad29997732985ee8bd58cf6`, matching `origin/main`; `.serena/` was not accessed.

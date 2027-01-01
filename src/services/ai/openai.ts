@@ -32,7 +32,7 @@ export async function requestOpenAiStructured({
   temperature?: number;
   signal?: AbortSignal;
 }): Promise<unknown> {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.OPENAI_API_KEY?.trim();
   if (!apiKey) {
     throw new OpenAiServiceError(
       "AI features are not configured. Contact the application administrator.",
