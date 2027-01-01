@@ -1,3 +1,11 @@
+## 2027-01-01 Tighten unavailable-equipment phrase checks
+
+- **Checkout** Started clean on `main` at `2f10e69aa3b2fd38cdaf4e500ba4c3a0598d0aa7`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Workout recommendation validation recognized `equipment is not available` but missed common `equipment is unavailable` and `equipment isn't available` wording. Those forms now exclude the named equipment from the allowed set, so an incompatible provider response fails the existing catalog/equipment boundary instead of being shown as a valid recommendation.
+- **Focused tests** `npm run test -- src/services/ai/intelligence.test.ts` passed 8/8. Three mocked recommendation responses cover contraction, unavailable adjective, and existing `are not available` wording. No provider request or user context load occurred.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 724 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25.
+- **Limits** This addresses specific unavailable-equipment phrasings only; broader natural-language matching still needs evaluation. No hosted service, production data, or live AI provider was accessed.
+
 ## 2027-01-01 Cover barcode camera error cleanup
 
 - **Checkout** Started clean on `main` at `2d797d13b2928c04dd459a37274df57bb1fa3ed3`, matching `origin/main`; `.serena/` was not accessed.

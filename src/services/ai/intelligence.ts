@@ -234,7 +234,7 @@ function getExplicitEquipment(message: string | undefined) {
         `\\b(?:no|without|lack|don't have|do not have|not sure if)(?:\\s+\\w+){0,2}\\s+${escapedPhrase}\\b`,
       );
       const unavailableAfter = new RegExp(
-        `\\b${escapedPhrase}\\s+(?:is|are)\\s+not\\s+available\\b`,
+        `\\b${escapedPhrase}\\s+(?:(?:is|are)\\s+(?:not\\s+available|unavailable)|(?:is|are)n['’]t\\s+available)\\b`,
       );
       return (
         !unavailableBefore.test(text) &&

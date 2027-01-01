@@ -1,3 +1,13 @@
+## 2027-01-01 Tighten unavailable-equipment phrase checks
+
+| Check | Result |
+| --- | --- |
+| Checkout | Started clean on `main` at `2f10e69aa3b2fd38cdaf4e500ba4c3a0598d0aa7`, matching `origin/main`; `.serena/` was not accessed. |
+| Finding and fix | The recommendation equipment gate missed `is unavailable` and `isn't available`. It now excludes equipment for those phrases as well as `is/are not available`; provider responses using excluded catalog equipment fail the existing validation. |
+| Focused tests | AI intelligence suite passed 8/8 with a mocked provider, including unavailable, contraction, and not-available cases. No OpenAI request or database context load occurred. |
+| `npm run verify:release` | Passed with synthetic loopback URL/key: lint, typecheck, 724 tests across 145 files, Next.js 16.5.3 production build, runner guards 4/4, and production HTTP smoke 25/25. |
+| Limits | Broader natural-language equipment matching still needs evaluation. Hosted AI settings, live provider behavior, and database/Auth runtime remain unverified. No hosted service or production data was accessed. |
+
 ## 2027-01-01 Cover barcode camera error cleanup
 
 | Check | Result |

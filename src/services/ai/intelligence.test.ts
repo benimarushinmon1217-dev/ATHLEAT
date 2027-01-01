@@ -292,6 +292,20 @@ describe("ATHLEAT Intelligence response generation", () => {
       ),
     ).rejects.toMatchObject({ name: "OpenAiServiceError", status: 502 });
 
+    for (const message of [
+      "Dumbbells aren't available; bodyweight only.",
+      "A barbell is unavailable.",
+      "Bands are not available.",
+    ]) {
+      await expect(
+        createIntelligenceReply(
+          {} as SupabaseClient<Database>,
+          "user-1",
+          { mode: "workout_recommendation", message, history: [] },
+        ),
+      ).rejects.toMatchObject({ name: "OpenAiServiceError", status: 502 });
+    }
+
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
