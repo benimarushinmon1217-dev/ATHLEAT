@@ -17,6 +17,20 @@ Clean `main` at `911daac0d2eb2e0a2908d69512642e259966dd8c` matches `origin/main`
 
 # Release readiness
 
+## 2027-01-01 controlled closeout
+
+**Decision: NO-GO for production release.** Repository-level checks are green, but required deployment and database gates remain blocked or unattempted.
+
+- **Passed:** The current application code at `8c9e6626afc43a2f251173c7864145b716cbba4a` passed `npm run verify:release`: lint, typecheck, 781 tests across 149 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Later commits through `335381b1312affc341639774562d62b6ded0963d` only updated reports. Exact-SHA workflow [53102474520](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53102474520) passed the PostgreSQL race runner and `verify:release` on `335381b`. Workflow status is confirmed; GitHub denied retrieval of detailed job logs in this pass, so the local 781-test count is the documented release baseline, not a count attributed to that CI log.
+- **Passed, limited scope:** Focused source/mocked suites reviewed account export and deletion, Progress period reports and target history, and workout rest timers. The synthetic PostgreSQL runner has covered targeted workout/set/routine/favorite races. None proves full Supabase migration application, effective RLS, or authenticated end-to-end behavior.
+- **Blocked:** `supabase` CLI and `psql` are unavailable; Docker is installed but has no running containers; local port 54321 is closed. Do not install tooling or substitute a hosted project. Full current migration-chain execution, authenticated Auth/RLS integration, and the remaining signed-in journey therefore need an already available disposable local Supabase/Auth stack with synthetic users.
+- **Blocked on external ownership:** Hosted schema reconciliation and backup/restore rehearsal, Auth/SMTP/redirect verification, scheduled account-deletion operation, provider backup retention, and privacy/terms/support/license/hosting decisions require deployment configuration and owner action. No secret or environment credential was read; no hosted Supabase or production data was accessed.
+- **Unattempted:** Production deployment, production scheduler requests, and real-device install/camera checks.
+- **Failed:** No release workflow or local release check failed in this closeout. A request to retrieve detailed GitHub logs returned HTTP 403; this limits log detail, not the observed successful workflow result.
+
+Keep deletion requests disabled until the actual scheduler and target schema are verified. Resume only with an available disposable local stack or the required owner/deployment evidence; do not promote this candidate while the blocked gates remain.
+
+
 ATHLEAT remains a release candidate. The latest local source, database, and authenticated browser checks are recorded in [Testing report](TESTING_REPORT.md). Production sign-off still requires the hosted operational checks and product/hosting decisions below.
 
 ## Current checkpoint (2027-01-01)

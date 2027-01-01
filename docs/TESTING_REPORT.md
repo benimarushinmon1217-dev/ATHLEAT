@@ -2716,3 +2716,16 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | Source review | Per-workout session storage retains an absolute running deadline or bounded paused remainder. Damaged values fail closed, a memory fallback handles blocked storage, and expected-deadline comparison prevents an older interval from finishing a replacement timer. No source defect was reproduced. |
 | Focused tests | Rest-timer store and domain suites passed 14/14 across two files, covering replacement safety, reload/store reinitialization, unavailable storage, and state/duration bounds. |
 | Limits | Synthetic storage tests do not establish real background-tab timing behavior or authenticated workout persistence. No database, hosted service, production data, provider, or secret was accessed. No application source changed. |
+
+## 2027-01-01 Controlled release-readiness closeout
+
+| Gate | Status and evidence |
+|---|---|
+| Repository release baseline | **Passed.** Latest local `npm run verify:release` on app-code SHA `8c9e6626afc43a2f251173c7864145b716cbba4a`: lint, typecheck, 781 tests/149 files, production build, runner guards 4/4, HTTP smoke 25/25. Later commits through `335381b` changed reports only. This resolves the stale setup-report discrepancy against the actual checkout. |
+| Exact-SHA CI | **Passed.** Run [53102474520](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53102474520) on `335381b1312affc341639774562d62b6ded0963d` reports success, including the PostgreSQL race runner and release verification. Detailed log download returned 403; detailed counts are not attributed to that CI run. |
+| Focused audit suites | **Passed, source/mocked scope.** Account export/deletion 44/44, Progress reports 10/10, profile target history 17/17, and rest-timer persistence 14/14. Workout set edit/reopen source check passed 53/53; that no-defect review did not change a release gate and was not added as a report checkpoint. |
+| Targeted synthetic PostgreSQL | **Passed, limited scope.** Existing network-disabled PostgreSQL runner verifies selected workout set, exercise, routine, and favorite migration race/version paths. It is not the full current Supabase migration chain or effective RLS/Auth/PostgREST proof. |
+| Full current migration/Auth/RLS | **Blocked.** No Supabase CLI or `psql`; Docker has no running containers; local port 54321 is closed. Do not install tooling or use the hosted project. |
+| Hosted/deployment ownership | **Blocked.** Hosted schema and backup/restore reconciliation, Auth/SMTP/redirect configuration, operational account-deletion scheduler, provider backup retention, and privacy/terms/support/license/hosting decisions require owner/deployment evidence. |
+| Production and physical-device checks | **Unattempted.** No deployment or production cron call occurred; real-device install/camera checks remain outstanding. |
+| Release decision | **NO-GO for production release** until blocked required gates are resolved. No release workflow or local release check failed. No hosted database, production data, provider, or secret was accessed, and no credentials were read or copied. |
