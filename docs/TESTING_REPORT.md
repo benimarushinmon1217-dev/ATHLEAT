@@ -2692,3 +2692,11 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | Deletion lifecycle | Source and migration contracts cover idempotent request creation, the seven-day deadline, owner cancellation strictly before `delete_after`, purge at/after the deadline, `FOR UPDATE SKIP LOCKED` batches of 50, foreign-key-safe cleanup, and service-role-only execution. Cron checks configured acknowledgement and server credentials, validates a bearer with constant-time comparison, and returns sanitized no-store responses. Tests used mocked credentials; no real cron request was sent. |
 | Focused tests | Export loader/route, deletion actions/availability/panel, cron route, and migration contract suites passed 44/44 across seven files. |
 | Runtime limits | `supabase` and `psql` are unavailable; Docker has no running containers; local port 54321 is closed. Effective RLS, exact deadline and rollback behavior, duplicate workers, authenticated export, scheduler operation, backup retention, and owner privacy decisions remain unresolved. No hosted database, production data, provider, or secret was accessed. No application source changed. |
+
+## 2027-01-01 Review Progress period reports
+
+| Check | Result |
+|---|---|
+| Source review | Previous complete local week and month use profile-timezone dates and half-open query bounds. Reports only include a goal effective by period start. Nutrition distinguishes missing values from zero; weight averages use distinct dates in edge windows; training metrics stay period-scoped and are converted to the selected unit. No deterministic source defect was reproduced. |
+| Focused tests | `npm run test -- src/domain/progress/period-report.test.ts src/features/progress/data.test.ts src/features/progress/components/progress-dashboard.test.ts` passed 10/10 across three files. |
+| Limits | No code changed; authenticated persisted behavior and browser rendering were not exercised in this review. No hosted database, production data, provider, or secret was accessed. |
