@@ -2532,3 +2532,11 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 - **Focused test** `npm run test -- src/features/calendar/calendar-window.test.ts src/features/calendar/calendar-page-feedback.test.ts` passed 7/7 across two files.
 - **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 765/765 tests (147 files), production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
 - **Limits** Boundary helper and page contract tests do not prove authenticated calendar queries or representative database behavior. No database, hosted service, provider, production data, or secret was accessed.
+
+## 2027-01-01 Align icon cache-busting across app surfaces
+
+- **Checkout** `main` at `4c6bbf0987f44d61ace5390b04e2b2c470bd24df`, matching `origin/main` before the change; `.serena/` was not accessed.
+- **Asset/source review** The root `src/app/favicon.ico` and public 192/512 PNGs render the ATHLEAT pulse mark. Root metadata sets `applicationName` to ATHLEAT and points tab/Apple icons at ATHLEAT PNGs; the generated manifest uses the matching 192/512 files. No MLN icon or reference was found in app icon/manifest source or assets.
+- **Focused tests** `npm run test -- src/app/manifest.test.ts src/app/root-layout.test.ts` passed 13/13. Manifest icon references now require `?v=2` and still verify each PNG's actual dimensions.
+- **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 766/766 tests (147 files), production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits** Versioned metadata prompts refreshed asset requests, but a previously installed/browser-cached icon and deployed CDN state were not inspected. No hosted service, database, provider, production data, or secret was accessed.

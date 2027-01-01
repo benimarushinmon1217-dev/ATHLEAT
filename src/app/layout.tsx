@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   applicationName: "ATHLEAT",
   icons: {
     icon: "/athleat-icon-192.png?v=2",
-    apple: "/athleat-icon-192.png",
+    apple: "/athleat-icon-192.png?v=2",
   },
 };
 
