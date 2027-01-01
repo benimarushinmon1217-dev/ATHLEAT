@@ -1665,7 +1665,7 @@ function WorkoutHistoryCard({
               const formData = new FormData(event.currentTarget);
               runAction(
                 renameWorkout,
-                { workoutId: workout.id, name: formData.get("name") },
+                { workoutId: workout.id, updatedAt: workout.updated_at, name: formData.get("name") },
                 "Workout renamed.",
               );
             }}

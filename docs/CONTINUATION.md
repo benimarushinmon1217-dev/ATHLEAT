@@ -1,3 +1,11 @@
+## 2027-01-01 Reject stale completed-workout renames
+
+- **Checkout** Started clean on `main` at `b7aaddcae277c36fe5a5521e99d45aaed11732a6`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Completed-workout rename submissions previously scoped to workout ID, owner, and status but not the row version shown in the history card. A stale tab could overwrite a newer workout name. The client now forwards `updated_at`, the server schema requires a valid offset timestamp, and the update predicate includes that displayed version. A no-match result asks the user to refresh.
+- **Focused tests** `npm run test -- src/features/workouts/actions.test.ts src/features/workouts/schemas.test.ts` passed 32/32 across 2 files. The action regression verifies the timestamp predicate and stale-conflict behavior without revalidating history.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 737 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase, authenticated browser, and external providers were skipped.
+- **Limits and next gate** No database, provider, hosted service, or production data was accessed. The completed-workout race migration and effective Auth/RLS behavior remain unverified because no already available disposable local Supabase/Auth stack is reachable; do not apply migrations to hosted data.
+
 ## 2027-01-01 Guard food-log deletion against stale views
 
 - **Checkout** Started clean on `main` at `4fe976e5cc4c257f571da02445212667b5ab862d`, matching `origin/main`; `.serena/` was not accessed.

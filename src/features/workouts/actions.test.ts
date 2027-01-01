@@ -512,6 +512,7 @@ describe("workout server actions", () => {
   it("scopes workout renaming to the signed-in user", async () => {
     const renamed = await renameWorkout({
       workoutId,
+      updatedAt: "2026-12-05T06:00:00.012345+00:00",
       name: "Lower body",
     });
 
@@ -519,6 +520,17 @@ describe("workout server actions", () => {
     expect(mocks.updatedWorkout).toHaveBeenCalledWith({ name: "Lower body" });
     expect(mocks.workoutFilter).toHaveBeenCalledWith("id", workoutId);
     expect(mocks.workoutFilter).toHaveBeenCalledWith("user_id", userId);
+    expect(mocks.workoutFilter).toHaveBeenCalledWith("updated_at", "2026-12-05T06:00:00.012345+00:00");
+  });
+
+  it("rejects a stale workout rename without revalidating history", async () => {
+    mocks.workoutMutationResult.mockReturnValue({ data: null, error: null });
+    expect(await renameWorkout({
+      workoutId, updatedAt: "2026-12-05T05:00:00+00:00", name: "Old name",
+    })).toEqual({
+      ok: false, error: "This workout changed in another session. Refresh and try again.",
+    });
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 
   it.each(["in_progress", "completed"])("deletes only an owned workout with status %s", async (expectedStatus) => {

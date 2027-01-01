@@ -80,6 +80,7 @@ export const finishWorkoutSchema = z.object({
 
 export const renameWorkoutSchema = z.object({
   workoutId: z.string().uuid(),
+  updatedAt: z.string().datetime({ offset: true }),
   name: z.string().trim().min(1).max(120),
 });
 

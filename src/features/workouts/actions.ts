@@ -515,9 +515,11 @@ export async function renameWorkout(
     .eq("id", parsed.data.workoutId)
     .eq("user_id", user.id)
     .eq("status", "completed")
+    .eq("updated_at", parsed.data.updatedAt)
     .select("id")
     .maybeSingle();
-  if (error || !data) return failure("The workout could not be renamed.");
+  if (error) return failure("The workout could not be renamed.");
+  if (!data) return failure("This workout changed in another session. Refresh and try again.");
   revalidateWorkouts();
   return { ok: true };
 }
