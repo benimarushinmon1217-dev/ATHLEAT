@@ -1,3 +1,13 @@
+## 2027-01-01 Guard food-log deletion against stale views
+
+| Check | Result |
+| --- | --- |
+| Checkout | Started clean on `main` at `4fe976e5cc4c257f571da02445212667b5ab862d`, matching `origin/main`; `.serena/` was not accessed. |
+| Finding and fix | Food-log deletion now requires the displayed `updated_at` value and uses it in the owner-scoped delete predicate, preventing a stale view from deleting a row edited elsewhere. |
+| Focused tests | Nutrition actions, schemas, and layout suites passed 50/50 across 3 files. Tests cover version forwarding, missing-version rejection before auth/client creation, and no refresh when the stale delete matches no row. |
+| `npm run verify:release` | Passed with synthetic loopback URL/key: lint, typecheck, 736 tests across 145 files, Next.js 16.5.3 production build, runner guards 4/4, and production HTTP smoke 25/25. |
+| Runtime boundary | No database or provider request was made. Effective RLS and authenticated deletion behavior remain unverified. |
+
 ## 2027-01-01 Recalculate nutrition totals when editing log quantity
 
 | Check | Result |

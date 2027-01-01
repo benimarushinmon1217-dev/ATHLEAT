@@ -64,6 +64,7 @@ export const updateFoodLogSchema = z.object({
 
 export const deleteFoodLogSchema = z.object({
   id: z.string().uuid(),
+  updatedAt: z.iso.datetime({ offset: true }),
 });
 
 export type CustomFoodInput = z.input<typeof customFoodSchema>;

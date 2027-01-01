@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   insertedLog: vi.fn(),
   updatedLog: vi.fn(),
   deletedLog: vi.fn(),
+  deleteLogResult: vi.fn(),
   insertedFood: vi.fn(),
   filterCall: vi.fn(),
 }));
@@ -41,6 +42,7 @@ const userId = "00000000-0000-4000-8000-000000000001";
 const logId = "00000000-0000-4000-8000-000000000002";
 
 function createSupabaseMock() {
+  let deletingLog = false;
   const profileQuery = {
     select: vi.fn(() => profileQuery),
     eq: vi.fn(() => profileQuery),
@@ -94,13 +96,16 @@ function createSupabaseMock() {
       mocks.updatedLog(row);
       return logsQuery;
     }),
-    delete: vi.fn(() => logsQuery),
+    delete: vi.fn(() => {
+      deletingLog = true;
+      return logsQuery;
+    }),
     eq: vi.fn((column: string, value: string) => {
       mocks.filterCall(column, value);
       return logsQuery;
     }),
     select: vi.fn(() => logsQuery),
-    maybeSingle: vi.fn(async () => ({
+    maybeSingle: vi.fn(async () => deletingLog ? mocks.deleteLogResult() : ({
       data: {
         id: logId,
         basis_quantity: 100,
@@ -172,6 +177,7 @@ describe("nutrition actions", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.deleteLogResult.mockReturnValue({ data: { id: logId }, error: null });
     mocks.getAuthenticatedUser.mockResolvedValue({ id: userId });
     mocks.getFoodProviderDetail.mockResolvedValue({
       provider: "usda",
@@ -394,6 +400,35 @@ describe("nutrition actions", () => {
     expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
   });
 
+  it("deletes only the food-log version shown by the user", async () => {
+    const updatedAt = "2026-12-05T06:00:00.012345+00:00";
+    expect(await deleteFoodLog({ id: logId, updatedAt })).toEqual({ ok: true });
+    expect(mocks.filterCall.mock.calls.slice(-3)).toEqual([
+      ["id", logId],
+      ["user_id", userId],
+      ["updated_at", updatedAt],
+    ]);
+  });
+
+  it("reports a stale food-log delete without refreshing nutrition views", async () => {
+    mocks.deleteLogResult.mockReturnValue({ data: null, error: null });
+    const result = await deleteFoodLog({
+      id: logId,
+      updatedAt: "2026-12-05T05:00:00+00:00",
+    });
+    expect(result).toMatchObject({ ok: false });
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("rejects deletion without a displayed version before authentication or database access", async () => {
+    mocks.getAuthenticatedUser.mockClear();
+    mocks.createSupabaseServerClient.mockClear();
+    const result = await deleteFoodLog({ id: logId });
+    expect(result).toMatchObject({ ok: false });
+    expect(mocks.getAuthenticatedUser).not.toHaveBeenCalled();
+    expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
+  });
+
   it("rejects a quantity unit that does not match the provider reference basis", async () => {
     const result = await logFood({
       provider: "usda",
@@ -441,13 +476,19 @@ describe("nutrition actions", () => {
       quantity: "1",
       mealType: "snack",
     });
-    await deleteFoodLog({ id: logId });
+    await deleteFoodLog({
+      id: logId,
+      updatedAt: "2026-12-05T06:00:00.012345+00:00",
+    });
 
     expect(mocks.filterCall).toHaveBeenCalledWith("user_id", userId);
   });
 
   it("deletes only an owned food log", async () => {
-    const result = await deleteFoodLog({ id: logId });
+    const result = await deleteFoodLog({
+      id: logId,
+      updatedAt: "2026-12-05T06:00:00.012345+00:00",
+    });
     expect(result).toEqual({ ok: true });
   });
 

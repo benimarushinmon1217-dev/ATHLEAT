@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   customFoodSchema,
+  deleteFoodLogSchema,
   logFoodSchema,
   updateFoodLogSchema,
 } from "@/features/nutrition/schemas";
@@ -123,5 +124,15 @@ describe("nutrition input schemas", () => {
         mealType: "snack",
       }).success,
     ).toBe(false);
+  });
+
+  it("requires a displayed row version for food-log deletion", () => {
+    expect(deleteFoodLogSchema.safeParse({
+      id: "00000000-0000-4000-8000-000000000001",
+      updatedAt: "2026-12-05T06:00:00.012345+00:00",
+    }).success).toBe(true);
+    expect(deleteFoodLogSchema.safeParse({
+      id: "00000000-0000-4000-8000-000000000001",
+    }).success).toBe(false);
   });
 });

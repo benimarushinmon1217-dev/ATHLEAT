@@ -645,11 +645,11 @@ export function NutritionTracker({
     });
   }
 
-  function removeLog(id: string) {
+  function removeLog(id: string, updatedAt: string) {
     if (!window.confirm("Delete this food from your meal history?")) return;
     setFeedback(null);
     startTransition(async () => {
-      const result = await runNutritionActionSafely(() => deleteFoodLog({ id }));
+      const result = await runNutritionActionSafely(() => deleteFoodLog({ id, updatedAt }));
       if (!result.ok) {
         setFeedback({ message: result.error, role: "alert" });
         return;
@@ -1516,7 +1516,7 @@ function FoodLogRow({
   log: FoodLog;
   disabled: boolean;
   onSave: (id: string, updatedAt: string, quantity: string, mealType: MealType) => Promise<boolean>;
-  onDelete: (id: string) => void;
+  onDelete: (id: string, updatedAt: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [quantity, setQuantity] = useState(String(log.quantity));
@@ -1575,7 +1575,7 @@ function FoodLogRow({
           </button>
           <button
             type="button"
-            onClick={() => onDelete(log.id)}
+            onClick={() => onDelete(log.id, log.updated_at)}
             disabled={disabled}
             aria-label={`Delete ${log.food_name_snapshot}`}
             className="inline-flex min-h-9 items-center rounded-lg px-2 text-destructive hover:bg-red-50"

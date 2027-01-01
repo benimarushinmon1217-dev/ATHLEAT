@@ -1,3 +1,11 @@
+## 2027-01-01 Guard food-log deletion against stale views
+
+- **Checkout** Started clean on `main` at `4fe976e5cc4c257f571da02445212667b5ab862d`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** The Nutrition delete action was owner-scoped but did not include the row version shown in the confirmed UI. A stale tab could therefore delete a food log after another view edited it. The UI now forwards `updated_at`, the action schema requires it, and the delete predicates on ID, owner, and that version.
+- **Focused tests** `npm run test -- src/features/nutrition/actions.test.ts src/features/nutrition/schemas.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 50/50 across 3 files. Coverage includes version forwarding, pre-auth rejection without a version, and a stale no-row delete that does not refresh views.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 736 tests across 145 files, Next.js 16.5.3 production build, runner guards 4/4, and HTTP smoke 25/25. Live Supabase, authenticated browser, and provider checks were skipped.
+- **Limits** No database, provider, hosted service, or production data was accessed. Effective RLS and persisted stale-delete behavior remain unverified without an already available disposable local Supabase/Auth stack.
+
 ## 2027-01-01 Recalculate nutrition totals when editing log quantity
 
 - **Checkout** Started clean on `main` at `7b8b3386dfa96a0cae3f19f5f6204e504a004b7a`, matching `origin/main`; `.serena/` was not accessed.

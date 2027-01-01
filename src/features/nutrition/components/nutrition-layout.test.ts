@@ -269,6 +269,15 @@ describe("nutrition page section order", () => {
     );
   });
 
+  it("forwards the displayed version when deleting a food log", () => {
+    const foodLogRow = source.slice(
+      source.indexOf("function FoodLogRow("),
+      source.indexOf("function quantityLabel(", source.indexOf("function FoodLogRow(")),
+    );
+    expect(foodLogRow).toContain("onDelete(log.id, log.updated_at)");
+    expect(source).toContain("function removeLog(id: string, updatedAt: string)");
+  });
+
   it("keeps the planner and saved-meal reset keys distinct when their dates match", () => {
     expect(source).toContain('key={`meal-planner-${planDate}`}');
     expect(source).toContain('key={`saved-meals-${localDate}`}');
