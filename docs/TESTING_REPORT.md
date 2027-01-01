@@ -2633,4 +2633,5 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | Checkout | Continued on clean `main` at `1da2262e649a6e5fcc1fb7a4beb51312de242435`, matching `origin/main`; `.serena/` was not accessed. |
 | Focused tests | Schedule action and component suites passed 15/15 across two files, including a stale restore request that must not update or revalidate. |
 | `npm run verify:release` | Passed lint, typecheck, 776/776 tests across 148 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. |
+| Exact-SHA CI | GitHub Actions [run 53098740675](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53098740675) passed on `22619880b27b57a924c5e0ba49dbcc14e103181b`, including the PostgreSQL race check and release verification. |
 | Limits | Unit tests verify expected-state filtering; they do not establish effective RLS or authenticated schedule persistence. No database, hosted Supabase, production data, provider, or secret was accessed. |
