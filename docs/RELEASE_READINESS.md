@@ -19,6 +19,12 @@ Clean `main` at `911daac0d2eb2e0a2908d69512642e259966dd8c` matches `origin/main`
 
 ATHLEAT remains a release candidate. The latest local source, database, and authenticated browser checks are recorded in [Testing report](TESTING_REPORT.md). Production sign-off still requires the hosted operational checks and product/hosting decisions below.
 
+## Current checkpoint (2027-01-01)
+
+Clean `main` is at `690c85358a5ecc9b18dbf4cb8659cf045bc17ffb`, matching `origin/main`. The repository has 33 migration files. Recent code commits add version-checked favorite portions, expected-state workout schedule skip/restore, and a database parent-lock guard against workout-exercise writes racing completion. On code SHA `54d52cef48c3db3af7fd33a2c0e4403ee4d71b78`, `npm run verify:release` passed lint, typecheck, 778 tests across 149 files, production build, runner guards 4/4, and HTTP smoke 25/25; isolated synthetic PostgreSQL race checks passed and exact-SHA CI run [53099625390](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53099625390) passed. The follow-up documentation commit passed exact-SHA CI run [53099849994](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53099849994).
+
+The targeted PostgreSQL runner validates selected trigger and race behavior using a network-disabled minimal schema with synthetic accounts. It does not prove the full 33-file migration chain, effective Supabase RLS, Auth/GoTrue, or PostgREST behavior. Supabase CLI and a disposable full local Supabase stack are unavailable in this Cloud workspace. Hosted schema alignment, production backup/restore, Auth/email settings, and the deletion scheduler remain unresolved owner and environment gates. No hosted database or production data was accessed.
+
 | Priority | Gate | Evidence or next action |
 | --- | --- | --- |
 | Source assets are ATHLEAT; stale installed-client cache remains unverified | Align icon cache-busting across app surfaces | The root favicon and 192/512 PNGs show the ATHLEAT pulse mark; metadata/manifest contain no MLN reference. Root tab icon was cache-busted while the Apple and manifest icons used stable unversioned URLs. Those Apple/manifest references now use `?v=2`. Focused metadata tests passed 13/13; full release verification passed 766 tests across 147 files, build, 4/4 runner guards, and 25/25 HTTP checks. Old installed/browser cache and deployed CDN state remain unverified. |
