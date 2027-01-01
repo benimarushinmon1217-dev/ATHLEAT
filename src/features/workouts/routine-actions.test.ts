@@ -65,6 +65,7 @@ describe("workout routine", () => {
     expect(rpc).toHaveBeenCalledExactlyOnceWith("save_workout_routine", {
       p_id: null, p_name: "Bench day",
       p_exercises: [{ libraryId: exerciseId, customId: null, setCount: 3, repetitions: 5, loadLb: 110.231, restSeconds: 120 }],
+      p_expected_updated_at: null,
     });
     expect(revalidatePath).toHaveBeenCalledWith("/workouts");
   });
@@ -76,6 +77,7 @@ describe("workout routine", () => {
     await saveWorkoutRoutine({
       ...input,
       id: routineId,
+      expectedUpdatedAt: "2026-12-05T06:00:00.012345+00:00",
       unit: "lb",
       exercises: [{ ...input.exercises[0], load: loadPounds }],
     });
@@ -84,17 +86,36 @@ describe("workout routine", () => {
       "save_workout_routine",
       expect.objectContaining({
         p_id: routineId,
+        p_expected_updated_at: "2026-12-05T06:00:00.012345+00:00",
         p_exercises: [expect.objectContaining({ loadLb })],
       }),
     );
   });
 
   it("preserves an explicitly empty load and custom reference while editing", async () => {
-    await saveWorkoutRoutine({ ...input, id: routineId, exercises: [{ ...input.exercises[0], load: null, source: "custom" }] });
+    await saveWorkoutRoutine({ ...input, id: routineId, expectedUpdatedAt: "2026-12-05T06:00:00.012345+00:00", exercises: [{ ...input.exercises[0], load: null, source: "custom" }] });
     expect(rpc).toHaveBeenCalledWith("save_workout_routine", {
       p_id: routineId, p_name: "Bench day",
       p_exercises: [{ libraryId: null, customId: exerciseId, setCount: 3, repetitions: 5, loadLb: null, restSeconds: 120 }],
+      p_expected_updated_at: "2026-12-05T06:00:00.012345+00:00",
     });
+  });
+
+  it("rejects edits without a displayed version before database access", async () => {
+    expect(await saveWorkoutRoutine({ ...input, id: routineId })).toMatchObject({ error: expect.any(String) });
+    expect(createSupabaseServerClient).not.toHaveBeenCalled();
+  });
+
+  it("reports stale routine edits as a conflict without refreshing pages", async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "40001" } });
+    const result = await saveWorkoutRoutine({
+      ...input,
+      id: routineId,
+      expectedUpdatedAt: "2026-12-05T06:00:00.012345+00:00",
+    });
+
+    expect(result).toEqual({ error: "This routine changed in another session. Refresh and try again." });
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 
   it("does not call the database for signed-out or malformed requests", async () => {

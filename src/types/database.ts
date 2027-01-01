@@ -784,7 +784,12 @@ export type Database = {
         Returns: string;
       };
       save_workout_routine: {
-        Args: { p_id: string | null; p_name: string; p_exercises: Json };
+        Args: {
+          p_id: string | null;
+          p_name: string;
+          p_exercises: Json;
+          p_expected_updated_at: string | null;
+        };
         Returns: string;
       };
       start_workout_routine: {

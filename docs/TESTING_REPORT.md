@@ -2602,3 +2602,15 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | `npm run verify:release` | Passed lint, typecheck, 769/769 tests across 148 files, production build, runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider gates were skipped. |
 | Exact-SHA CI | GitHub Actions [run 53095694311](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53095694311) passed on `b54ebd634bb28d7ca432bb94cbe871a372445396`, including the race test and release verification. |
 | Limits | The PostgreSQL fixture does not validate the full Supabase migration ledger, Auth, RLS, PostgREST, or app integration. No hosted Supabase, production data, provider, or secret was accessed. |
+
+## 2027-01-01 Reject stale workout routine edits
+
+| Check | Result |
+| --- | --- |
+| Checkout | Continued from clean `main` at `7d11e09d5b0f94979c7fe4a035e6b8b372154070`, matching `origin/main`; `.serena/` was not accessed. |
+| Finding and fix | Routine edits now carry the loaded `updated_at` through the client, validation, and `save_workout_routine` RPC. The SQL update checks ID, authenticated owner, and expected version before deleting/replacing child exercises. Stale edits return SQLSTATE `40001` and a refresh message. |
+| Focused tests | Routine action, migration-contract, and form suites passed 30/30 across three files. |
+| PostgreSQL test | `npm run verify:workout-set-races` passed against a disposable, network-disabled PostgreSQL container. It applied the new migration on a minimal synthetic schema and proved a current edit succeeds while a stale edit preserves the latest name/exercise plan. Existing update/delete/insert completion races and synthetic account cascade also passed. |
+| `npm run verify:release` | Passed lint, typecheck, 772/772 tests across 148 files, production build, runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider gates were skipped. |
+| Exact-SHA CI | Pending push of this change. |
+| Limits | No full Supabase migration chain, GoTrue/Auth, effective RLS, or PostgREST run was performed. No hosted Supabase, production data, provider, or secret was accessed. |

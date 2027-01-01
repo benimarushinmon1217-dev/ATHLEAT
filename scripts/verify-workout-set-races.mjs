@@ -234,6 +234,7 @@ try {
 
   const updateRaceMigration = await readFile("supabase/migrations/20261230110000_protect_completed_workout_set_races.sql", "utf8");
   const insertRaceMigration = await readFile("supabase/migrations/20261230120000_protect_workout_set_insert_races.sql", "utf8");
+  const routineVersionMigration = await readFile("supabase/migrations/20270101010000_guard_stale_workout_routine_saves.sql", "utf8");
   runPsql(updateRaceMigration);
   runPsql(`create trigger keep_completed_workout_recorded_before_write before update or delete on public.workout_sets for each row execute function public.keep_completed_workout_recorded();`);
 
@@ -277,12 +278,96 @@ try {
     throw new Error("The rejected insert added a set to a completed workout.");
   }
 
+  const routineId = "00000000-0000-4000-8000-000000000501";
+  const oldLibraryId = "00000000-0000-4000-8000-000000000502";
+  const newLibraryId = "00000000-0000-4000-8000-000000000503";
+  const expectedUpdatedAt = "2026-12-05T06:00:00.012345+00:00";
+  runPsql(`
+    create role anon;
+    create role authenticated;
+    create function auth.uid() returns uuid language sql stable as $$
+      select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+    $$;
+    create table public.workout_routines (
+      id uuid primary key,
+      user_id uuid not null,
+      name text not null,
+      updated_at timestamptz not null,
+      unique (id, user_id)
+    );
+    create table public.workout_routine_exercises (
+      id uuid primary key default gen_random_uuid(),
+      user_id uuid not null,
+      routine_id uuid not null,
+      exercise_library_id uuid,
+      custom_exercise_id uuid,
+      position integer not null,
+      set_count integer not null,
+      repetitions integer not null,
+      load_lb numeric(10, 3),
+      rest_seconds integer not null,
+      foreign key (routine_id, user_id) references public.workout_routines (id, user_id) on delete cascade
+    );
+    create function public.set_updated_at() returns trigger language plpgsql as $$
+    begin new.updated_at = clock_timestamp(); return new; end;
+    $$;
+    create trigger set_workout_routines_updated_at before update on public.workout_routines
+      for each row execute function public.set_updated_at();
+    create function public.save_workout_routine(uuid, text, jsonb)
+      returns uuid language sql as $$ select null::uuid $$;
+    insert into public.workout_routines (id, user_id, name, updated_at)
+      values ('${routineId}', '${owner}', 'Draft routine', '${expectedUpdatedAt}');
+    insert into public.workout_routine_exercises (
+      user_id, routine_id, exercise_library_id, position, set_count, repetitions, load_lb, rest_seconds
+    ) values ('${owner}', '${routineId}', '${oldLibraryId}', 1, 3, 5, 110.231, 120);
+  `);
+  runPsql(routineVersionMigration);
+  const runRoutinePsql = (sql) => runPsql(
+    `select pg_catalog.set_config('request.jwt.claim.sub', '${owner}', false); ${sql}`,
+    "athleat-routine-fixture",
+  );
+  const plan = JSON.stringify([{
+    libraryId: newLibraryId,
+    customId: null,
+    setCount: 4,
+    repetitions: 6,
+    loadLb: 125.5,
+    restSeconds: 90,
+  }]).replaceAll("'", "''");
+  const savedRoutineId = runRoutinePsql(
+    `select public.save_workout_routine('${routineId}', 'Latest routine', '${plan}'::jsonb, '${expectedUpdatedAt}'::timestamptz);`,
+  ).split("\n").at(-1);
+  if (savedRoutineId !== routineId) {
+    throw new Error("A routine edit with its displayed version did not save.");
+  }
+
+  let staleRoutineError = "";
+  try {
+    runRoutinePsql(
+      `select public.save_workout_routine('${routineId}', 'Stale routine', '${plan}'::jsonb, '${expectedUpdatedAt}'::timestamptz);`,
+    );
+  } catch (error) {
+    staleRoutineError = error instanceof Error ? error.message : String(error);
+  }
+  if (!staleRoutineError.includes("Routine changed in another session")) {
+    throw new Error(`The stale routine edit did not return its conflict: ${staleRoutineError}`);
+  }
+  const routineAfterConflict = runPsql(`
+    select routine.name || ':' || exercise.exercise_library_id::text
+    from public.workout_routines routine
+    join public.workout_routine_exercises exercise on exercise.routine_id = routine.id
+    where routine.id = '${routineId}';
+  `);
+  if (routineAfterConflict !== `Latest routine:${newLibraryId}`) {
+    throw new Error("The rejected stale routine edit changed the current routine or its exercise plan.");
+  }
+
   runPsql(`delete from auth.users where id = '${cascadeOwner}';`);
   if (runPsql(`select count(*) from public.workout_sets where user_id = '${cascadeOwner}';`) !== "0") {
     throw new Error("Deleting a synthetic account did not cascade through workout sets.");
   }
 
-  console.log("PASS PostgreSQL workout set completion races (update, delete, insert) and synthetic account cascade");
+  console.log("PASS PostgreSQL workout set completion races (update, delete, insert), routine version guard, and synthetic account cascade");
 } finally {
   if (containerStarted) docker(["rm", "--force", containerName]);
 }

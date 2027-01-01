@@ -6,6 +6,10 @@ const setCountMigration = readFileSync(
   "supabase/migrations/20261229001000_workout_routine_set_count_range.sql",
   "utf8",
 );
+const staleRoutineMigration = readFileSync(
+  "supabase/migrations/20270101010000_guard_stale_workout_routine_saves.sql",
+  "utf8",
+);
 const routineBuilder = readFileSync("src/features/workouts/components/routine-builder.tsx", "utf8");
 
 describe("workout routine migration contract", () => {
@@ -48,5 +52,26 @@ describe("workout routine migration contract", () => {
     );
     expect(routineBuilder).toContain('unit: "lb"');
     expect(routineBuilder).toContain("step={getRoutineLoadInputStep(weightUnit)}");
+  });
+
+  it("guards routine replacement by the displayed version inside the RPC", () => {
+    expect(staleRoutineMigration).toContain(
+      "drop function public.save_workout_routine(uuid, text, jsonb)",
+    );
+    expect(staleRoutineMigration).toContain("p_expected_updated_at timestamptz");
+    expect(staleRoutineMigration).toMatch(
+      /where id = p_id\s+and user_id = v_user_id\s+and updated_at = p_expected_updated_at/,
+    );
+    expect(staleRoutineMigration).toContain(
+      "raise exception 'Routine changed in another session' using errcode = '40001'",
+    );
+    expect(staleRoutineMigration).toMatch(
+      /if not found then[\s\S]*?errcode = '40001'[\s\S]*?delete from public\.workout_routine_exercises/,
+    );
+    expect(staleRoutineMigration).toContain(
+      "grant execute on function public.save_workout_routine(uuid, text, jsonb, timestamptz) to authenticated",
+    );
+    expect(routineBuilder).toContain("expectedUpdatedAt: editingUpdatedAt");
+    expect(routineBuilder).toContain("setEditingUpdatedAt(duplicate ? undefined : routine.updated_at)");
   });
 });

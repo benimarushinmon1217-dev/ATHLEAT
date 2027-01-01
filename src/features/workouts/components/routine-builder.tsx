@@ -42,6 +42,7 @@ export function RoutineBuilder({
   const routineRef = useRef<HTMLDetailsElement>(null);
   const [pending, startTransition] = useTransition();
   const [editingId, setEditingId] = useState<string>();
+  const [editingUpdatedAt, setEditingUpdatedAt] = useState<string>();
   const [name, setName] = useState("");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
@@ -71,6 +72,7 @@ export function RoutineBuilder({
   function reset() {
     draftBaselineRef.current = { name: "", exercises: [] };
     setEditingId(undefined);
+    setEditingUpdatedAt(undefined);
     setName("");
     setExercises([]);
   }
@@ -95,6 +97,7 @@ export function RoutineBuilder({
     });
     draftBaselineRef.current = { id: nextId, name: nextName, exercises: nextExercises };
     setEditingId(nextId);
+    setEditingUpdatedAt(duplicate ? undefined : routine.updated_at);
     setName(nextName);
     setExercises(nextExercises);
     setFeedback(null);
@@ -179,6 +182,7 @@ export function RoutineBuilder({
         event.preventDefault();
         run(() => saveWorkoutRoutine({
           id: editingId,
+          expectedUpdatedAt: editingUpdatedAt,
           name,
           unit: "lb",
           exercises: exercises.map(({ loadLb, ...exercise }) => ({
@@ -204,6 +208,7 @@ export function RoutineBuilder({
                 return;
               }
               setEditingId(undefined);
+              setEditingUpdatedAt(undefined);
               setName(template.name);
               setExercises(matches.flatMap((exercise) => exercise ? [newExercise("library", exercise.id)] : []));
               setFeedback(null);

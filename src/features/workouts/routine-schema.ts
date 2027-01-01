@@ -13,10 +13,18 @@ const routineExerciseSchema = z.object({
 
 export const workoutRoutineSchema = z.object({
   id: z.uuid().optional(),
+  expectedUpdatedAt: z.string().datetime({ offset: true }).optional(),
   name: z.string().trim().min(1).max(120),
   unit: z.enum(["kg", "lb"]),
   exercises: z.array(routineExerciseSchema).min(1).max(16),
 })
+  .refine(
+    ({ id, expectedUpdatedAt }) => !id || Boolean(expectedUpdatedAt),
+    {
+      message: "Refresh your routines and try again.",
+      path: ["expectedUpdatedAt"],
+    },
+  )
   .refine(
     ({ exercises }) => {
       const keys = exercises.map(

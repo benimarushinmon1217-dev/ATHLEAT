@@ -16,7 +16,11 @@ export async function saveWorkoutRoutine(input: unknown) {
     p_id: parsed.data.id ?? null,
     p_name: parsed.data.name,
     p_exercises: toRoutinePlan(parsed.data),
+    p_expected_updated_at: parsed.data.expectedUpdatedAt ?? null,
   });
+  if (error?.code === "40001") {
+    return { error: "This routine changed in another session. Refresh and try again." };
+  }
   if (error || !data) return { error: "The routine could not be saved. Check the exercise selections and try again." };
   revalidatePath("/workouts");
   revalidatePath("/");
