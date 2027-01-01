@@ -1,3 +1,10 @@
+## 2027-01-01 Review active workout exercise removal race
+
+- **Checkout** Read-only source audit on clean `main` at `0c6041b85c7c689f34b66e9ca1ace46c3f413652`, matching `origin/main`; `.serena/` was not accessed.
+- **Evidence** `removeWorkoutExercise` separately verifies that the workout is active, then deletes the owner-scoped exercise by ID. `workout_sets` are removed by the exercise foreign-key cascade. A set added from another tab after the user's confirmation can therefore be deleted with the exercise; the action has no atomic displayed-set-state predicate.
+- **Focused source checks** `npm run test -- src/features/workouts/actions.test.ts src/features/workouts/migration-contract.test.ts src/features/workouts/completed-set-race-migration-contract.test.ts` passed 48/48 across 3 files. These tests cover current ownership, active-workout, and completed-set migration contracts; they do not simulate the concurrent exercise/set deletion race.
+- **Blocker** Preventing this race safely needs a transactional database guard or RPC. Supabase CLI and `psql` are unavailable and local port 54321 has no listener. No migration was invented or applied. No code changed, so `npm run verify:release` was not rerun; the last source release gate remains recorded above.
+
 ## 2027-01-01 Guard favorite removal against stale portions
 
 - **Checkout** Started clean on `main` at `276da6353461966c5b6c18c607b687e18cede9e7`, matching `origin/main`; `.serena/` was not accessed.
