@@ -2708,3 +2708,11 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | Source review | Authenticated owner-scoped profile save normalizes canonical units and persists target provenance/calculation inputs through one RPC. SQL validates bounds, locks the profile and active history, and only creates new goal/target history when values change. Progress reports omit goals that were not effective at period start. No source defect was reproduced. |
 | Focused tests | Profile action, target feedback/display, nutrition-target calculation, and Progress data suites passed 17/17 across five files. |
 | Limits | RLS and concurrent authenticated history writes remain unverified without disposable local Supabase/Auth. No hosted database, production data, provider, or secret was accessed. No application source changed. |
+
+## 2027-01-01 Review workout rest-timer persistence
+
+| Check | Result |
+|---|---|
+| Source review | Per-workout session storage retains an absolute running deadline or bounded paused remainder. Damaged values fail closed, a memory fallback handles blocked storage, and expected-deadline comparison prevents an older interval from finishing a replacement timer. No source defect was reproduced. |
+| Focused tests | Rest-timer store and domain suites passed 14/14 across two files, covering replacement safety, reload/store reinitialization, unavailable storage, and state/duration bounds. |
+| Limits | Synthetic storage tests do not establish real background-tab timing behavior or authenticated workout persistence. No database, hosted service, production data, provider, or secret was accessed. No application source changed. |
