@@ -1,3 +1,10 @@
+## 2027-01-01 Review Progress chart data and accessibility
+
+- **Checkout** Read-only review on clean `main` at `8a529431703d1a0bfada465cb829eb43b8abe9c1`, matching `origin/main`; `.serena/` was not accessed.
+- **Review** Progress line charts retain missing-data gaps, place dated values within the selected range, expose chart and point descriptions to assistive technology, and show the point value on keyboard focus. Macro breakdowns use complete totals and cap the display at the latest 14 complete days. No source-level defect was found.
+- **Focused tests** `npm run test -- src/features/progress/components/progress-charts.test.ts src/features/progress/components/progress-dashboard.test.ts` passed 4/4 across 2 files.
+- **Limits** The static-render and synthetic-dashboard tests do not prove responsive pixel layout or signed-in persisted-data behavior. No source changed, so `npm run verify:release` was not rerun; no database or hosted service was accessed.
+
 ## 2027-01-01 Recheck workout set race migration source
 
 - **Checkout** Read-only review on clean `main` at `b071a614a401458ef05c0b5b31e6b4c0563b20d3`, matching `origin/main`; `.serena/` was not accessed.
