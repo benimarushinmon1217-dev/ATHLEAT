@@ -1,3 +1,11 @@
+## 2027-01-01 Cover barcode camera error cleanup
+
+- **Checkout** Started clean on `main` at `2d797d13b2928c04dd459a37274df57bb1fa3ed3`, matching `origin/main`; `.serena/` was not accessed.
+- **Review and change** The scanner releases media tracks in a `finally` block for normal completion, cancellation, and thrown errors. Added focused regressions proving camera tracks stop and `video.srcObject` clears when `video.play()` or barcode detection rejects. No application behavior changed.
+- **Focused tests** `npm run test -- src/features/nutrition/barcode-scanner.test.ts src/features/nutrition/components/barcode-camera.test.ts` passed 9/9 across 2 files. All camera and detector behavior was mocked; no camera or provider was contacted.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 724 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25.
+- **Limits** No device/browser rendering, live provider, database, hosted service, or production data was used. Runtime scan behavior on actual devices remains unverified.
+
 ## 2027-01-01 Report omitted meal-description ingredients
 
 - **Checkout** Started clean on `main` at `a46c66ee8f22948c185fdd58b77e50ab8cb10963`, matching `origin/main`; `.serena/` was not accessed.

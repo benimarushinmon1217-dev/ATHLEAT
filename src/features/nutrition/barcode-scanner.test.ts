@@ -52,6 +52,32 @@ describe("barcode camera lifecycle", () => {
     expect(stop).toHaveBeenCalledOnce();
   });
 
+  it("releases the camera when video playback fails", async () => {
+    const { stop, stream, video, controller } = camera();
+    video.play = vi.fn().mockRejectedValue(new Error("playback failed"));
+
+    await expect(scanProductBarcode({
+      video, detector: { detect: vi.fn() }, openCamera: async () => stream, signal: controller.signal,
+    })).rejects.toThrow("playback failed");
+
+    expect(stop).toHaveBeenCalledOnce();
+    expect(video.srcObject).toBeNull();
+  });
+
+  it("releases the camera when barcode detection fails", async () => {
+    const { stop, stream, video, controller } = camera();
+
+    await expect(scanProductBarcode({
+      video,
+      detector: { detect: vi.fn().mockRejectedValue(new Error("detection failed")) },
+      openCamera: async () => stream,
+      signal: controller.signal,
+    })).rejects.toThrow("detection failed");
+
+    expect(stop).toHaveBeenCalledOnce();
+    expect(video.srcObject).toBeNull();
+  });
+
   it("distinguishes denied and missing cameras", () => {
     expect(getScanError(new DOMException("", "NotAllowedError"))).toContain("permission was denied");
     expect(getScanError(new DOMException("", "NotFoundError"))).toContain("camera is unavailable");

@@ -1,3 +1,12 @@
+## 2027-01-01 Cover barcode camera error cleanup
+
+| Check | Result |
+| --- | --- |
+| Checkout | Started clean on `main` at `2d797d13b2928c04dd459a37274df57bb1fa3ed3`, matching `origin/main`; `.serena/` was not accessed. |
+| Focused tests | Barcode scanner and camera feedback suites passed 9/9. New cases assert stream tracks stop and `video.srcObject` clears after playback and detector failures. All device behavior was mocked. |
+| `npm run verify:release` | Passed with synthetic loopback URL/key: lint, typecheck, 724 tests across 145 files, Next.js 16.5.3 production build, runner guards 4/4, and production HTTP smoke 25/25. |
+| Runtime boundary | No camera, external provider, database, or hosted service was contacted. Device-specific camera behavior remains unverified. |
+
 ## 2027-01-01 Report omitted meal-description ingredients
 
 | Check | Result |
