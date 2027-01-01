@@ -47,22 +47,24 @@ export function ResetPasswordForm() {
   return (
     <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)} noValidate>
       {feedback && <FormFeedback message={feedback} />}
-      <PasswordField
-        registration={form.register("password")}
-        error={form.formState.errors.password?.message}
-        label="New password"
-        autoComplete="new-password"
-      />
-      <PasswordField
-        id="confirm-password"
-        registration={form.register("confirmPassword")}
-        error={form.formState.errors.confirmPassword?.message}
-        label="Confirm new password"
-        autoComplete="new-password"
-      />
-      <SubmitButton pending={form.formState.isSubmitting}>
-        Update password
-      </SubmitButton>
+      <fieldset disabled={form.formState.isSubmitting} className="m-0 min-w-0 space-y-5 border-0 p-0">
+        <PasswordField
+          registration={form.register("password")}
+          error={form.formState.errors.password?.message}
+          label="New password"
+          autoComplete="new-password"
+        />
+        <PasswordField
+          id="confirm-password"
+          registration={form.register("confirmPassword")}
+          error={form.formState.errors.confirmPassword?.message}
+          label="Confirm new password"
+          autoComplete="new-password"
+        />
+        <SubmitButton pending={form.formState.isSubmitting}>
+          Update password
+        </SubmitButton>
+      </fieldset>
     </form>
   );
 }

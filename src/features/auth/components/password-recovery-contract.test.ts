@@ -11,6 +11,31 @@ const forgotSource = readSource("forgot-password-form.tsx");
 const resetSource = readSource("reset-password-form.tsx");
 
 describe("password recovery form contracts", () => {
+  it("locks reset-email fields and submit while the request is pending", () => {
+    const normalized = forgotSource.replace(/\r\n/g, "\n");
+    const start = normalized.indexOf('<fieldset disabled={form.formState.isSubmitting}');
+    const end = normalized.indexOf("</fieldset>", start);
+    const pendingFields = normalized.slice(start, end);
+
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    expect(pendingFields).toContain('form.register("email")');
+    expect(pendingFields).toContain('<SubmitButton pending={form.formState.isSubmitting}>');
+  });
+
+  it("locks new-password fields and submit while the update is pending", () => {
+    const normalized = resetSource.replace(/\r\n/g, "\n");
+    const start = normalized.indexOf('<fieldset disabled={form.formState.isSubmitting}');
+    const end = normalized.indexOf("</fieldset>", start);
+    const pendingFields = normalized.slice(start, end);
+
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    expect(pendingFields).toContain('form.register("password")');
+    expect(pendingFields).toContain('form.register("confirmPassword")');
+    expect(pendingFields).toContain('<SubmitButton pending={form.formState.isSubmitting}>');
+  });
+
   it("clears prior forgot-password feedback and uses an enumeration-safe confirmation", () => {
     const handlerStart = forgotSource.indexOf("async function onSubmit(");
     const handlerEnd = forgotSource.indexOf("\n  return (", handlerStart);

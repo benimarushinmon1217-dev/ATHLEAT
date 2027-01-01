@@ -2518,3 +2518,10 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 - **Focused test** `npm run test -- src/features/auth/components/register-form.test.ts` passed 2/2.
 - **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 761/761 tests (147 files), production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
 - **Limits** The client lock does not prove signup email delivery, callback handling, or persisted Auth/RLS behavior. No database, hosted service, provider, production data, or secret was accessed.
+
+## 2027-01-01 Lock password recovery fields during requests
+
+- **Checkout** `main` at `ca7af6c8124a39af6c6ed227f5eb486a3c5615a5`, matching `origin/main` before the change; `.serena/` was not accessed.
+- **Focused test** `npm run test -- src/features/auth/components/password-recovery-contract.test.ts` passed 4/4.
+- **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 763/763 tests (147 files), production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits** Client field locks do not establish email delivery, reset-link/session behavior, or persisted Auth/RLS behavior. No database, hosted service, provider, production data, or secret was accessed.

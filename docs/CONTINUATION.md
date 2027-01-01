@@ -2051,3 +2051,11 @@
 - **Focused tests** `npm run test -- src/features/auth/components/register-form.test.ts` passed 2/2. The new contract checks that all credential fields and the submit control share the pending lock.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 761 tests across 147 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
 - **Limits** This prevents edits to the pending client form; it does not verify signup emails, Auth callbacks, or persisted Auth/RLS behavior. No database, hosted service, provider, production data, or secret was accessed.
+
+## 2027-01-01 Lock password recovery fields during requests
+
+- **Checkout** Continued from clean `main` at `ca7af6c8124a39af6c6ed227f5eb486a3c5615a5`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Forgot-password and reset-password requests snapshot their email/password values while the inputs and password-visibility controls remained interactive. A later successful response could report confirmation or redirect after the user changed the visible fields. Both forms now disable their request fields, visibility buttons, and submit controls until the request settles.
+- **Focused tests** `npm run test -- src/features/auth/components/password-recovery-contract.test.ts` passed 4/4, including new pending-state contracts for both forms.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 763 tests across 147 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits** This preserves the client form during its request; it does not verify email delivery, reset-link/session behavior, or persisted Auth/RLS behavior. No database, hosted service, provider, production data, or secret was accessed.

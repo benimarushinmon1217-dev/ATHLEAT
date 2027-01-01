@@ -54,13 +54,15 @@ export function ForgotPasswordForm() {
           message="If an account matches that email, a password reset link is on its way."
         />
       )}
-      <EmailField
-        registration={form.register("email")}
-        error={form.formState.errors.email?.message}
-      />
-      <SubmitButton pending={form.formState.isSubmitting}>
-        Send reset link
-      </SubmitButton>
+      <fieldset disabled={form.formState.isSubmitting} className="m-0 min-w-0 space-y-5 border-0 p-0">
+        <EmailField
+          registration={form.register("email")}
+          error={form.formState.errors.email?.message}
+        />
+        <SubmitButton pending={form.formState.isSubmitting}>
+          Send reset link
+        </SubmitButton>
+      </fieldset>
       <p className="text-center text-sm text-slate-600">
         Remember your password?{" "}
         <Link
