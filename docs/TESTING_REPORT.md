@@ -1,3 +1,12 @@
+## 2027-01-01 Review workout rest-timer persistence
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `106ea5d84e5180e97ec5400a30c4a8dbb5dabac6`, matching `origin/main`; `.serena/` was not accessed. |
+| Source review | No deterministic defect found in per-workout session storage, restoration, page-resume expiry, or stale-deadline completion guard. No application source changed. |
+| Focused tests | Rest-timer store, domain timer, and workout calculation suites passed 24/24 across 3 files. Browser storage was mocked. |
+| Runtime boundary | No physical device, authenticated browser, database, provider, hosted service, or production data was used. The local completed-workout race migration gate remains blocked by unavailable Supabase CLI/`psql` and no running Docker containers. |
+
 ## 2027-01-01 Guard meal-plan week-copy dates before I/O
 
 | Check | Result |

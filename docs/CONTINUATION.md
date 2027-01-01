@@ -1,3 +1,10 @@
+## 2027-01-01 Review workout rest-timer persistence
+
+- **Checkout** Clean `main` at `106ea5d84e5180e97ec5400a30c4a8dbb5dabac6`, matching `origin/main`; `.serena/` was not accessed.
+- **Source review** The rest timer stores an absolute running deadline per workout in session storage, restores parsed state on remount, checks deadlines after page visibility changes, and uses the expected deadline to keep an old countdown from completing a replacement timer. Storage errors fall back to in-memory state. Existing tests cover these contracts; no deterministic defect was found and no application source changed.
+- **Focused tests** `npm run test -- src/features/workouts/rest-timer-store.test.ts src/domain/workouts/rest-timer.test.ts src/domain/workouts/calculations.test.ts` passed 24/24 across 3 files.
+- **Limits and next gate** This verifies mocked browser storage and pure timer calculations, not device suspension or authenticated workout persistence. Supabase CLI and `psql` are unavailable and Docker has no running containers, so migration `20261230110000_protect_completed_workout_set_races.sql` and signed-in workout/RLS behavior remain unverified. No hosted service or production data was accessed.
+
 ## 2027-01-01 Guard meal-plan week-copy dates before I/O
 
 - **Checkout** Started clean on `main` at `725fd80face2119253a37f76454607a49bdb192b`, matching `origin/main`; `.serena/` was not accessed.
