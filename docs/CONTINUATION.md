@@ -1,3 +1,11 @@
+## 2027-01-01 Cover routine exercise filtering
+
+- **Checkout** Started clean on `main` at `7ca8c6eea7e3c3f7866bd5f82e0fd647d857b7df`, matching `origin/main`; `.serena/` was not accessed.
+- **Change** Added direct tests for the pure routine exercise option filter used by the routine builder. Coverage checks trimmed case-insensitive search, combined category/equipment filtering, source-aware removal of already-selected exercises, and the unfiltered result. No application behavior changed.
+- **Focused tests** `npm run test -- src/features/workouts/routine-exercise-options.test.ts` passed 4/4.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 720 tests across 144 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25.
+- **Limits** No authenticated database journey, browser session, or external provider was exercised. Supabase/Auth runtime remains unverified; no hosted service or production data was accessed.
+
 ## 2027-01-01 Cover pre-hydration theme selection
 
 - **Checkout** Started clean on `main` at `598c06df5d28bfb478528fe15d007ab0d27d9494`, matching `origin/main`; `.serena/` was not accessed.

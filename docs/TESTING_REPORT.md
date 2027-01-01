@@ -1,3 +1,12 @@
+## 2027-01-01 Cover routine exercise filtering
+
+| Check | Result |
+| --- | --- |
+| Checkout | Started clean on `main` at `7ca8c6eea7e3c3f7866bd5f82e0fd647d857b7df`, matching `origin/main`; `.serena/` was not accessed. |
+| Focused tests | `routine-exercise-options.test.ts` passed 4/4 for search normalization, combined filters, selected source/id pairs, and unfiltered results. |
+| `npm run verify:release` | Passed with synthetic loopback URL/key: lint, typecheck, 720 tests across 144 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. |
+| Runtime boundary | Effective RLS, authenticated routine persistence, and signed-in browser behavior remain unverified without a disposable local Supabase/Auth stack. No hosted service or production data was accessed. |
+
 ## 2027-01-01 Cover pre-hydration theme selection
 
 | Check | Result |
