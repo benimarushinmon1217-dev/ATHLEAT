@@ -85,11 +85,13 @@ export async function createCustomFood(
 
 export async function updateCustomFood(
   id: unknown,
+  updatedAt: unknown,
   values: unknown,
 ): Promise<NutritionActionResult<{ id: string }>> {
   const foodId = z.uuid().safeParse(id);
+  const version = z.iso.datetime({ offset: true }).safeParse(updatedAt);
   const parsed = customFoodSchema.safeParse(values);
-  if (!foodId.success || !parsed.success) {
+  if (!foodId.success || !version.success || !parsed.success) {
     return failure("Review the custom food details.");
   }
   const user = await getAuthenticatedUser();
@@ -100,6 +102,7 @@ export async function updateCustomFood(
     .update(customFoodValues(parsed.data))
     .eq("id", foodId.data)
     .eq("user_id", user.id)
+    .eq("updated_at", version.data)
     .select("id")
     .maybeSingle();
   if (error || !data) return failure("That custom food could not be updated.");

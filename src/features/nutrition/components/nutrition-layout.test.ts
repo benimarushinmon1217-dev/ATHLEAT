@@ -259,6 +259,16 @@ describe("nutrition page section order", () => {
     expect(foodLogRow).toMatch(/<select\s+disabled=\{disabled\}/);
   });
 
+  it("forwards the displayed version when saving an edited custom food", () => {
+    const submitCustomFood = source.slice(
+      source.indexOf("function submitCustomFood("),
+      source.indexOf("function saveEdit(", source.indexOf("function submitCustomFood(")),
+    );
+    expect(submitCustomFood).toContain(
+      "updateCustomFood(customFoodToEdit.id, customFoodToEdit.updated_at, values)",
+    );
+  });
+
   it("keeps the planner and saved-meal reset keys distinct when their dates match", () => {
     expect(source).toContain('key={`meal-planner-${planDate}`}');
     expect(source).toContain('key={`saved-meals-${localDate}`}');

@@ -1,3 +1,13 @@
+## 2027-01-01 Require displayed version when editing custom foods
+
+| Check | Result |
+| --- | --- |
+| Checkout | Started clean on `main` at `0caf99dd352fda2ebdb53429e6eb6b7465412f17`, matching `origin/main`; `.serena/` was not accessed. |
+| Finding and fix | Custom-food edits now require the displayed `updated_at` value and include it in the owner-scoped update predicate. Missing versions fail before auth or database client creation. |
+| Focused tests | Nutrition action, schema, and layout suites passed 45/45 across 3 files, covering version scoping and client forwarding. |
+| `npm run verify:release` | Passed with synthetic loopback URL/key: lint, typecheck, 731 tests across 145 files, Next.js 16.5.3 production build, runner guards 4/4, and production HTTP smoke 25/25. |
+| Runtime boundary | No database or provider request was made. Effective RLS and authenticated custom-food persistence remain unverified. |
+
 ## 2027-01-01 Require displayed version when editing food logs
 
 | Check | Result |

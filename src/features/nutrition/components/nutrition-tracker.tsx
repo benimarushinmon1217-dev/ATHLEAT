@@ -592,7 +592,7 @@ export function NutritionTracker({
     startTransition(async () => {
       const result = await runNutritionActionSafely(() =>
         customFoodToEdit
-          ? updateCustomFood(customFoodToEdit.id, values)
+          ? updateCustomFood(customFoodToEdit.id, customFoodToEdit.updated_at, values)
           : createCustomFood(values),
       );
       if (!result.ok) {

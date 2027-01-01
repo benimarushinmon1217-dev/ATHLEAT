@@ -1,3 +1,11 @@
+## 2027-01-01 Require displayed version when editing custom foods
+
+- **Checkout** Started clean on `main` at `0caf99dd352fda2ebdb53429e6eb6b7465412f17`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Custom-food updates were owner-scoped but did not condition writes on the row's existing `updated_at`. The editor now passes its displayed version, the action validates it before auth, and the update includes it in the predicate to reject stale-tab writes.
+- **Focused tests** `npm run test -- src/features/nutrition/actions.test.ts src/features/nutrition/schemas.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 45/45 across 3 files. Tests cover version scoping, missing-version rejection before auth/database access, and UI forwarding.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 731 tests across 145 files, Next.js 16.5.3 production build, runner guards 4/4, and HTTP smoke 25/25. Live Supabase, authenticated browser, and provider checks were skipped.
+- **Limits** No database, provider, hosted service, or production data was accessed. Authenticated custom-food persistence and effective RLS remain unverified without an already available disposable local Supabase/Auth stack.
+
 ## 2027-01-01 Require displayed version when editing food logs
 
 - **Checkout** Started clean on `main` at `46e2db89eda696adc2204433f11879449fd3b151`, matching `origin/main`; `.serena/` was not accessed.

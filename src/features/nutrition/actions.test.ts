@@ -119,7 +119,8 @@ describe("nutrition actions", () => {
   it("updates custom food through its owner scope without editing existing logs", async () => {
     const { supabase, foodQuery, logsQuery } = createSupabaseMock();
     mocks.createSupabaseServerClient.mockResolvedValue(supabase);
-    const result = await updateCustomFood(logId, {
+    const updatedAt = "2026-12-05T06:00:00.012345+00:00";
+    const result = await updateCustomFood(logId, updatedAt, {
       name: "Oat mix",
       servingDescription: "1 bowl",
       servingSize: "250",
@@ -127,13 +128,34 @@ describe("nutrition actions", () => {
       calories: "300",
     });
     expect(result.ok).toBe(true);
-    expect(foodQuery.eq.mock.calls).toEqual([["id", logId], ["user_id", userId]]);
+    expect(foodQuery.eq.mock.calls).toEqual([
+      ["id", logId],
+      ["user_id", userId],
+      ["updated_at", updatedAt],
+    ]);
     expect(foodQuery.update).toHaveBeenCalledWith(expect.objectContaining({
       name: "Oat mix",
       calories: 300,
       protein_g: null,
     }));
     expect(logsQuery.update).not.toHaveBeenCalled();
+  });
+
+  it("rejects a custom-food update without its displayed version before authentication or database access", async () => {
+    mocks.getAuthenticatedUser.mockClear();
+    mocks.createSupabaseServerClient.mockClear();
+
+    const result = await updateCustomFood(logId, undefined, {
+      name: "Oat mix",
+      servingDescription: "1 bowl",
+      servingSize: "250",
+      servingUnit: "g",
+      calories: "300",
+    });
+
+    expect(result).toMatchObject({ ok: false });
+    expect(mocks.getAuthenticatedUser).not.toHaveBeenCalled();
+    expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
   });
 
   beforeEach(() => {
