@@ -2664,4 +2664,14 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | Regression evidence | Before the fix, both future source-date cases returned success and proceeded through the mocked action. The updated action tests now reject save-from-history and history-copy future dates before querying logs. |
 | Focused tests | Saved-meal actions, Nutrition availability, and saved-meal scaling passed 14/14 across three files. Positive history copy verifies owner/date/meal filters, one batch insert, and the expected `Asia/Manila` timestamp. |
 | `npm run verify:release` | Passed lint, typecheck, 781/781 tests across 149 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. |
+| Exact-SHA CI | GitHub Actions [run 53101116868](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53101116868) passed on `8c9e6626afc43a2f251173c7864145b716cbba4a`, including release verification. |
 | Duplicate/runtime limits | The installed Next.js guide documents sequential client dispatch of Server Actions, and the visible forms disable while pending. Independent/replayed requests are not persistently idempotent; authenticated cross-tab/runtime behavior was not tested. No database, hosted Supabase, production data, provider, or secret was accessed. |
+
+
+## 2027-01-01 Review nutrition totals and meal scaling
+
+| Check | Result |
+| --- | --- |
+| Checkout | Continued from clean `main` at `8c9e6626afc43a2f251173c7864145b716cbba4a`, matching `origin/main`; `.serena/` was not accessed. |
+| Source review | Three-decimal nutrition rounding, basis-unit matching, null-vs-zero handling, partial-total markers, source-unit meal scaling, and range rejection are implemented and covered by existing domain/display tests. No deterministic defect was reproduced and no code changed. |
+| Limits | The full release gate at this checkout passed 781/781 tests across 149 files. It does not prove persisted trigger totals or authenticated database behavior. No disposable full Supabase stack, hosted database, production data, provider, or secret was used. |
