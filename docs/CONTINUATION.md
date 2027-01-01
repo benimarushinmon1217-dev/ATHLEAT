@@ -1,3 +1,11 @@
+## 2027-01-01 Report omitted meal-description ingredients
+
+- **Checkout** Started clean on `main` at `a46c66ee8f22948c185fdd58b77e50ab8cb10963`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Meal-description parsing silently sliced ingredient results to 12, with no indication that more ingredients were dropped. Parsing now returns the full set; the review helper still displays at most 12 and reports the omitted count. The client shows a polite status message and clears it when the user edits the description.
+- **Focused tests** `npm run test -- src/features/nutrition/food-description.test.ts src/features/nutrition/food-description-search.test.ts` passed 5/5. Coverage checks count preservation, the 12-item review boundary, omission count, visible feedback contract, and message reset.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 722 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25.
+- **Limits** No provider, browser, or database request was made. Authenticated nutrition persistence and effective RLS remain unverified; no hosted service or production data was accessed.
+
 ## 2027-01-01 Cover routine exercise filtering
 
 - **Checkout** Started clean on `main` at `7ca8c6eea7e3c3f7866bd5f82e0fd647d857b7df`, matching `origin/main`; `.serena/` was not accessed.

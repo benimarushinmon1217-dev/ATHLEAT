@@ -17,6 +17,8 @@ export type DescribedFood = {
   originalUnit: string | null;
 };
 
+export const MAX_FOODS_PER_DESCRIPTION_REVIEW = 12;
+
 function parseAmount(token: string) {
   const normalized = token.toLowerCase().replace(/\s/g, "");
   if (normalized in numberWords) return numberWords[normalized];
@@ -29,7 +31,6 @@ export function parseFoodDescription(description: string): DescribedFood[] {
   return description.split(separator)
     .map((phrase) => phrase.trim())
     .filter(Boolean)
-    .slice(0, 12)
     .map((phrase) => {
       const match = amountWithUnit.exec(phrase) ?? standaloneAmount.exec(phrase);
       const foodName = match ? phrase.slice(match[0].length).trim() : phrase;
@@ -47,4 +48,12 @@ export function parseFoodDescription(description: string): DescribedFood[] {
       }
       return { foodName, quantity, unit, originalUnit };
     });
+}
+
+export function getFoodDescriptionReview(description: string) {
+  const foods = parseFoodDescription(description);
+  return {
+    foods: foods.slice(0, MAX_FOODS_PER_DESCRIPTION_REVIEW),
+    omittedCount: Math.max(0, foods.length - MAX_FOODS_PER_DESCRIPTION_REVIEW),
+  };
 }

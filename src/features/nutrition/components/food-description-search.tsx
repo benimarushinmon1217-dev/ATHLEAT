@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 
-import { parseFoodDescription, type DescribedFood } from "@/features/nutrition/food-description";
+import { getFoodDescriptionReview, type DescribedFood } from "@/features/nutrition/food-description";
 
 export function FoodDescriptionSearch({ onSearch }: { onSearch: (food: DescribedFood) => void }) {
   const [description, setDescription] = useState("");
   const [foods, setFoods] = useState<DescribedFood[]>([]);
+  const [omittedCount, setOmittedCount] = useState(0);
 
   return (
     <div className="mt-3 border-t border-border pt-3">
@@ -17,7 +18,9 @@ export function FoodDescriptionSearch({ onSearch }: { onSearch: (food: Described
         className="mt-2 grid gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          setFoods(parseFoodDescription(description));
+          const review = getFoodDescriptionReview(description);
+          setFoods(review.foods);
+          setOmittedCount(review.omittedCount);
         }}
       >
         <label className="grid gap-1 text-sm">
@@ -27,6 +30,7 @@ export function FoodDescriptionSearch({ onSearch }: { onSearch: (food: Described
             onChange={(event) => {
               setDescription(event.target.value);
               setFoods([]);
+              setOmittedCount(0);
             }}
             maxLength={500}
             required
@@ -36,6 +40,11 @@ export function FoodDescriptionSearch({ onSearch }: { onSearch: (food: Described
         </label>
         <button type="submit" className="min-h-11 justify-self-start rounded-lg border border-border px-3 text-sm">Review ingredients</button>
       </form>
+      {omittedCount > 0 && (
+        <p role="status" className="mt-2 text-sm text-muted-foreground">
+          {omittedCount} more {omittedCount === 1 ? "ingredient was" : "ingredients were"} omitted. Use shorter meal descriptions to review them.
+        </p>
+      )}
       {!!foods.length && (
         <ul className="mt-3 grid gap-2">
           {foods.map((food, index) => (

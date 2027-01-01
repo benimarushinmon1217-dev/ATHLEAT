@@ -1,3 +1,13 @@
+## 2027-01-01 Report omitted meal-description ingredients
+
+| Check | Result |
+| --- | --- |
+| Checkout | Started clean on `main` at `a46c66ee8f22948c185fdd58b77e50ab8cb10963`, matching `origin/main`; `.serena/` was not accessed. |
+| Finding and fix | Parser previously truncated after 12 ingredients without feedback. Parsing now retains all items; review remains capped at 12, but reports the omitted count and clears the notice when the input changes. |
+| Focused tests | Food-description parser and feedback contract suites passed 5/5 across 2 files. |
+| `npm run verify:release` | Passed with synthetic loopback URL/key: lint, typecheck, 722 tests across 145 files, Next.js 16.5.3 production build, runner guards 4/4, and production HTTP smoke 25/25. |
+| Runtime boundary | No provider, browser, or DB request was made. Authenticated nutrition persistence and effective RLS still need an available disposable local Supabase/Auth stack with synthetic accounts. No hosted service or production data was accessed. |
+
 ## 2027-01-01 Cover routine exercise filtering
 
 | Check | Result |

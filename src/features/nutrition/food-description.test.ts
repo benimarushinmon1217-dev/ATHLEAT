@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseFoodDescription } from "./food-description";
+import { getFoodDescriptionReview, parseFoodDescription } from "./food-description";
 
 describe("food description parsing", () => {
   it("separates weighed foods without splitting conjunctions within food names", () => {
@@ -28,5 +28,15 @@ describe("food description parsing", () => {
     ]);
     expect(parseFoodDescription("1/2 l milk")[0]).toMatchObject({ quantity: 500, unit: "ml" });
     expect(parseFoodDescription("1/0 l milk")[0].quantity).toBeNull();
+  });
+
+  it("reports when the review limit would omit ingredients instead of hiding the limit", () => {
+    const description = Array.from({ length: 13 }, (_, index) => `ingredient ${index + 1}`).join("; ");
+    const review = getFoodDescriptionReview(description);
+
+    expect(parseFoodDescription(description)).toHaveLength(13);
+    expect(review.foods).toHaveLength(12);
+    expect(review.omittedCount).toBe(1);
+    expect(getFoodDescriptionReview("rice; beans").omittedCount).toBe(0);
   });
 });
