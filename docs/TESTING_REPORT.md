@@ -2578,5 +2578,5 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | PostgreSQL race test | `npm run verify:workout-set-races` passed against a fresh disposable PostgreSQL 17 container with `--network none`, no published port, synthetic users/workouts, and automatic container cleanup. It applied migrations `20261230110000` and `20261230120000` and passed concurrent update/delete/insert completion races, active writes, and account cascade. |
 | Focused tests | Account-export and workout race migration contract tests passed 9/9 across two files. |
 | `npm run verify:release` | Passed lint, typecheck, 769/769 tests across 148 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. |
-| CI | Exact-SHA GitHub Actions result pending push. |
+| CI | GitHub Actions [run 53093944880](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53093944880) passed on `903c1868ded2c11cb2c529237ea610470e5d8391`, including both the race check and release verification. |
 | Limits | The synthetic PostgreSQL schema validates trigger and row-lock behavior only. It does not prove the full Supabase migration ledger, Auth, RLS, PostgREST, or app integration. No hosted Supabase, production data, provider, or secret was accessed. |
