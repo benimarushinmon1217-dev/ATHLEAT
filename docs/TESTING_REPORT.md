@@ -2559,3 +2559,12 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | `npm run verify:release` | Passed lint, typecheck, 767/767 tests across 148 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. The built-in local smoke probed the cron route: GET returned 405 and an unauthorized POST returned 401 without reaching its RPC. |
 | Exact-SHA CI | GitHub Actions [run 53090700782](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53090700782) passed on `d96fa41af832c7245d3f7f0cb46c14f74d631d31`. |
 | Limits | No database, hosted service, production data, or secret was accessed. A deployed deletion schedule and runtime Auth/RLS/RPC behavior remain unverified. |
+
+## 2027-01-01 Lock workout schedule planning while saving
+
+| Check | Result |
+| --- | --- |
+| Checkout | Continued from clean `main` at `0abe9b539a28fa548f611f1b10178779766bf94e`; `.serena/` was not accessed. |
+| Focused tests | Training schedule component/action suites passed 14/14 across two files. The form renders disabled with pending true and enabled with pending false. |
+| `npm run verify:release` | Passed lint, typecheck, 768/768 tests across 148 files, production build, runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. Local cron smoke probes returned 405 for GET and 401 for unauthenticated POST; no purge RPC was reached. |
+| Limits | No hosted service, database, provider, production data, or secret was accessed. Authenticated scheduling and effective RLS remain unverified. |

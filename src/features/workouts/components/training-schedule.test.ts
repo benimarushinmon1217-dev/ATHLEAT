@@ -11,7 +11,7 @@ vi.mock("../schedule-actions", () => ({
   startScheduledWorkout: vi.fn(),
 }));
 
-import { TrainingSchedule } from "./training-schedule";
+import { SchedulePlanForm, TrainingSchedule } from "./training-schedule";
 import type { WorkoutScheduleEntry } from "../schedule-data";
 
 const startedEntry: WorkoutScheduleEntry = {
@@ -46,6 +46,31 @@ function renderSchedule({
 }
 
 describe("training schedule dashboard states", () => {
+  it("disables schedule inputs and submit while saving, then enables them again", () => {
+    const props = {
+      routines: [{ id: "routine-1", name: "Pull" }],
+      today: "2026-12-31",
+      defaultDate: "2027-01-01",
+      maxDate: "2027-12-31",
+      onSubmit: vi.fn(),
+    };
+    const pendingMarkup = renderToStaticMarkup(
+      createElement(SchedulePlanForm, { ...props, pending: true }),
+    );
+    const readyMarkup = renderToStaticMarkup(
+      createElement(SchedulePlanForm, { ...props, pending: false }),
+    );
+
+    expect(pendingMarkup).toMatch(/<fieldset[^>]*disabled=""/);
+    expect(pendingMarkup).toContain('name="routine"');
+    expect(pendingMarkup).toContain('name="date"');
+    expect(pendingMarkup).toContain('name="weeks"');
+    expect(pendingMarkup).toContain("Add to schedule</button>");
+    expect(readyMarkup).toContain("<fieldset");
+    expect(readyMarkup).not.toContain("disabled=");
+    expect(readyMarkup).toContain("Add to schedule</button>");
+  });
+
   it("links a started schedule entry to the active workout", () => {
     const html = renderSchedule({ entries: [startedEntry] });
 

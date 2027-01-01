@@ -23,6 +23,50 @@ const statusText = {
 };
 type ScheduleFeedback = { message: string; role: "status" | "alert" };
 
+export function SchedulePlanForm({
+  pending,
+  routines,
+  today,
+  defaultDate,
+  maxDate,
+  onSubmit,
+}: {
+  pending: boolean;
+  routines: Pick<WorkoutRoutine, "id" | "name">[];
+  today: string;
+  defaultDate: string;
+  maxDate: string;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+}) {
+  return (
+    <form onSubmit={onSubmit}>
+      <fieldset
+        aria-label="Add workouts to your schedule"
+        disabled={pending}
+        className="grid min-w-0 items-end gap-2 border-0 p-0 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        <label className="grid gap-1 text-sm text-muted-foreground">
+          Routine or rest day
+          <select name="routine" required defaultValue="" className={field}>
+            <option value="">Choose a plan</option>
+            <option value="rest">Rest day</option>
+            {routines.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+          </select>
+        </label>
+        <label className="grid gap-1 text-sm text-muted-foreground">
+          First date
+          <input name="date" type="date" required min={today} max={maxDate} defaultValue={defaultDate} className={field} />
+        </label>
+        <label className="grid gap-1 text-sm text-muted-foreground">
+          Weeks on the same weekday
+          <input name="weeks" type="number" required min={1} max={12} defaultValue={1} className={field} />
+        </label>
+        <button type="submit" className={action}>Add to schedule</button>
+      </fieldset>
+    </form>
+  );
+}
+
 function dayLabel(date: string) {
   return new Intl.DateTimeFormat("en-US", {
     timeZone: "UTC",
@@ -177,25 +221,14 @@ export function TrainingSchedule({
           );
         })}
       </ul>
-      <form onSubmit={planWorkout} className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="grid gap-1 text-sm text-muted-foreground">
-          Routine or rest day
-          <select name="routine" required defaultValue="" className={field}>
-            <option value="">Choose a plan</option>
-            <option value="rest">Rest day</option>
-            {routines.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-          </select>
-        </label>
-        <label className="grid gap-1 text-sm text-muted-foreground">
-          First date
-          <input name="date" type="date" required min={today} max={maxDate} defaultValue={defaultDate} className={field} />
-        </label>
-        <label className="grid gap-1 text-sm text-muted-foreground">
-          Weeks on the same weekday
-          <input name="weeks" type="number" required min={1} max={12} defaultValue={1} className={field} />
-        </label>
-        <button type="submit" className={action} disabled={pending}>Add to schedule</button>
-      </form>
+      <SchedulePlanForm
+        pending={pending}
+        routines={routines}
+        today={today}
+        defaultDate={defaultDate}
+        maxDate={maxDate}
+        onSubmit={planWorkout}
+      />
       </div>
     </details>
   );
