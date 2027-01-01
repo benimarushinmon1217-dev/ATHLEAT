@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
@@ -76,8 +76,11 @@ function mockDatabase() {
 describe("reusable meal actions", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-11T04:00:00.000Z"));
     mocks.auth.mockResolvedValue({ id: userId });
   });
+  afterEach(() => vi.useRealTimers());
 
   it("saves only a scoped meal's ingredient snapshots", async () => {
     const { savedMeals, foodLogs } = mockDatabase();
@@ -90,6 +93,15 @@ describe("reusable meal actions", () => {
     expect(savedMeals.insert).toHaveBeenCalledWith({
       user_id: userId, name: "Rice bowl", servings: 2, ingredients: [ingredient],
     });
+  });
+
+  it("rejects saving a meal from a future local date before reading logs", async () => {
+    const { savedMeals, foodLogs } = mockDatabase();
+    expect(await saveMealFromHistory({
+      name: "Future meal", servings: 2, sourceDate: "2026-10-12", sourceMeal: "lunch",
+    })).toEqual({ ok: false, error: "Choose a past or current date to save a meal." });
+    expect(foodLogs.select).not.toHaveBeenCalled();
+    expect(savedMeals.insert).not.toHaveBeenCalled();
   });
 
   it("logs an owned recipe portion as one batch, without copying old totals or references", async () => {
@@ -111,6 +123,25 @@ describe("reusable meal actions", () => {
     expect(mocks.revalidate).toHaveBeenCalledWith("/");
   });
 
+  it("copies an owner-scoped historical meal into today's local meal as one batch", async () => {
+    const { foodLogs } = mockDatabase();
+    expect(await logReusableMeal({
+      source: "history", sourceDate: "2026-10-10", sourceMeal: "lunch",
+      targetDate: "2026-10-11", targetMeal: "dinner",
+    })).toEqual({ ok: true });
+    expect(foodLogs.eq.mock.calls).toEqual([
+      ["user_id", userId], ["local_date", "2026-10-10"], ["meal_type", "lunch"],
+    ]);
+    expect(foodLogs.insert).toHaveBeenCalledExactlyOnceWith([{
+      ...ingredient,
+      user_id: userId,
+      meal_type: "dinner",
+      local_date: "2026-10-11",
+      timezone: "Asia/Manila",
+      logged_at: "2026-10-11T04:00:00.000Z",
+    }]);
+  });
+
   it("does not log a recipe that is missing from the scoped read", async () => {
     const { savedMeals, foodLogs } = mockDatabase();
     savedMeals.maybeSingle.mockResolvedValue({ data: null, error: null });
@@ -118,5 +149,16 @@ describe("reusable meal actions", () => {
       source: "saved", id: mealId, servings: 1, targetDate: "2026-10-11", targetMeal: "dinner",
     })).toMatchObject({ ok: false });
     expect(foodLogs.insert).not.toHaveBeenCalled();
+  });
+
+  it("rejects copying history from a future local date before reading logs", async () => {
+    const { savedMeals, foodLogs } = mockDatabase();
+    expect(await logReusableMeal({
+      source: "history", sourceDate: "2026-10-12", sourceMeal: "lunch",
+      targetDate: "2026-10-11", targetMeal: "dinner",
+    })).toEqual({ ok: false, error: "Choose a past or current source meal." });
+    expect(foodLogs.select).not.toHaveBeenCalled();
+    expect(foodLogs.insert).not.toHaveBeenCalled();
+    expect(savedMeals.select).not.toHaveBeenCalled();
   });
 });

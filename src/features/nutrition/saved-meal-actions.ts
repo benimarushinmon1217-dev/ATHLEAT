@@ -50,6 +50,12 @@ const logInput = z.discriminatedUnion("source", [
 
 type Client = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
+async function loadProfileTimezone(supabase: Client, userId: string) {
+  const { data, error } = await supabase.from("profiles")
+    .select("timezone").eq("id", userId).maybeSingle();
+  return error || !data ? null : data.timezone;
+}
+
 async function getMealSnapshot(
   supabase: Client,
   userId: string,
@@ -78,6 +84,12 @@ export async function saveMealFromHistory(input: unknown): Promise<NutritionActi
 
   const supabase = await createSupabaseServerClient();
   const { sourceDate, sourceMeal, name, servings } = parsed.data;
+  const timezone = await loadProfileTimezone(supabase, user.id);
+  if (!timezone) return { ok: false, error: "Your profile timezone could not be loaded." };
+  const today = getLocalDateForTimeZone(new Date(), timezone);
+  if (sourceDate > today) {
+    return { ok: false, error: "Choose a past or current date to save a meal." };
+  }
   const ingredients = await getMealSnapshot(supabase, user.id, sourceDate, sourceMeal);
   if (!ingredients) {
     return { ok: false, error: "Choose a meal with 1 to 100 logged foods." };
@@ -101,16 +113,14 @@ export async function logReusableMeal(input: unknown): Promise<NutritionActionRe
 
   const supabase = await createSupabaseServerClient();
   const { targetDate, targetMeal } = parsed.data;
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("timezone")
-    .eq("id", user.id)
-    .maybeSingle();
-  if (!profile || profileError) return { ok: false, error: "Your profile timezone could not be loaded." };
-  const timezone = profile.timezone;
+  const timezone = await loadProfileTimezone(supabase, user.id);
+  if (!timezone) return { ok: false, error: "Your profile timezone could not be loaded." };
   const now = new Date();
   const today = getLocalDateForTimeZone(now, timezone);
   if (targetDate > today) return { ok: false, error: "Choose today or an earlier date." };
+  if (parsed.data.source === "history" && parsed.data.sourceDate > today) {
+    return { ok: false, error: "Choose a past or current source meal." };
+  }
   const loggedAt = targetDate === today
     ? now
     : getMiddleOfLocalDateUtc(targetDate, timezone);

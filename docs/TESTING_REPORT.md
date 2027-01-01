@@ -2646,3 +2646,22 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | `npm run verify:release` | Passed lint, typecheck, 778/778 tests across 149 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. |
 | Exact-SHA CI | GitHub Actions [run 53099625390](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53099625390) passed on `54d52cef48c3db3af7fd33a2c0e4403ee4d71b78`, including the exercise/set PostgreSQL race check and release verification. |
 | Limits | This targeted synthetic schema test does not prove full-chain migration, effective RLS, Auth/GoTrue, or PostgREST. No hosted Supabase, production data, provider, or secret was accessed. |
+
+## 2027-01-01 Review Nutrition saved-meal and history logging
+
+| Check | Result |
+| --- | --- |
+| Checkout | Continued from clean `main` at `090e2d7d99c88e8a175e152c92831d4bb0046630`, matching `origin/main`; `.serena/` was not accessed. |
+| Source review | Saved recipe reads and history snapshots are owner-scoped; scaled snapshots are validated and inserted as a single batch. Target dates are validated against the profile timezone, with local-noon timestamps for past dates and a round-trip local-date check. Shared pending state disables the visible save, log, and remove controls. No deterministic defect was reproduced. |
+| Duplicate/runtime limit | There is no persistent idempotency key for independent/replayed requests. The UI disables controls during pending, but authenticated browser/cross-tab duplicate behavior was not exercised. Save-from-history/history-copy source dates are limited by visible UI but lack an independent server `sourceDate <= today` check. |
+| Verification limits | No code changed, so `npm run verify:release` was not rerun. No disposable Supabase/Auth stack was available. No hosted database, production data, provider, or secret was accessed. |
+
+## 2027-01-01 Reject future source dates in saved-meal/history actions
+
+| Check | Result |
+| --- | --- |
+| Checkout | Continued from clean `main` at `090e2d7d99c88e8a175e152c92831d4bb0046630`, matching `origin/main`; `.serena/` was not accessed. |
+| Regression evidence | Before the fix, both future source-date cases returned success and proceeded through the mocked action. The updated action tests now reject save-from-history and history-copy future dates before querying logs. |
+| Focused tests | Saved-meal actions, Nutrition availability, and saved-meal scaling passed 14/14 across three files. Positive history copy verifies owner/date/meal filters, one batch insert, and the expected `Asia/Manila` timestamp. |
+| `npm run verify:release` | Passed lint, typecheck, 781/781 tests across 149 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. |
+| Duplicate/runtime limits | The installed Next.js guide documents sequential client dispatch of Server Actions, and the visible forms disable while pending. Independent/replayed requests are not persistently idempotent; authenticated cross-tab/runtime behavior was not tested. No database, hosted Supabase, production data, provider, or secret was accessed. |
