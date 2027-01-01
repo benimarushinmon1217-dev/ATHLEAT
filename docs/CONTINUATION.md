@@ -1,3 +1,11 @@
+## 2027-01-01 Review profile macro percentage allocation
+
+- **Checkout** Reviewed clean `main` at `d3611318560255d745b4c09960eedd12dda15569`, matching `origin/main`; `.serena/` was not accessed.
+- **Review** The Profile macro allocator accepts whole percentage shares only, bounds each share to 0–100, requires a complete 100% split and supported calorie target, and rejects allocations beyond target gram limits. Existing macros are converted to whole percentages with largest-remainder rounding that preserves a 100% total. No deterministic allocation defect was found.
+- **Focused tests** `npm run test -- src/domain/goals/macro-allocation.test.ts` passed 3/3.
+- **Exact-SHA CI** GitHub Actions run `53078535401` passed `npm run verify:release` on exact commit `d3611318560255d745b4c09960eedd12dda15569`.
+- **Limits** These domain tests do not exercise the signed-in Profile form or persisted RPC/RLS behavior. No application source changed in this review, so no additional release run was needed. No database or hosted service was accessed.
+
 ## 2027-01-01 Announce target-history load failures
 
 - **Checkout** Started clean on `main` at `e4f7856dabb5e9e0aefa454fb60be7693eada203`, matching `origin/main`; `.serena/` was not accessed.
