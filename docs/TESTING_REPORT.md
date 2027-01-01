@@ -2557,4 +2557,5 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | Finding and fix | Check-in date, weight, optional measurements, and notes now disable during save to prevent post-submit edits from being discarded when success closes and resets the form. |
 | Focused tests | Check-in component/action/schema suites passed 14/14 across three files. |
 | `npm run verify:release` | Passed lint, typecheck, 767/767 tests across 148 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. The built-in local smoke probed the cron route: GET returned 405 and an unauthorized POST returned 401 without reaching its RPC. |
+| Exact-SHA CI | GitHub Actions [run 53090700782](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53090700782) passed on `d96fa41af832c7245d3f7f0cb46c14f74d631d31`. |
 | Limits | No database, hosted service, production data, or secret was accessed. A deployed deletion schedule and runtime Auth/RLS/RPC behavior remain unverified. |
