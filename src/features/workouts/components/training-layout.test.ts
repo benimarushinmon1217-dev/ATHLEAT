@@ -31,6 +31,7 @@ describe("training page layout", () => {
     expect(routines).toContain("startWorkoutRoutine(routine.id)");
     expect(routines).toContain("saveWorkoutRoutine({");
     expect(routines).toContain('if (hasUnsavedChanges && !window.confirm("Discard unsaved routine changes?")) return;');
+    expect(routines).toContain('if (window.confirm("Clear this routine draft?")) reset();');
     expect(routines).toContain('unit: "lb"');
     expect(routines).toContain('<p id="routine-title" role="alert"');
     expect(routines).toContain("Saved routines are unavailable. Try again later.");

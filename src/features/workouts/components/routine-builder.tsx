@@ -268,7 +268,9 @@ export function RoutineBuilder({
           </ol>
           <div className="flex flex-wrap gap-2">
             <button type="submit" className={buttonClass} disabled={exercises.length === 0}>{pending ? "Working…" : "Save routine"}</button>
-            {(editingId || name || exercises.length > 0) && <button type="button" className={buttonClass} onClick={reset}>Clear</button>}
+            {(editingId || name || exercises.length > 0) && <button type="button" className={buttonClass} onClick={() => {
+              if (window.confirm("Clear this routine draft?")) reset();
+            }}>Clear</button>}
           </div>
         </fieldset>
       </form>

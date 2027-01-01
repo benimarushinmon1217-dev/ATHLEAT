@@ -1,3 +1,11 @@
+## 2027-01-01 Confirm before clearing routine drafts
+
+- **Checkout** Started clean on `main` at `b896ff2acc8250a66f24d9359d96d3f02123e16d`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** The routine editor's Clear button called `reset()` without asking, so a loaded or edited routine could be discarded with one click. Clear now asks for confirmation and retains the draft when canceled. The existing switch confirmation remains in place.
+- **Focused tests** `npm run test -- src/features/workouts/routine-form.test.ts src/features/workouts/components/training-layout.test.ts src/features/workouts/routine-actions.test.ts` passed 33/33 across 3 files. The layout contract checks both switch and clear confirmations.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 750 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Routine-save audit and limits** The sole UI caller passes a routine ID but no displayed version. The `save_workout_routine` invoker RPC scopes its parent update to `auth.uid()` and atomically replaces child exercise rows, but it has no expected-`updated_at` predicate; stale edits can overwrite newer routine data. Supabase CLI and `psql` are unavailable and local port 54321 has no listener, so I did not invent or apply a migration. Runtime routine concurrency, migration `20261230110000_protect_completed_workout_set_races.sql`, and effective Auth/RLS remain unverified on an already available disposable local Supabase/Auth stack.
+
 ## 2027-01-01 Protect unsaved routine drafts when switching routines
 
 - **Checkout** Started clean on `main` at `d532a6df7a7a9921b575448702d5ab4781cbda92`, matching `origin/main`; `.serena/` was not accessed.
