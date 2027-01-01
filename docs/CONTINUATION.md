@@ -1,3 +1,10 @@
+## 2027-01-01 Review user-local date boundaries
+
+- **Checkout** Read-only audit on clean `main` at `99fd7f3b8d1f65d579bd4795845da2f44c0cef78`, matching `origin/main`; `.serena/` was not accessed.
+- **Review** Calendar date selection and account export validate local dates before deriving UTC bounds. Workout week boundaries and nutrition planning use calendar-day arithmetic, while timezone conversion handles DST, skipped midnight, and a skipped whole local date. The historical pre-1000 behavior of the generic date helper is outside current Calendar/export supported ranges and was not changed. No defect was found in supported user-date flows.
+- **Focused tests** `npm run test -- src/lib/dates/local-date.test.ts src/features/calendar/calendar-window.test.ts src/domain/workouts/date-range.test.ts` passed 13/13 across 3 files.
+- **Limits** No application source changed, so `npm run verify:release` was not rerun. Persisted local-date behavior and RLS remain unverified without disposable Supabase; no database or hosted service was accessed.
+
 ## 2027-01-01 Review onboarding save and retry boundaries
 
 - **Checkout** Read-only audit on clean `main` at `a28afefcaf1c4312efba1548cf92683aba2bcdf3`, matching `origin/main`; `.serena/` was not accessed.
