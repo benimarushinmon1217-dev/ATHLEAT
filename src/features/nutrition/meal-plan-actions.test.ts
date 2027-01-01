@@ -37,10 +37,14 @@ describe("removeMealPlan", () => {
   it("refreshes the planner and summaries after an owned plan is deleted", async () => {
     const { from, query } = mockRemoval({ id: planId });
 
-    expect(await removeMealPlan(planId)).toEqual({ ok: true });
+    const previous = { date: "2026-12-30", meal: "lunch" as const, servings: 1.5 };
+    expect(await removeMealPlan({ id: planId, previous })).toEqual({ ok: true });
     expect(from).toHaveBeenCalledWith("meal_plans");
     expect(query.delete).toHaveBeenCalledOnce();
-    expect(query.eq.mock.calls).toEqual([["id", planId], ["user_id", userId]]);
+    expect(query.eq.mock.calls).toEqual([
+      ["id", planId], ["user_id", userId], ["planned_date", previous.date],
+      ["meal_type", previous.meal], ["planned_servings", previous.servings],
+    ]);
     expect(query.select).toHaveBeenCalledWith("id");
     expect(mocks.revalidate.mock.calls).toEqual([["/nutrition"], ["/calendar"], ["/"]]);
   });
@@ -48,9 +52,12 @@ describe("removeMealPlan", () => {
   it("reports an unavailable plan when the delete matches no rows", async () => {
     mockRemoval(null);
 
-    expect(await removeMealPlan(planId)).toEqual({
+    expect(await removeMealPlan({
+      id: planId,
+      previous: { date: "2026-12-30", meal: "lunch", servings: 1.5 },
+    })).toEqual({
       ok: false,
-      error: "This plan is no longer available. Refresh the planner.",
+      error: "This plan changed or is no longer available. Refresh the planner.",
     });
     expect(mocks.revalidate).not.toHaveBeenCalled();
   });
@@ -58,8 +65,16 @@ describe("removeMealPlan", () => {
   it("reports a database failure without refreshing the planner", async () => {
     mockRemoval(null, { message: "Database unavailable" });
 
-    expect(await removeMealPlan(planId)).toEqual({ ok: false, error: "The plan could not be removed." });
+    expect(await removeMealPlan({
+      id: planId,
+      previous: { date: "2026-12-30", meal: "lunch", servings: 1.5 },
+    })).toEqual({ ok: false, error: "The plan could not be removed." });
     expect(mocks.revalidate).not.toHaveBeenCalled();
+  });
+
+  it("rejects removal without the displayed plan values before database access", async () => {
+    expect(await removeMealPlan(planId)).toMatchObject({ ok: false });
+    expect(mocks.client).not.toHaveBeenCalled();
   });
 });
 

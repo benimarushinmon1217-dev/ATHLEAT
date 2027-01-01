@@ -19,6 +19,7 @@ const planFields = z.object({
 });
 const planInput = planFields.extend({ id: uuid });
 const updatePlanInput = planInput.extend({ previous: planFields });
+const removePlanInput = z.object({ id: uuid, previous: planFields });
 const copyInput = z.object({
   sourceDate: z.string().refine(isValidLocalDate),
   targetDate: z.string().refine(isValidLocalDate),
@@ -106,15 +107,18 @@ export async function updateMealPlan(input: unknown): Promise<NutritionActionRes
 }
 
 export async function removeMealPlan(input: unknown): Promise<NutritionActionResult> {
-  const parsed = uuid.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Choose a planned meal." };
+  const parsed = removePlanInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Refresh the planner and choose a valid plan." };
   const user = await getAuthenticatedUser();
   if (!user) return { ok: false, error: "Sign in to remove meal plans." };
   const supabase = await createSupabaseServerClient();
+  const { id, previous } = parsed.data;
   const { data, error } = await supabase.from("meal_plans").delete()
-    .eq("id", parsed.data).eq("user_id", user.id).select("id").maybeSingle();
+    .eq("id", id).eq("user_id", user.id)
+    .eq("planned_date", previous.date).eq("meal_type", previous.meal).eq("planned_servings", previous.servings)
+    .select("id").maybeSingle();
   if (error) return { ok: false, error: "The plan could not be removed." };
-  if (!data) return { ok: false, error: "This plan is no longer available. Refresh the planner." };
+  if (!data) return { ok: false, error: "This plan changed or is no longer available. Refresh the planner." };
   refreshPlans();
   return { ok: true };
 }

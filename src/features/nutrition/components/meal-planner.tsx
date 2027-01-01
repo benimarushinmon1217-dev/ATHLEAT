@@ -251,7 +251,10 @@ export function MealPlanner({
                         {plan.planned_date <= today && (
                           <Button type="button" disabled={pending} onClick={() => run(() => convertMealPlan(plan.id), "Meal added to your food log.")} className="min-h-11">Confirm and log meal</Button>
                         )}
-                        <Button type="button" variant="ghost" disabled={pending} onClick={() => run(() => removeMealPlan(plan.id), "Planned meal removed.")} className="min-h-11">Remove plan</Button>
+                        <Button type="button" variant="ghost" disabled={pending} onClick={() => run(() => removeMealPlan({
+                          id: plan.id,
+                          previous: { date: plan.planned_date, meal: plan.meal_type, servings: plan.planned_servings },
+                        }), "Planned meal removed.")} className="min-h-11">Remove plan</Button>
                       </div>
                     </details>
                   </li>

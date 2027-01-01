@@ -1,3 +1,11 @@
+## 2027-01-01 Guard meal-plan removal against stale views
+
+- **Checkout** Started clean on `main` at `24ed8e8846e8c6d8d9766afbf24bdd6a9d155c81`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** The plan editor already compared the displayed date, meal type, and serving count before updating, but removal used only plan ID and owner. A stale planner view could delete a plan another tab had rescheduled. The remove button now forwards those displayed values, the action validates them before auth/client access, and the delete predicate includes them. A stale no-match returns a refresh message. The existing meal-plan schema has no `updated_at` column, so this uses fields already present without a migration.
+- **Focused tests** `npm run test -- src/features/nutrition/meal-plan-actions.test.ts` passed 7/7. Coverage verifies the owner and displayed-value predicates, stale conflict without revalidation, database-error handling, and rejection of missing displayed values before client creation.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 738 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase, authenticated browser, and external providers were skipped.
+- **Limits and next gate** No database or hosted service was accessed. Auth/RLS integration and migration application remain unverified because no already available disposable local Supabase/Auth stack is reachable.
+
 ## 2027-01-01 Recheck public account-form layout
 
 - **Checkout** Read-only audit on clean `main` at `ff5d3827f0e26df1d8b97c789ae9b9260c3be234`, matching `origin/main`; `.serena/` was not accessed.
