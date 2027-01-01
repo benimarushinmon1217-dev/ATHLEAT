@@ -1,3 +1,11 @@
+## 2027-01-01 Guard meal-plan week-copy dates before I/O
+
+- **Checkout** Started clean on `main` at `725fd80face2119253a37f76454607a49bdb192b`, matching `origin/main`; `.serena/` was not accessed.
+- **Review and test** Added a focused regression proving an impossible source calendar date is rejected before authentication or Supabase client creation in the week-copy action. Existing date validation already enforced this; the change improves release evidence without changing application behavior.
+- **Focused tests** `npx vitest run src/features/nutrition/meal-plan-copy.test.ts` passed 11/11.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 727 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25.
+- **Limits** Supabase CLI and `psql` are unavailable and Docker has no running containers. Migration `20261230110000_protect_completed_workout_set_races.sql` remains untested against disposable local Supabase; no hosted service or production data was accessed.
+
 ## 2027-01-01 Validate estimated-meal dates before I/O
 
 - **Checkout** Started clean on `main` at `465b172e17aa638a4b563d9bdfcb213972fb8553`, matching `origin/main`; `.serena/` was not accessed.

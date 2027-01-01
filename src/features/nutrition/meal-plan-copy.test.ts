@@ -71,6 +71,13 @@ describe("meal plan day copy", () => {
     expect(mocks.auth).not.toHaveBeenCalled();
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
+
+  it("rejects impossible calendar dates before authentication or database access", async () => {
+    expect(await copyMealPlanWeek({ sourceDate: "2026-02-30", targetDate: "2026-03-09" }))
+      .toMatchObject({ ok: false });
+    expect(mocks.auth).not.toHaveBeenCalled();
+    expect(mocks.client).not.toHaveBeenCalled();
+  });
 });
 
 describe("meal plan weeks", () => {
