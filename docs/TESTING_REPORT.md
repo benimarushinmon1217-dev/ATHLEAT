@@ -2548,3 +2548,13 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | Focused tests | Export route/data, deletion actions/panel/availability, and migration contract passed 37/37 across six files. The cron route test was excluded and the route was never invoked. |
 | Source review | Export is authenticated, owner-scoped, allowlisted, bounded, and private. Deletion requests use a seven-day deadline, cancellation checks the deadline, and the purge SQL removes restrictive workout/custom-exercise dependencies before deleting the Auth user. All migration user references inspected cascade on Auth-user deletion. No deterministic defect was found. |
 | Runtime limits | No local disposable database was available. Purge schedule configuration was not inspected, and no hosted Supabase, production data, or secret was accessed. Source contracts do not prove an operational schedule or successful runtime purge. No application code changed, so `npm run verify:release` was not rerun. |
+## 2027-01-01 Record purge scheduler gate and lock check-in saves
+
+| Check | Result |
+| --- | --- |
+| Checkout | Continued on clean `main` at `e5603c6936a7fa760c77c16a37576caae41c1f8b`; `.serena/` was not accessed. |
+| Scheduler configuration | Checked-in GitHub Actions runs only for pushes, pull requests, and manual dispatch; no checked-in production scheduler exists. The production runbook requires an owner to configure an hourly job and rehearse 401/200 synthetic responses before enabling it. No environment values or secrets were inspected and no hosted service was contacted. |
+| Finding and fix | Check-in date, weight, optional measurements, and notes now disable during save to prevent post-submit edits from being discarded when success closes and resets the form. |
+| Focused tests | Check-in component/action/schema suites passed 14/14 across three files. |
+| `npm run verify:release` | Passed lint, typecheck, 767/767 tests across 148 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. The built-in local smoke probed the cron route: GET returned 405 and an unauthorized POST returned 401 without reaching its RPC. |
+| Limits | No database, hosted service, production data, or secret was accessed. A deployed deletion schedule and runtime Auth/RLS/RPC behavior remain unverified. |

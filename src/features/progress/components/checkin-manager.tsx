@@ -246,7 +246,11 @@ export function CheckinManager({
             Weight is stored in kilograms; your saved unit preference is
             applied automatically.
           </p>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <fieldset
+            aria-label="Check-in measurements"
+            disabled={isPending}
+            className="mt-5 grid min-w-0 gap-4 border-0 p-0 sm:grid-cols-2"
+          >
             <label className="text-sm font-medium text-deep-ocean">
               Check-in date
               <input
@@ -309,7 +313,7 @@ export function CheckinManager({
                 className="mt-1 w-full resize-y rounded-lg border border-blue-100 px-3 py-2 text-midnight"
               />
             </label>
-          </div>
+          </fieldset>
           {error && (
             <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>
           )}
