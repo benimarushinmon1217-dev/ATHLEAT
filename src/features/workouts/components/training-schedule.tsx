@@ -144,7 +144,13 @@ export function TrainingSchedule({
                   )}
                   {entry.status !== "skipped" && <button type="button" className={action} disabled={pending} onClick={() => setMoveId(entry.id)}>Reschedule</button>}
                   <button type="button" className={action} disabled={pending} onClick={() => {
-                    if (window.confirm("Remove this plan from your schedule?")) run(() => changeWorkoutSchedule({ id: entry.id, change: "remove" }), "Plan removed.", entry.id);
+                    if (window.confirm("Remove this plan from your schedule?")) run(() => changeWorkoutSchedule({
+                      id: entry.id,
+                      change: "remove",
+                      previousLocalDate: entry.local_date,
+                      previousKind: entry.kind,
+                      previousSkipped: entry.status === "skipped",
+                    }), "Plan removed.", entry.id);
                   }}>Remove</button>
                 </div>
               )}

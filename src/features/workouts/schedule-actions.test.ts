@@ -15,7 +15,7 @@ const routineId = "f78111cb-15be-4735-95aa-011749294986";
 describe("workout schedule actions", () => {
   const profile = { select: vi.fn(), eq: vi.fn(), maybeSingle: vi.fn() };
   const routines = { select: vi.fn(), eq: vi.fn(), maybeSingle: vi.fn() };
-  const schedule = { insert: vi.fn(), update: vi.fn(), eq: vi.fn(), is: vi.fn(), select: vi.fn(), maybeSingle: vi.fn() };
+  const schedule = { insert: vi.fn(), update: vi.fn(), delete: vi.fn(), eq: vi.fn(), is: vi.fn(), select: vi.fn(), maybeSingle: vi.fn() };
   const rpc = vi.fn();
 
   beforeEach(() => {
@@ -33,6 +33,7 @@ describe("workout schedule actions", () => {
     routines.maybeSingle.mockResolvedValue({ data: { id: routineId, name: "Pull" }, error: null });
     schedule.insert.mockResolvedValue({ error: null });
     schedule.update.mockReturnValue(schedule);
+    schedule.delete.mockReturnValue(schedule);
     schedule.eq.mockReturnValue(schedule);
     schedule.is.mockReturnValue(schedule);
     schedule.select.mockReturnValue(schedule);
@@ -93,6 +94,33 @@ describe("workout schedule actions", () => {
       change: "move",
       localDate: "2026-12-08",
       previousLocalDate: "2026-12-06",
+    })).toMatchObject({ error: expect.stringContaining("Refresh the training schedule") });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("removes only the owned plan matching the displayed date, kind, and skip state", async () => {
+    expect(await changeWorkoutSchedule({
+      id: entryId,
+      change: "remove",
+      previousLocalDate: "2026-12-06",
+      previousKind: "workout",
+      previousSkipped: false,
+    })).toEqual({});
+    expect(schedule.eq.mock.calls).toEqual([
+      ["local_date", "2026-12-06"], ["kind", "workout"], ["skipped", false],
+      ["id", entryId], ["user_id", "training-owner"],
+    ]);
+    expect(schedule.is).toHaveBeenCalledExactlyOnceWith("workout_id", null);
+  });
+
+  it("rejects stale schedule removal without revalidating pages", async () => {
+    schedule.maybeSingle.mockResolvedValue({ data: null, error: null });
+    expect(await changeWorkoutSchedule({
+      id: entryId,
+      change: "remove",
+      previousLocalDate: "2026-12-06",
+      previousKind: "workout",
+      previousSkipped: false,
     })).toMatchObject({ error: expect.stringContaining("Refresh the training schedule") });
     expect(revalidatePath).not.toHaveBeenCalled();
   });

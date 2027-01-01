@@ -1,3 +1,11 @@
+## 2027-01-01 Guard schedule removal against stale confirmations
+
+- **Checkout** Started clean on `main` at `f9203560a12a74149f2e2a9f566a82fb4cc26de7`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Schedule removal previously checked entry ID, owner, and absence of a linked workout, but ignored the date, kind, and skipped state shown when the confirmation opened. A stale tab could remove an entry that another tab had moved or skipped. The confirmation now forwards those displayed values, the server validates them, and the delete predicate matches them alongside the existing ownership/link guards. Stale no-match results ask the user to refresh.
+- **Focused tests** `npm run test -- src/features/workouts/schedule-actions.test.ts src/features/workouts/components/training-schedule.test.ts` passed 13/13 across 2 files. Tests cover displayed-state predicates, reschedule protection, stale delete conflict, and no refresh on conflict.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 744 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase, authenticated browser, and external providers were skipped.
+- **Limits and next gate** No database or hosted service was accessed. The workout routine edit RPC still lacks an atomic displayed-version check and needs a migration. Supabase CLI and `psql` are unavailable and local port 54321 has no listener, so runtime migration/Auth/RLS verification remains blocked.
+
 ## 2027-01-01 Guard schedule moves against stale dates
 
 - **Checkout** Started clean on `main` at `4cafe21533017b71fff1fdb7f6c2aebf79a2ba4d`, matching `origin/main`; `.serena/` was not accessed.

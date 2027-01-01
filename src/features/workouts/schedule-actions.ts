@@ -17,7 +17,10 @@ const changeSchema = z.discriminatedUnion("change", [
   z.object({ id: z.uuid(), change: z.literal("move"), localDate, previousLocalDate: localDate }),
   z.object({ id: z.uuid(), change: z.literal("skip") }),
   z.object({ id: z.uuid(), change: z.literal("restore") }),
-  z.object({ id: z.uuid(), change: z.literal("remove") }),
+  z.object({
+    id: z.uuid(), change: z.literal("remove"), previousLocalDate: localDate,
+    previousKind: z.enum(["rest", "workout"]), previousSkipped: z.boolean(),
+  }),
 ]);
 
 function refreshSchedule() {
@@ -100,7 +103,10 @@ export async function changeWorkoutSchedule(input: unknown) {
       query = table.update({ skipped: change.change === "skip" }).eq("kind", "workout");
       break;
     case "remove":
-      query = table.delete();
+      query = table.delete()
+        .eq("local_date", change.previousLocalDate)
+        .eq("kind", change.previousKind)
+        .eq("skipped", change.previousSkipped);
       break;
   }
   const { data, error } = await query.eq("id", change.id).eq("user_id", userId).is("workout_id", null).select("id").maybeSingle();
