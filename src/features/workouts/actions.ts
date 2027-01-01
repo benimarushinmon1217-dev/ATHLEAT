@@ -355,7 +355,7 @@ export async function saveWorkoutSet(
   const supabase = await createSupabaseServerClient();
   const { data: set, error: setError } = await supabase
     .from("workout_sets")
-    .select("workout_exercise_id,completed,updated_at")
+    .select("workout_exercise_id,completed")
     .eq("id", parsed.data.id)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -377,7 +377,7 @@ export async function saveWorkoutSet(
     })
     .eq("id", parsed.data.id)
     .eq("user_id", user.id)
-    .eq("updated_at", parsed.data.updatedAt ?? set.updated_at)
+    .eq("updated_at", parsed.data.updatedAt)
     .select("id")
     .maybeSingle();
   if (error) {

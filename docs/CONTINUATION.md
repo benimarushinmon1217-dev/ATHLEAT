@@ -1,3 +1,11 @@
+## 2027-01-01 Require displayed version when saving workout sets
+
+- **Checkout** Started clean on `main` at `eaeb033cce7c5ba92a2345c669dee8ce7b6fb394`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** The save action's optimistic update predicate used the displayed `updated_at` value when present but fell back to a newly read database timestamp when omitted. That let a stale form payload overwrite newer edits. The only application caller already sends `updatedAt`; it is now required by the action schema and used directly in the update predicate.
+- **Focused tests** `npm run test -- src/features/workouts/actions.test.ts src/features/workouts/schemas.test.ts src/features/workouts/workout-set-form.test.ts` passed 34/34 across 3 files. New action regression confirms a missing displayed version is rejected before auth/database access.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 728 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase, authenticated browser, and provider checks were skipped.
+- **Limits** No database, provider, hosted service, or production data was accessed. Effective Auth/RLS and migration `20261230110000_protect_completed_workout_set_races.sql` remain unverified without an already available disposable local Supabase stack.
+
 ## 2027-01-01 Review workout rest-timer persistence
 
 - **Checkout** Clean `main` at `106ea5d84e5180e97ec5400a30c4a8dbb5dabac6`, matching `origin/main`; `.serena/` was not accessed.

@@ -389,6 +389,7 @@ describe("workout server actions", () => {
   it("stores a newly entered 100 lbs as 100 lbs", async () => {
     const result = await saveWorkoutSet({
       id: setId,
+      updatedAt: setUpdatedAt,
       repetitions: "10",
       load: "100",
       unit: "lb",
@@ -411,6 +412,7 @@ describe("workout server actions", () => {
 
     const result = await saveWorkoutSet({
       id: setId,
+      updatedAt: setUpdatedAt,
       repetitions: "10",
       load: "100",
       unit: "lb",
@@ -430,6 +432,7 @@ describe("workout server actions", () => {
   it("converts metric input to canonical pounds before saving a set", async () => {
     const result = await saveWorkoutSet({
       id: setId,
+      updatedAt: setUpdatedAt,
       repetitions: "10",
       load: "100",
       unit: "kg",
@@ -459,6 +462,24 @@ describe("workout server actions", () => {
     expect(result).toEqual({ ok: true, data: { newlyCompleted: true } });
     expect(mocks.updatedSet.mock.calls[0][0]).not.toHaveProperty("load_lb");
     expect(mocks.setFilter).toHaveBeenCalledWith("updated_at", setUpdatedAt);
+  });
+
+  it("rejects a set update without its displayed version before authentication or database access", async () => {
+    mocks.getAuthenticatedUser.mockClear();
+    mocks.createSupabaseServerClient.mockClear();
+
+    const result = await saveWorkoutSet({
+      id: setId,
+      repetitions: "8",
+      load: "100",
+      unit: "lb",
+      setType: "working",
+      completed: true,
+    });
+
+    expect(result).toMatchObject({ ok: false });
+    expect(mocks.getAuthenticatedUser).not.toHaveBeenCalled();
+    expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
   });
 
   it("returns a conflict if a stale version did not update a row", async () => {

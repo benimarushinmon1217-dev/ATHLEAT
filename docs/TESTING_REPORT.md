@@ -1,3 +1,13 @@
+## 2027-01-01 Require displayed version when saving workout sets
+
+| Check | Result |
+| --- | --- |
+| Checkout | Started clean on `main` at `eaeb033cce7c5ba92a2345c669dee8ce7b6fb394`, matching `origin/main`; `.serena/` was not accessed. |
+| Finding and fix | Workout-set saves now require the version timestamp shown by the client and use it directly in the conditional update, so missing-version requests cannot fall back to a fresh database timestamp and overwrite newer edits. |
+| Focused tests | Workout actions, schemas, and set-form suites passed 34/34 across 3 files. Missing-version rejection is asserted before auth and database client creation. |
+| `npm run verify:release` | Passed with synthetic loopback URL/key: lint, typecheck, 728 tests across 145 files, Next.js 16.5.3 production build, runner guards 4/4, and production HTTP smoke 25/25. |
+| Runtime boundary | No database or provider request was made. Effective RLS, authenticated persisted edits, and completed-workout race migration behavior remain unverified. |
+
 ## 2027-01-01 Review workout rest-timer persistence
 
 | Check | Result |

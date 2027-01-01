@@ -56,7 +56,7 @@ export const deleteWorkoutSetSchema = z.object({
 
 export const saveWorkoutSetSchema = z.object({
   id: z.string().uuid(),
-  updatedAt: z.iso.datetime({ offset: true }).optional(),
+  updatedAt: z.iso.datetime({ offset: true }),
   repetitions: numericText.pipe(z.number().int().min(1).max(1000)),
   load: z
     .string()

@@ -39,6 +39,7 @@ describe("workout validation", () => {
     expect(
       saveWorkoutSetSchema.safeParse({
         id: "00000000-0000-4000-8000-000000000001",
+        updatedAt: "2026-12-05T06:00:00.012345+00:00",
         repetitions: "8",
         load: "0",
         unit: "kg",
@@ -48,6 +49,7 @@ describe("workout validation", () => {
     expect(
       saveWorkoutSetSchema.safeParse({
         id: "00000000-0000-4000-8000-000000000001",
+        updatedAt: "2026-12-05T06:00:00.012345+00:00",
         repetitions: "0",
         load: "-10",
         unit: "stone",
@@ -59,6 +61,7 @@ describe("workout validation", () => {
   it("accepts an empty load as a bodyweight set and rejects invalid numeric inputs", () => {
     const base = {
       id: "00000000-0000-4000-8000-000000000001",
+      updatedAt: "2026-12-05T06:00:00.012345+00:00",
       repetitions: "8",
       unit: "lb",
       setType: "working",
