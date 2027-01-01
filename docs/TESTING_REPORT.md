@@ -2540,3 +2540,11 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 - **Focused tests** `npm run test -- src/app/manifest.test.ts src/app/root-layout.test.ts` passed 13/13. Manifest icon references now require `?v=2` and still verify each PNG's actual dimensions.
 - **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 766/766 tests (147 files), production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
 - **Limits** Versioned metadata prompts refreshed asset requests, but a previously installed/browser-cached icon and deployed CDN state were not inspected. No hosted service, database, provider, production data, or secret was accessed.
+## 2027-01-01 Review account export and seven-day deletion flow
+
+| Check | Result |
+| --- | --- |
+| Checkout | Clean `main` at `8dc137abe3f47380f82e1a261f387040f6b21004`; `.serena/` was not accessed. |
+| Focused tests | Export route/data, deletion actions/panel/availability, and migration contract passed 37/37 across six files. The cron route test was excluded and the route was never invoked. |
+| Source review | Export is authenticated, owner-scoped, allowlisted, bounded, and private. Deletion requests use a seven-day deadline, cancellation checks the deadline, and the purge SQL removes restrictive workout/custom-exercise dependencies before deleting the Auth user. All migration user references inspected cascade on Auth-user deletion. No deterministic defect was found. |
+| Runtime limits | No local disposable database was available. Purge schedule configuration was not inspected, and no hosted Supabase, production data, or secret was accessed. Source contracts do not prove an operational schedule or successful runtime purge. No application code changed, so `npm run verify:release` was not rerun. |
