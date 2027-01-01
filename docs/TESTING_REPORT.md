@@ -2700,3 +2700,11 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | Source review | Previous complete local week and month use profile-timezone dates and half-open query bounds. Reports only include a goal effective by period start. Nutrition distinguishes missing values from zero; weight averages use distinct dates in edge windows; training metrics stay period-scoped and are converted to the selected unit. No deterministic source defect was reproduced. |
 | Focused tests | `npm run test -- src/domain/progress/period-report.test.ts src/features/progress/data.test.ts src/features/progress/components/progress-dashboard.test.ts` passed 10/10 across three files. |
 | Limits | No code changed; authenticated persisted behavior and browser rendering were not exercised in this review. No hosted database, production data, provider, or secret was accessed. |
+
+## 2027-01-01 Review nutrition goal and target history
+
+| Check | Result |
+|---|---|
+| Source review | Authenticated owner-scoped profile save normalizes canonical units and persists target provenance/calculation inputs through one RPC. SQL validates bounds, locks the profile and active history, and only creates new goal/target history when values change. Progress reports omit goals that were not effective at period start. No source defect was reproduced. |
+| Focused tests | Profile action, target feedback/display, nutrition-target calculation, and Progress data suites passed 17/17 across five files. |
+| Limits | RLS and concurrent authenticated history writes remain unverified without disposable local Supabase/Auth. No hosted database, production data, provider, or secret was accessed. No application source changed. |
