@@ -2470,3 +2470,9 @@ Separately verify the quota reset boundary on a disposable database by using a s
 | Live integrations | Authenticated Supabase, RLS isolation, persistence, external food providers, and optional AI calls were unverified. |
 
 The initial audit recorded 195 passing and 3 failing tests. The build initially failed on the external Geist font fetch. The final rerun covered the Git-metadata-free workspace after the code changes. No migrations were written or applied.
+## 2027-01-01 Cancel Intelligence requests when chat unmounts
+
+- **Checkout** Continued on `main` at `10dfcb70214b01cfe1687b968f88fa88208fc1b4`; `.serena/` was not accessed.
+- **Focused test** `npm run test -- src/features/intelligence/components/intelligence-chat.test.ts` passed 2/2. The checks cover unmount abort, fetch signal propagation, intentional abort handling, and concurrent-request guard.
+- **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 756/756 tests (147 files), production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits** This does not exercise browser navigation or a live request, provider, Auth, RLS, or persisted data. No database, hosted service, provider, or secret was accessed.

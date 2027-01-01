@@ -1997,3 +1997,10 @@
 - **Next gates** Disposable Supabase/Auth/RLS tests remain blocked because the CLI and `psql` are unavailable and there is no running local Docker database. Hosted grants, Auth/SMTP/callback behavior, external AI/food providers, account-purge scheduling, authenticated visual journeys, and owner license/support/privacy decisions remain unverified. No hosted service, production data, live provider, secret, or `.serena/` content was accessed.
 
 # 2026-12-31 Preserve historical meal dates across timezone offsets
+## 2027-01-01 Cancel Intelligence requests when chat unmounts
+
+- **Checkout** Continued from clean `main` at `10dfcb70214b01cfe1687b968f88fa88208fc1b4`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** The chat did not pass a cancellation signal to its Intelligence API request. Navigating away could leave client-side work waiting on a request after the user no longer needed it. The component now aborts its active request on unmount, prevents a second overlapping request, and suppresses retry feedback for an intentional abort.
+- **Focused tests** `npm run test -- src/features/intelligence/components/intelligence-chat.test.ts` passed 2/2.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 756 tests across 147 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits** No database, hosted service, live provider, or secret was accessed. Client abort propagation is covered by a source contract test; a browser-level unmount/request test remains desirable. Authenticated provider behavior remains unverified.

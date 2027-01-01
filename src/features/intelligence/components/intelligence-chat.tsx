@@ -10,7 +10,7 @@ import {
   TriangleAlert,
   UserRound,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import type {
   IntelligenceReply,
@@ -292,6 +292,12 @@ export function IntelligenceChat() {
   const [retryRequest, setRetryRequest] = useState<RetryRequest | null>(null);
   const [dateRange, setDateRange] =
     useState<NonNullable<IntelligenceRequest["dateRange"]>>("30d");
+  const activeRequest = useRef<AbortController | null>(null);
+
+  useEffect(() => () => {
+    activeRequest.current?.abort();
+    activeRequest.current = null;
+  }, []);
 
   async function ask(
     mode: IntelligenceRequest["mode"],
@@ -299,7 +305,7 @@ export function IntelligenceChat() {
     displayText?: string,
     isRetry = false,
   ) {
-    if (pending) return;
+    if (pending || activeRequest.current) return;
     const userText =
       displayText ??
       (mode === "weekly_report"
@@ -323,6 +329,8 @@ export function IntelligenceChat() {
       content: userText,
       createdAt: new Date().toISOString(),
     };
+    const controller = new AbortController();
+    activeRequest.current = controller;
     if (!isRetry) {
       setMessages((current) => [...current, userMessage]);
       setQuestion("");
@@ -345,6 +353,7 @@ export function IntelligenceChat() {
                 ? priorHistory
                 : [],
         } satisfies IntelligenceRequest),
+        signal: controller.signal,
       });
       const body: unknown = await response.json();
       const parsed = intelligenceApiResponseSchema.safeParse(body);
@@ -371,6 +380,7 @@ export function IntelligenceChat() {
       setRetryRequest(null);
       if (mode === "workout_recommendation") setWorkoutPreferences("");
     } catch (requestError) {
+      if (controller.signal.aborted) return;
       setRetryRequest({ mode, message, displayText });
       setError(
         requestError instanceof Error
@@ -378,7 +388,10 @@ export function IntelligenceChat() {
           : "ATHLEAT Intelligence could not complete this request.",
       );
     } finally {
-      setPending(false);
+      if (activeRequest.current === controller) {
+        activeRequest.current = null;
+        setPending(false);
+      }
     }
   }
 
