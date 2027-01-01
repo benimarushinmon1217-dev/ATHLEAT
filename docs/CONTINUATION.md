@@ -1,3 +1,11 @@
+## 2027-01-01 Recalculate nutrition totals when editing log quantity
+
+- **Checkout** Started clean on `main` at `7b8b3386dfa96a0cae3f19f5f6204e504a004b7a`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Food-log creation stores nutrient totals derived from an immutable per-reference basis, and Nutrition summaries sum those persisted totals. The update action previously changed quantity without recalculating calories or macros, leaving daily totals stale. It now reads the owner-scoped basis snapshot at the displayed row version, recalculates all four nutrient totals with the shared calculation helper, and conditionally updates quantity, meal type, and totals under that same version.
+- **Focused tests** `npm run test -- src/features/nutrition/actions.test.ts src/features/nutrition/components/nutrition-layout.test.ts src/domain/nutrition/calculations.test.ts` passed 55/55 across 3 files. The action regression checks 250 g against the stored 100 g reference and expects 375 kcal, 25 g protein, 50 g carbohydrates, and 12.5 g fat.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 731 tests across 145 files, Next.js 16.5.3 production build, runner guards 4/4, and HTTP smoke 25/25. Live Supabase, authenticated browser, and provider checks were skipped.
+- **Limits** No database, provider, hosted service, or production data was accessed. Effective Auth/RLS and persisted edit behavior remain unverified without an already available disposable local Supabase/Auth stack.
+
 ## 2027-01-01 Require displayed version when editing custom foods
 
 - **Checkout** Started clean on `main` at `0caf99dd352fda2ebdb53429e6eb6b7465412f17`, matching `origin/main`; `.serena/` was not accessed.

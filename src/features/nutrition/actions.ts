@@ -302,11 +302,45 @@ export async function updateFoodLog(
   if (!user) return failure("Your session expired. Sign in and try again.");
 
   const supabase = await createSupabaseServerClient();
+  const { data: snapshot, error: snapshotError } = await supabase
+    .from("food_logs")
+    .select("basis_quantity,basis_unit,quantity_unit,basis_calories,basis_protein_g,basis_carbohydrates_g,basis_fat_g")
+    .eq("id", parsed.data.id)
+    .eq("user_id", user.id)
+    .eq("updated_at", parsed.data.updatedAt)
+    .maybeSingle();
+  if (snapshotError || !snapshot) {
+    return failure("That food log changed or could not be loaded. Refresh and try again.");
+  }
+
+  const quantity = roundNutrition(parsed.data.quantity);
+  let totals;
+  try {
+    totals = calculateNutrientsForQuantity(
+      {
+        calories: snapshot.basis_calories,
+        proteinG: snapshot.basis_protein_g,
+        carbohydratesG: snapshot.basis_carbohydrates_g,
+        fatG: snapshot.basis_fat_g,
+      },
+      quantity,
+      snapshot.basis_quantity,
+      snapshot.quantity_unit,
+      snapshot.basis_unit,
+    );
+  } catch {
+    return failure("The saved nutrition reference is unavailable. Refresh and try again.");
+  }
+
   const { data, error } = await supabase
     .from("food_logs")
     .update({
-      quantity: parsed.data.quantity,
+      quantity,
       meal_type: parsed.data.mealType,
+      calories: totals.calories,
+      protein_g: totals.proteinG,
+      carbohydrates_g: totals.carbohydratesG,
+      fat_g: totals.fatG,
     })
     .eq("id", parsed.data.id)
     .eq("user_id", user.id)

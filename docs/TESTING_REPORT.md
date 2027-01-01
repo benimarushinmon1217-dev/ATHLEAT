@@ -1,3 +1,13 @@
+## 2027-01-01 Recalculate nutrition totals when editing log quantity
+
+| Check | Result |
+| --- | --- |
+| Checkout | Started clean on `main` at `7b8b3386dfa96a0cae3f19f5f6204e504a004b7a`, matching `origin/main`; `.serena/` was not accessed. |
+| Finding and fix | Quantity edits now recompute calories and macros from the immutable saved basis snapshot instead of retaining totals from the old quantity. The row read and final update both scope by owner and displayed `updated_at` version. |
+| Focused tests | Nutrition action, layout, and nutrient calculation suites passed 55/55 across 3 files. The action test proves the 100 g basis totals scale to the new 250 g quantity. |
+| `npm run verify:release` | Passed with synthetic loopback URL/key: lint, typecheck, 731 tests across 145 files, Next.js 16.5.3 production build, runner guards 4/4, and production HTTP smoke 25/25. |
+| Runtime boundary | No database or provider request was made. Effective RLS and authenticated persisted nutrition edits remain unverified. |
+
 ## 2027-01-01 Require displayed version when editing custom foods
 
 | Check | Result |

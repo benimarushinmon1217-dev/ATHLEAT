@@ -100,7 +100,19 @@ function createSupabaseMock() {
       return logsQuery;
     }),
     select: vi.fn(() => logsQuery),
-    maybeSingle: vi.fn(async () => ({ data: { id: logId }, error: null })),
+    maybeSingle: vi.fn(async () => ({
+      data: {
+        id: logId,
+        basis_quantity: 100,
+        basis_unit: "g",
+        quantity_unit: "g",
+        basis_calories: 150,
+        basis_protein_g: 10,
+        basis_carbohydrates_g: 20,
+        basis_fat_g: 5,
+      },
+      error: null,
+    })),
   };
 
   const supabase = {
@@ -340,7 +352,7 @@ describe("nutrition actions", () => {
     expect(mocks.insertedLog).not.toHaveBeenCalled();
   });
 
-  it("updates only quantity and meal fields, preserving nutrition snapshots", async () => {
+  it("recalculates saved nutrient totals from the immutable basis when quantity changes", async () => {
     const updatedAt = "2026-12-05T06:00:00.012345+00:00";
     const result = await updateFoodLog({
       id: logId,
@@ -352,8 +364,15 @@ describe("nutrition actions", () => {
     expect(mocks.updatedLog).toHaveBeenCalledWith({
       quantity: 250,
       meal_type: "dinner",
+      calories: 375,
+      protein_g: 25,
+      carbohydrates_g: 50,
+      fat_g: 12.5,
     });
     expect(mocks.filterCall.mock.calls).toEqual([
+      ["id", logId],
+      ["user_id", userId],
+      ["updated_at", updatedAt],
       ["id", logId],
       ["user_id", userId],
       ["updated_at", updatedAt],
