@@ -89,9 +89,13 @@ async function CalendarContent({ searchParams }: CalendarPageProps) {
       </nav>
       <section aria-labelledby="calendar-period" className="app-panel space-y-3 rounded-xl border border-border bg-card p-3 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Link href={calendarHref(range.previous, view)} className="inline-flex min-h-11 items-center px-2 text-sm underline-offset-4 hover:underline">Previous {view}</Link>
+          {range.previous
+            ? <Link href={calendarHref(range.previous, view)} className="inline-flex min-h-11 items-center px-2 text-sm underline-offset-4 hover:underline">Previous {view}</Link>
+            : <button type="button" disabled className="inline-flex min-h-11 items-center px-2 text-sm text-muted-foreground disabled:cursor-not-allowed">Previous {view}</button>}
           <h2 id="calendar-period" className="text-base font-semibold">{heading}</h2>
-          <Link href={calendarHref(range.next, view)} className="inline-flex min-h-11 items-center px-2 text-sm underline-offset-4 hover:underline">Next {view}</Link>
+          {range.next
+            ? <Link href={calendarHref(range.next, view)} className="inline-flex min-h-11 items-center px-2 text-sm underline-offset-4 hover:underline">Next {view}</Link>
+            : <button type="button" disabled className="inline-flex min-h-11 items-center px-2 text-sm text-muted-foreground disabled:cursor-not-allowed">Next {view}</button>}
         </div>
         <div className="grid grid-cols-7 gap-1 text-center">
           {weekdayLabels.map((day) => <span key={day} className="text-xs text-muted-foreground">{day}</span>)}

@@ -2059,3 +2059,11 @@
 - **Focused tests** `npm run test -- src/features/auth/components/password-recovery-contract.test.ts` passed 4/4, including new pending-state contracts for both forms.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 763 tests across 147 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
 - **Limits** This preserves the client form during its request; it does not verify email delivery, reset-link/session behavior, or persisted Auth/RLS behavior. No database, hosted service, provider, production data, or secret was accessed.
+
+## 2027-01-01 Keep calendar navigation within supported dates
+
+- **Checkout** Continued from clean `main` at `f626d7256501531775e745407341f73989a36b9e`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** The calendar accepts selected dates only from 1900-01-01 through 2100-12-31, but its Previous/Next calculations could generate dates outside that range. Following such a link caused the page to reject the date and fall back to today, unexpectedly jumping calendar periods. The range helper now returns no navigation target beyond either boundary, and the page renders a disabled button there.
+- **Focused tests** `npm run test -- src/features/calendar/calendar-window.test.ts src/features/calendar/calendar-page-feedback.test.ts` passed 7/7. Tests cover both week and month boundaries and the disabled navigation controls.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 765 tests across 147 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits** This fixes the period-link boundary path; it does not verify authenticated calendar data, live database queries, or provider behavior. No database, hosted service, provider, production data, or secret was accessed.

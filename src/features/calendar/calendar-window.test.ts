@@ -16,6 +16,13 @@ describe("activity calendar", () => {
     expect(february.dates.at(-1)).toBe("2028-02-29");
   });
 
+  it("stops period navigation at the supported date boundaries", () => {
+    expect(getCalendarWindow("1900-01-01", "2026-12-05", "month").previous).toBeNull();
+    expect(getCalendarWindow("1900-01-01", "2026-12-05", "week").previous).toBeNull();
+    expect(getCalendarWindow("2100-12-31", "2026-12-05", "month").next).toBeNull();
+    expect(getCalendarWindow("2100-12-31", "2026-12-05", "week").next).toBeNull();
+  });
+
   it("keeps schedules and completed activity separate on the same calendar day", () => {
     const entries = [
       { date: "2026-12-05", kind: "schedule", label: "Planned upper body" },

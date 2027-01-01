@@ -3,6 +3,9 @@ import { addCalendarDays, addCalendarMonths, isValidLocalDate } from "@/lib/date
 export type CalendarView = "week" | "month";
 export type CalendarActivityKind = "food" | "meal_plan" | "workout" | "measurement" | "schedule";
 
+const firstCalendarDate = "1900-01-01";
+const lastCalendarDate = "2100-12-31";
+
 export type CalendarActivity = {
   date: string;
   kind: CalendarActivityKind;
@@ -10,7 +13,7 @@ export type CalendarActivity = {
 };
 
 export function getCalendarWindow(requestedDate: string | undefined, today: string, view: CalendarView) {
-  const selected = requestedDate && requestedDate >= "1900-01-01" && requestedDate <= "2100-12-31" &&
+  const selected = requestedDate && requestedDate >= firstCalendarDate && requestedDate <= lastCalendarDate &&
     isValidLocalDate(requestedDate) ? requestedDate : today;
   const reference = view === "month" ? `${selected.slice(0, 7)}-01` : selected;
   const offset = (new Date(`${reference}T00:00:00Z`).getUTCDay() + 6) % 7;
@@ -18,12 +21,14 @@ export function getCalendarWindow(requestedDate: string | undefined, today: stri
   const end = view === "month" ? addCalendarMonths(start, 1) : addCalendarDays(start, 7);
   const dates: string[] = [];
   for (let day = start; day < end; day = addCalendarDays(day, 1)) dates.push(day);
+  const previous = view === "month" ? addCalendarMonths(selected, -1) : addCalendarDays(selected, -7);
+  const next = view === "month" ? addCalendarMonths(selected, 1) : addCalendarDays(selected, 7);
 
   return {
     selected, start, end, dates,
     leadingDays: view === "month" ? offset : 0,
-    previous: view === "month" ? addCalendarMonths(selected, -1) : addCalendarDays(selected, -7),
-    next: view === "month" ? addCalendarMonths(selected, 1) : addCalendarDays(selected, 7),
+    previous: previous >= firstCalendarDate && previous <= lastCalendarDate ? previous : null,
+    next: next >= firstCalendarDate && next <= lastCalendarDate ? next : null,
   };
 }
 

@@ -2525,3 +2525,10 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 - **Focused test** `npm run test -- src/features/auth/components/password-recovery-contract.test.ts` passed 4/4.
 - **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 763/763 tests (147 files), production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
 - **Limits** Client field locks do not establish email delivery, reset-link/session behavior, or persisted Auth/RLS behavior. No database, hosted service, provider, production data, or secret was accessed.
+
+## 2027-01-01 Keep calendar navigation within supported dates
+
+- **Checkout** `main` at `f626d7256501531775e745407341f73989a36b9e`, matching `origin/main` before the change; `.serena/` was not accessed.
+- **Focused test** `npm run test -- src/features/calendar/calendar-window.test.ts src/features/calendar/calendar-page-feedback.test.ts` passed 7/7 across two files.
+- **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 765/765 tests (147 files), production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits** Boundary helper and page contract tests do not prove authenticated calendar queries or representative database behavior. No database, hosted service, provider, production data, or secret was accessed.

@@ -16,4 +16,11 @@ describe("calendar load feedback", () => {
       '<p role="status" className="text-sm text-muted-foreground">Some activity could not be loaded for this period.</p>',
     );
   });
+
+  it("shows disabled controls when period navigation reaches its supported limits", () => {
+    expect(calendarPage).toContain("{range.previous");
+    expect(calendarPage).toContain("{range.next");
+    expect(calendarPage).toContain('type="button" disabled className="inline-flex min-h-11 items-center px-2 text-sm text-muted-foreground disabled:cursor-not-allowed">Previous {view}</button>');
+    expect(calendarPage).toContain('type="button" disabled className="inline-flex min-h-11 items-center px-2 text-sm text-muted-foreground disabled:cursor-not-allowed">Next {view}</button>');
+  });
 });
