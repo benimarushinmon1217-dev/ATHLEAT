@@ -2580,3 +2580,13 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | `npm run verify:release` | Passed lint, typecheck, 769/769 tests across 148 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. |
 | CI | GitHub Actions [run 53093944880](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53093944880) passed on `903c1868ded2c11cb2c529237ea610470e5d8391`, including both the race check and release verification. |
 | Limits | The synthetic PostgreSQL schema validates trigger and row-lock behavior only. It does not prove the full Supabase migration ledger, Auth, RLS, PostgREST, or app integration. No hosted Supabase, production data, provider, or secret was accessed. |
+
+## 2027-01-01 Smoke public authentication screens
+
+| Check | Result |
+| --- | --- |
+| Checkout | Continued from clean `main` at `7f1c38a2a80e61750eba9b51fa4c745cf9440c4e`, matching `origin/main`; `.serena/` was not accessed. |
+| Focused tests | Auth callback, redirect policy, and response-cookie forwarding passed 21/21 across three files. |
+| Anonymous browser smoke | Existing headless Chromium rendered login, registration, and forgot-password at 320, 390, and 1440 px with one form each, expected headings, and no document/body horizontal overflow. Anonymous `/` redirected to `/login?next=%2F` at mobile and desktop widths. No app-origin console errors occurred. An injected Chrome extension logged metadata errors. No form was submitted. |
+| Release verification | No application source changed, so `npm run verify:release` was not rerun locally. |
+| Limits | No email, hosted Auth, provider, database, production data, or secret was accessed. Callback delivery, authenticated sessions, and effective Auth/RLS remain unverified. |
