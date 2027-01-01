@@ -1,3 +1,10 @@
+## 2027-01-01 Review check-in edit and delete versions
+
+- **Checkout** Read-only source audit on clean `main` at `ba8dec2d48c4940ba4cac86810c87490fa7437cf`, matching `origin/main`; `.serena/` was not accessed.
+- **Evidence** `ProgressCheckin` has no row-version field. The edit form passes the check-in ID and new values; `update_body_progress_checkin` locks the current weight row but does not compare the version displayed when editing. Delete passes only the ID to `delete_body_progress_checkin`. A stale tab can therefore overwrite or remove a newer check-in.
+- **Focused tests** `npm run test -- src/features/progress/checkin-actions.test.ts src/features/progress/checkin-action-safety.test.ts src/features/progress/checkin-schemas.test.ts src/features/progress/components/progress-dashboard.test.ts src/features/profile/profile-data-migration-contract.test.ts` passed 23/23 across 5 files. These validate input, ownership/action wiring, and migration contracts; they do not cover stale concurrent check-in edits or deletion.
+- **Blocker** A reliable displayed-version predicate requires a database change and matching RPC/type/UI updates. Supabase CLI and `psql` are unavailable and local port 54321 has no listener. No partial client-only guard or migration was added. No code changed, so `npm run verify:release` was not rerun. No database or hosted service was accessed.
+
 ## 2027-01-01 Review Profile target history and Progress dates
 
 - **Checkout** Read-only source audit on clean `main` at `83e62860dbccc5b81b307b13897118b94053208b`, matching `origin/main`; `.serena/` was not accessed.
