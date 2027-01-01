@@ -2683,3 +2683,12 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | Planner pending state | Source review confirmed the shared pending transition disables meal-plan controls during an action. Update and delete compare the signed-in owner's row with the displayed plan values. |
 | Conversion and copy retries | Source review confirmed `log_meal_plan` claims an eligible plan and inserts its scaled food logs in one database transaction; day/week copies use owner-scoped RPCs and a unique copy identity. Existing action and migration contract tests cover the corresponding call and SQL contracts. No deterministic application defect was reproduced. |
 | Runtime limits | Full migration-chain execution, effective RLS, and authenticated conversion concurrency remain unverified because local Supabase CLI/Auth is unavailable. Production purge scheduler ownership and operation also remain unresolved. No hosted database, production data, provider, or secret was accessed. No application source changed. |
+
+## 2027-01-01 Review account export and deletion lifecycle
+
+| Check | Result |
+|---|---|
+| Export scope and limits | Route authentication precedes data access; owner IDs come from the verified session. Dataset/table/provider and CSV-column allowlists, strict history date parsing, owner filters, ordered advancing cursors, abort propagation, 10,000-row/16 MiB caps, and spreadsheet-formula escaping are covered by source and tests. No defect was reproduced. |
+| Deletion lifecycle | Source and migration contracts cover idempotent request creation, the seven-day deadline, owner cancellation strictly before `delete_after`, purge at/after the deadline, `FOR UPDATE SKIP LOCKED` batches of 50, foreign-key-safe cleanup, and service-role-only execution. Cron checks configured acknowledgement and server credentials, validates a bearer with constant-time comparison, and returns sanitized no-store responses. Tests used mocked credentials; no real cron request was sent. |
+| Focused tests | Export loader/route, deletion actions/availability/panel, cron route, and migration contract suites passed 44/44 across seven files. |
+| Runtime limits | `supabase` and `psql` are unavailable; Docker has no running containers; local port 54321 is closed. Effective RLS, exact deadline and rollback behavior, duplicate workers, authenticated export, scheduler operation, backup retention, and owner privacy decisions remain unresolved. No hosted database, production data, provider, or secret was accessed. No application source changed. |
