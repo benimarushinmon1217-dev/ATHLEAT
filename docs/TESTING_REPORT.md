@@ -1,3 +1,10 @@
+## 2027-01-01 Review onboarding save and retry boundaries
+
+- **Checkout** Read-only audit on clean `main` at `a28afefcaf1c4312efba1548cf92683aba2bcdf3`, matching `origin/main`; `.serena/` was not accessed.
+- **Review** The onboarding route requires an authenticated user, loads owner-scoped profile inputs, and redirects users whose onboarding is complete. Form validation bounds age, timezone, height, weights, goal direction, calorie targets, and macro balance before the server action estimates targets and calls the atomic `save_profile_and_goals` RPC. Save failures retain retry feedback; completed saves refresh and navigate. No deterministic route, validation, or retry defect was found.
+- **Focused tests** `npm run test -- src/features/profile/actions.test.ts src/features/profile/action-safety.test.ts src/features/profile/data.test.ts src/features/profile/schemas.test.ts src/features/profile/components/profile-wizard.test.ts src/features/profile/defaults.test.ts` passed 30/30 across 6 files.
+- **Limits** The route and persisted RPC were not exercised with a real or disposable Auth/database stack. No source changed, so `npm run verify:release` was not rerun. Supabase CLI, `psql`, and a local database remain unavailable; no hosted service or production data was accessed.
+
 ## 2027-01-01 Review Progress goal-trend and maintenance gates
 
 - **Checkout** Read-only source audit on clean `main` at `9f301880fed86def6e0abb3681fc68db3630f665`, matching `origin/main`; `.serena/` was not accessed.
