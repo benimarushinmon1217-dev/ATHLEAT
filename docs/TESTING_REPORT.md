@@ -1,3 +1,10 @@
+## 2027-01-01 Verify isolated mobile nutrition summary layout
+
+- **Checkout** Started from clean `main` at `608defea2f79482b7925c60986961134175e902f`, matching `origin/main`; `.serena/` was not accessed.
+- **Review** Rendered the actual `TodayNutritionSummary` component in a temporary local-only fixture with synthetic long calorie and macro totals. Headless Chromium checked 320, 360, 390, 430, 768, 1024, and 1440 CSS-pixel widths; document scroll width matched the viewport at every size, and visual inspection at 320, 390, and 768 px showed the card and values stayed within bounds. No layout defect was reproduced.
+- **Focused tests** `npm run test -- src/features/nutrition/components/today-nutrition-summary.test.ts` passed 6/6.
+- **Cleanup and limits** Removed the temporary fixture and proxy exception and stopped the local server. This verifies the isolated component, not a signed-in dashboard or real nutrition data. No account, database, provider, or hosted service was accessed; no app code changed, so `npm run verify:release` was not rerun.
+
 ## 2027-01-01 Review ATHLEAT Intelligence data boundaries
 
 - **Checkout** Read-only review on clean `main` at `5f6f2748734488c336657d980f7220d9735872a5`, matching `origin/main`; `.serena/` was not accessed.
