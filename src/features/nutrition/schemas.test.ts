@@ -110,6 +110,7 @@ describe("nutrition input schemas", () => {
     expect(
       updateFoodLogSchema.safeParse({
         id: "00000000-0000-4000-8000-000000000001",
+        updatedAt: "2026-12-05T06:00:00.012345+00:00",
         quantity: "1.5",
         mealType: "snack",
       }).success,
@@ -117,6 +118,7 @@ describe("nutrition input schemas", () => {
     expect(
       updateFoodLogSchema.safeParse({
         id: "another-user-log",
+        updatedAt: "2026-12-05T06:00:00.012345+00:00",
         quantity: "1",
         mealType: "snack",
       }).success,

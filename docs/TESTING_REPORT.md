@@ -1,3 +1,13 @@
+## 2027-01-01 Require displayed version when editing food logs
+
+| Check | Result |
+| --- | --- |
+| Checkout | Started clean on `main` at `46e2db89eda696adc2204433f11879449fd3b151`, matching `origin/main`; `.serena/` was not accessed. |
+| Finding and fix | Food-log quantity and meal-type updates now require the displayed `updated_at` version and condition the owner-scoped update on it, preventing stale tabs from overwriting newer edits. |
+| Focused tests | Nutrition action, schema, and layout suites passed 43/43 across 3 files. Tests cover timestamp predicates, missing-version rejection before auth/client creation, and client forwarding. |
+| `npm run verify:release` | Passed with synthetic loopback URL/key: lint, typecheck, 729 tests across 145 files, Next.js 16.5.3 production build, runner guards 4/4, and production HTTP smoke 25/25. |
+| Runtime boundary | No database or provider request was made. Authenticated persisted edits and effective RLS remain unverified. |
+
 ## 2027-01-01 Require displayed version when saving workout sets
 
 | Check | Result |

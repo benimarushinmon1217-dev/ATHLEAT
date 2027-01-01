@@ -253,7 +253,7 @@ describe("nutrition page section order", () => {
       source.indexOf("function quantityLabel(", source.indexOf("function FoodLogRow(")),
     );
     expect(foodLogRow).toMatch(
-      /const saved = await onSave\(log\.id, quantity, mealType\);\s*if \(saved\) setEditing\(false\);/,
+      /const saved = await onSave\(log\.id, log\.updated_at, quantity, mealType\);\s*if \(saved\) setEditing\(false\);/,
     );
     expect(foodLogRow).toMatch(/type="number"[\s\S]*?disabled=\{disabled\}/);
     expect(foodLogRow).toMatch(/<select\s+disabled=\{disabled\}/);

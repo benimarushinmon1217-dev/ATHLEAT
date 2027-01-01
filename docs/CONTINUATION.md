@@ -1,3 +1,11 @@
+## 2027-01-01 Require displayed version when editing food logs
+
+- **Checkout** Started clean on `main` at `46e2db89eda696adc2204433f11879449fd3b151`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Nutrition log edits previously scoped writes by log ID and owner but omitted the row's existing `updated_at` version. The UI now sends the displayed version, the schema requires it, and the update includes it in the predicate so a stale tab cannot replace newer quantity or meal-type changes.
+- **Focused tests** `npm run test -- src/features/nutrition/actions.test.ts src/features/nutrition/schemas.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 43/43 across 3 files. Tests assert version scoping, pre-auth rejection for missing versions, and UI forwarding of the displayed timestamp.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 729 tests across 145 files, Next.js 16.5.3 production build, runner guards 4/4, and HTTP smoke 25/25. Live Supabase, authenticated browser, and provider checks were skipped.
+- **Limits** No database, provider, hosted service, or production data was accessed. Effective Auth/RLS and authenticated nutrition persistence remain unverified without an already available disposable local Supabase/Auth stack.
+
 ## 2027-01-01 Require displayed version when saving workout sets
 
 - **Checkout** Started clean on `main` at `eaeb033cce7c5ba92a2345c669dee8ce7b6fb394`, matching `origin/main`; `.serena/` was not accessed.

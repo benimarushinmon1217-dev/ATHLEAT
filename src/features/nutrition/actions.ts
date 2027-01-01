@@ -307,6 +307,7 @@ export async function updateFoodLog(
     })
     .eq("id", parsed.data.id)
     .eq("user_id", user.id)
+    .eq("updated_at", parsed.data.updatedAt)
     .select("id")
     .maybeSingle();
 

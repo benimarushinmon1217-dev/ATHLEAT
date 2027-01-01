@@ -57,6 +57,7 @@ export const logFoodSchema = z.object({
 
 export const updateFoodLogSchema = z.object({
   id: z.string().uuid(),
+  updatedAt: z.iso.datetime({ offset: true }),
   quantity: numericText.pipe(z.number().min(0.001).max(10000)),
   mealType: z.enum(mealTypes),
 });

@@ -319,8 +319,10 @@ describe("nutrition actions", () => {
   });
 
   it("updates only quantity and meal fields, preserving nutrition snapshots", async () => {
+    const updatedAt = "2026-12-05T06:00:00.012345+00:00";
     const result = await updateFoodLog({
       id: logId,
+      updatedAt,
       quantity: "250",
       mealType: "dinner",
     });
@@ -329,6 +331,26 @@ describe("nutrition actions", () => {
       quantity: 250,
       meal_type: "dinner",
     });
+    expect(mocks.filterCall.mock.calls).toEqual([
+      ["id", logId],
+      ["user_id", userId],
+      ["updated_at", updatedAt],
+    ]);
+  });
+
+  it("rejects a food-log update without its displayed version before authentication or database access", async () => {
+    mocks.getAuthenticatedUser.mockClear();
+    mocks.createSupabaseServerClient.mockClear();
+
+    const result = await updateFoodLog({
+      id: logId,
+      quantity: "250",
+      mealType: "dinner",
+    });
+
+    expect(result).toMatchObject({ ok: false });
+    expect(mocks.getAuthenticatedUser).not.toHaveBeenCalled();
+    expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
   });
 
   it("rejects a quantity unit that does not match the provider reference basis", async () => {
@@ -372,7 +394,12 @@ describe("nutrition actions", () => {
   });
 
   it("scopes updates and deletes to the authenticated user", async () => {
-    await updateFoodLog({ id: logId, quantity: "1", mealType: "snack" });
+    await updateFoodLog({
+      id: logId,
+      updatedAt: "2026-12-05T06:00:00.012345+00:00",
+      quantity: "1",
+      mealType: "snack",
+    });
     await deleteFoodLog({ id: logId });
 
     expect(mocks.filterCall).toHaveBeenCalledWith("user_id", userId);

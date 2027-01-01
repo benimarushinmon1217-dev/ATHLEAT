@@ -611,6 +611,7 @@ export function NutritionTracker({
 
   function saveEdit(
     id: string,
+    updatedAt: string,
     nextQuantity: string,
     nextMealType: MealType,
   ): Promise<boolean> {
@@ -621,6 +622,7 @@ export function NutritionTracker({
           const result = await runNutritionActionSafely(() =>
             updateFoodLog({
               id,
+              updatedAt,
               quantity: nextQuantity,
               mealType: nextMealType,
             }),
@@ -1513,7 +1515,7 @@ function FoodLogRow({
 }: {
   log: FoodLog;
   disabled: boolean;
-  onSave: (id: string, quantity: string, mealType: MealType) => Promise<boolean>;
+  onSave: (id: string, updatedAt: string, quantity: string, mealType: MealType) => Promise<boolean>;
   onDelete: (id: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -1592,7 +1594,7 @@ function FoodLogRow({
               return;
             }
             setError("");
-            const saved = await onSave(log.id, quantity, mealType);
+            const saved = await onSave(log.id, log.updated_at, quantity, mealType);
             if (saved) setEditing(false);
           }}
         >
