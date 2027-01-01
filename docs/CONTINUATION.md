@@ -4,6 +4,7 @@
 - **Finding and fix** Progress analytics added every exercise in a completed workout to “Most frequently trained exercises,” even when it had no completed valid sets, allowing zero-session entries into the ranking. The ranking now excludes exercises with no completed-set session.
 - **Focused tests** `npm run test -- src/domain/progress/analytics.test.ts src/features/progress/components/progress-dashboard.test.ts` passed 17/17 across 2 files. The analytics fixture includes a completed workout exercise with only an incomplete set and verifies it does not appear.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 751 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Exact-SHA CI** GitHub Actions run `53075723849` passed `npm ci` and `npm run verify:release` on commit `e7242fe16d410ba1126383349b9b620dfaeff4d5`.
 - **Limits and next gate** No database or hosted service was accessed. Routine-save and check-in concurrency, active workout exercise-removal races, migration `20261230110000_protect_completed_workout_set_races.sql`, and effective Auth/RLS still require an already available disposable local Supabase/Auth stack; CLI and `psql` are unavailable and port 54321 has no listener.
 
 ## 2027-01-01 Review check-in edit and delete versions
