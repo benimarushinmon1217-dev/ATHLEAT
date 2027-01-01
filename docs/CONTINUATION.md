@@ -1,3 +1,10 @@
+## 2027-01-01 Recheck workout set race migration source
+
+- **Checkout** Read-only review on clean `main` at `b071a614a401458ef05c0b5b31e6b4c0563b20d3`, matching `origin/main`; `.serena/` was not accessed.
+- **Review** Migration `20261230110000_protect_completed_workout_set_races.sql` locks the parent workout linked by the set owner and exercise, permits set mutations only while the workout is active, and prevents changing the set owner or exercise. The next migration replaces the trigger to cover inserts too; the trigger-depth path preserves cascade deletes. No source-level defect was found. These contracts do not demonstrate PostgreSQL lock behavior or concurrent outcomes.
+- **Focused tests** `npm run test -- src/features/workouts/completed-set-race-migration-contract.test.ts` passed 6/6.
+- **Runtime blocker** Supabase CLI and `psql` are unavailable, no Docker containers are running, and loopback port 54321 refuses connections. The migration was not applied. It still needs concurrency tests on an already available disposable local Supabase database with synthetic accounts; no hosted database or production data was accessed.
+
 ## 2027-01-01 Review profile macro percentage allocation
 
 - **Checkout** Reviewed clean `main` at `d3611318560255d745b4c09960eedd12dda15569`, matching `origin/main`; `.serena/` was not accessed.
