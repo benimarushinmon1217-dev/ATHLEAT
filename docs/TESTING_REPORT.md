@@ -1,3 +1,10 @@
+## 2027-01-01 Review Progress goal-trend and maintenance gates
+
+- **Checkout** Read-only source audit on clean `main` at `9f301880fed86def6e0abb3681fc68db3630f665`, matching `origin/main`; `.serena/` was not accessed.
+- **Review** Trend estimates use four completed local weeks, require at least three distinct weight days in every week, and exclude the current incomplete day. Projections require a goal covering the full window, stable direction, bounded weekly changes, and a one-to-twelve-week range. Recorded maintenance requires four stable weekly weight averages and complete non-estimated calorie logs across all 28 days; inconsistent daily or weekly intake is withheld. No deterministic calculation or gating defect was found in these paths.
+- **Focused tests** `npm run test -- src/domain/progress/adaptive-goals.test.ts src/domain/progress/maintenance.test.ts src/features/progress/components/progress-dashboard.test.ts src/features/progress/data.test.ts` passed 19/19 across 4 files.
+- **Limits** No application source changed, so `npm run verify:release` was not rerun. These deterministic tests do not verify persisted measurement/food data, Auth/RLS, or real user behavior; disposable local Supabase remains unavailable. No database or hosted service was accessed.
+
 ## 2027-01-01 Review canonical workout load units
 
 - **Checkout** Read-only audit on clean `main` at `3238095ff814a3c4d53334d66939e8d4d295f80b`, matching `origin/main`; `.serena/` was not accessed.
