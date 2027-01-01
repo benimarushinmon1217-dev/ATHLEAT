@@ -2004,3 +2004,10 @@
 - **Focused tests** `npm run test -- src/features/intelligence/components/intelligence-chat.test.ts` passed 2/2.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 756 tests across 147 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
 - **Limits** No database, hosted service, live provider, or secret was accessed. Client abort propagation is covered by a source contract test; a browser-level unmount/request test remains desirable. Authenticated provider behavior remains unverified.
+
+## 2027-01-01 Recheck workout race migration runtime availability
+
+- **Checkout** Started from clean `main` at `b562766b32eb6fb76f6daf8d6f4f3467e7acfef9`, matching `origin/main`; `.serena/` was not accessed.
+- **Focused test** `npm run test -- src/features/workouts/completed-set-race-migration-contract.test.ts` passed 6/6. This checks SQL source contracts only.
+- **Runtime blocker** `supabase` and `psql` are unavailable; Docker is installed but `docker ps` returned no containers, and `127.0.0.1:54321` is closed. The migration was not applied and PostgreSQL concurrency was not tested. No application code changed, so `npm run verify:release` was not rerun.
+- **Limits** No hosted Supabase or production data was accessed, and no tools were installed or containers started. The migration still needs testing on an already available disposable local Supabase database with synthetic accounts.
