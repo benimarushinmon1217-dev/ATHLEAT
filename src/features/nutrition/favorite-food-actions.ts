@@ -20,6 +20,7 @@ const favorite = z.object({
   quantity: z.number().min(0.001).max(10000),
   unit: z.enum(["g", "ml", "serving"]),
 });
+const removal = z.intersection(identity, favorite);
 
 export async function saveFavoriteFood(input: unknown): Promise<NutritionActionResult> {
   const food = identity.safeParse(input);
@@ -56,16 +57,22 @@ export async function saveFavoriteFood(input: unknown): Promise<NutritionActionR
 }
 
 export async function removeFavoriteFood(input: unknown): Promise<NutritionActionResult> {
-  const food = identity.safeParse(input);
+  const food = removal.safeParse(input);
   if (!food.success) return { ok: false, error: "Choose a valid favorite food." };
   const user = await getAuthenticatedUser();
   if (!user) return { ok: false, error: "Sign in to manage favorite foods." };
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.from("food_favorites").delete()
+  const { data, error } = await supabase.from("food_favorites").delete()
     .eq("user_id", user.id)
     .eq("provider", food.data.provider)
-    .eq("provider_id", food.data.id);
+    .eq("provider_id", food.data.id)
+    .eq("name", food.data.name)
+    .eq("quantity", food.data.quantity)
+    .eq("quantity_unit", food.data.unit)
+    .select("provider_id")
+    .maybeSingle();
   if (error) return { ok: false, error: "This favorite could not be removed. Try again." };
+  if (!data) return { ok: false, error: "This favorite changed in another session. Refresh and try again." };
   revalidatePath("/nutrition");
   revalidatePath("/");
   return { ok: true };

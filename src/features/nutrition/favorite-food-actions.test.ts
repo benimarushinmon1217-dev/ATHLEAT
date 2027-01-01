@@ -26,6 +26,8 @@ function mockDatabase() {
     upsert: vi.fn().mockResolvedValue({ error: null }),
     delete: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
+    select: vi.fn().mockReturnThis(),
+    maybeSingle: vi.fn().mockResolvedValue({ data: { provider_id: "123" }, error: null }),
   };
   mocks.client.mockResolvedValue({
     from: vi.fn((table: string) => table === "food_items" ? custom : favorites),
@@ -77,10 +79,24 @@ describe("favorite food actions", () => {
 
   it("scopes unfavorite to the signed-in account, provider, and item", async () => {
     const { favorites } = mockDatabase();
-    expect(await removeFavoriteFood(favorite)).toEqual({ ok: true });
+    expect(await removeFavoriteFood({ ...favorite, quantity: 150.556 })).toEqual({ ok: true });
     expect(favorites.eq.mock.calls).toEqual([
       ["user_id", userId], ["provider", "usda"], ["provider_id", "123"],
+      ["name", "Oats"], ["quantity", 150.556], ["quantity_unit", "g"],
     ]);
+    expect(favorites.select).toHaveBeenCalledWith("provider_id");
+  });
+
+  it("rejects an unfavorite from a stale portion and does not refresh", async () => {
+    const { favorites } = mockDatabase();
+    favorites.maybeSingle.mockResolvedValueOnce({ data: null, error: null });
+
+    expect(await removeFavoriteFood({ ...favorite, quantity: 150.556 })).toEqual({
+      ok: false,
+      error: "This favorite changed in another session. Refresh and try again.",
+    });
+    expect(favorites.eq.mock.calls).toContainEqual(["quantity", 150.556]);
+    expect(mocks.revalidate).not.toHaveBeenCalled();
   });
 
   it("rejects anonymous users and invalid custom portions before touching the database", async () => {

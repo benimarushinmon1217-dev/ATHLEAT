@@ -1,3 +1,11 @@
+## 2027-01-01 Guard favorite removal against stale portions
+
+- **Checkout** Started clean on `main` at `276da6353461966c5b6c18c607b687e18cede9e7`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Unfavorite used only account/provider/item identity. A stale Nutrition tab could therefore delete a favorite after another tab changed its default name or portion. Removal now also matches the displayed name, quantity, and unit, requests the deleted row, and reports a refresh conflict when the shown values no longer match.
+- **Focused tests** `npm run test -- src/features/nutrition/favorite-food-actions.test.ts src/features/nutrition/favorite-foods-data.test.ts src/features/nutrition/components/favorite-foods.test.ts src/features/nutrition/components/nutrition-layout.test.ts` passed 34/34 across 4 files. Tests assert all displayed-value predicates and no revalidation on a stale no-match.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 751 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Limits and next gate** No database or hosted service was accessed. Supabase CLI and `psql` remain unavailable and local port 54321 has no listener. Workout routine-save atomic version checks, migration `20261230110000_protect_completed_workout_set_races.sql`, and effective Auth/RLS still need an already available disposable local Supabase/Auth stack.
+
 ## 2027-01-01 Confirm before clearing routine drafts
 
 - **Checkout** Started clean on `main` at `b896ff2acc8250a66f24d9359d96d3f02123e16d`, matching `origin/main`; `.serena/` was not accessed.
