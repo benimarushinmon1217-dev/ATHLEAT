@@ -2490,3 +2490,10 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 - **Focused test** `npm run test -- src/features/nutrition/components/nutrition-layout.test.ts` passed 26/26 after the final contract assertions.
 - **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 757/757 tests (147 files), production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
 - **Limits** These source-contract checks establish disabled controls during pending food-log and custom-food saves, not a browser event race or database persistence. No database, hosted service, provider, production data, or secret was accessed.
+
+## 2027-01-01 Block workout completion during set writes
+
+- **Checkout** Clean `main` at `d02348e33c2f38817b5b6aa830949cbe22ea966c`, matching `origin/main`.
+- **Focused test** `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 12/12.
+- **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 758/758 tests (147 files), production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits** The new contract covers client pending-state propagation; this does not prove PostgreSQL serialization, Auth/RLS, or persisted workout behavior. No database, hosted service, provider, production data, or secret was accessed.

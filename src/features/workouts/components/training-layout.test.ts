@@ -50,6 +50,25 @@ describe("training page layout", () => {
     expect(setEditor).toContain('name="notes"\n          disabled={pending || isPending || readOnly}');
   });
 
+  it("blocks workout completion and structural changes while a set mutation is pending", () => {
+    const source = readSource("workout-tracker.tsx").replace(/\r\n/g, "\n");
+    const activeWorkout = source.slice(
+      source.indexOf("function ActiveWorkout("),
+      source.indexOf("function SetEditor("),
+    );
+    const setEditor = source.slice(
+      source.indexOf("function SetEditor("),
+      source.indexOf("function CustomExerciseForm("),
+    );
+
+    expect(activeWorkout).toContain("const workoutMutationPending = pending || reordering || pendingSetMutations > 0;");
+    expect(activeWorkout).toContain('disabled={workoutMutationPending}\n            onClick={() => {\n              if (window.confirm("Finish and save this workout?"))');
+    expect(activeWorkout).toContain('disabled={workoutMutationPending}\n            onClick={() => {\n              if (window.confirm("Discard this unfinished workout and its sets?"))');
+    expect(activeWorkout).toContain("pending={workoutMutationPending}");
+    expect(setEditor).toContain("onMutationPendingChange?.(true);");
+    expect(setEditor).toContain("onMutationPendingChange?.(false);");
+  });
+
   it("keeps completed-workout history read-only", () => {
     const source = readSource("workout-tracker.tsx").replace(/\r\n/g, "\n");
     const historyCard = source.slice(

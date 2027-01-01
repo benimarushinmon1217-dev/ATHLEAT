@@ -627,6 +627,7 @@ function ActiveWorkout({
 }) {
   const router = useRouter();
   const exercises = workout.exercises;
+  const [pendingSetMutations, setPendingSetMutations] = useState(0);
   const previousSetsByExercise = useMemo(
     () => getPreviousExerciseSets(history, workout.started_at),
     [history, workout.started_at],
@@ -635,6 +636,7 @@ function ActiveWorkout({
   const defaultRestSeconds = useRef(90);
   const [orderedExerciseIds, setOrderedExerciseIds] = useState(initialOrder);
   const [reordering, setReordering] = useState(false);
+  const workoutMutationPending = pending || reordering || pendingSetMutations > 0;
   const draggedExerciseId = useRef<string | null>(null);
   const [draggingExercise, setDraggingExercise] = useState(false);
   const [dropTargetExerciseId, setDropTargetExerciseId] = useState<string | null>(
@@ -734,7 +736,7 @@ function ActiveWorkout({
           <button
             type="button"
             className={subtleButtonClass}
-            disabled={pending || reordering}
+            disabled={workoutMutationPending}
             onClick={() => {
               if (window.confirm("Discard this unfinished workout and its sets?")) {
                 closeSession(
@@ -750,7 +752,7 @@ function ActiveWorkout({
           <button
             type="button"
             className={actionClass}
-            disabled={pending || reordering}
+            disabled={workoutMutationPending}
             onClick={() => {
               if (window.confirm("Finish and save this workout?")) {
                 closeSession(() => finishWorkout({ workoutId: workout.id }), "Workout completed and saved.");
@@ -807,7 +809,7 @@ function ActiveWorkout({
             <button
               type="button"
               className={subtleButtonClass}
-              disabled={pending || reordering}
+              disabled={workoutMutationPending}
               onClick={onToggleCustomForm}
             >
               <Plus aria-hidden="true" size={16} />
@@ -816,7 +818,7 @@ function ActiveWorkout({
           </div>
           {showCustomForm && (
             <CustomExerciseForm
-              pending={pending}
+              pending={workoutMutationPending}
               onFeedback={onFeedback}
               onRefresh={() => router.refresh()}
             />
@@ -903,7 +905,7 @@ function ActiveWorkout({
                   type="button"
                   aria-label={`Add ${exercise.name} to workout`}
                   className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg bg-ice px-3 text-sm font-semibold text-deep-ocean hover:bg-electric hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={pending || reordering}
+                  disabled={workoutMutationPending}
                   onClick={() =>
                     runAction(
                       addWorkoutExercise,
@@ -981,7 +983,7 @@ function ActiveWorkout({
                   <div className="flex min-w-0 items-start gap-2">
                     <button
                       type="button"
-                      draggable={!pending && !reordering}
+                      draggable={!workoutMutationPending}
                       aria-label={`Drag ${exercise.exercise_name_snapshot} to reorder`}
                       title="Drag to reorder"
                       className="hidden size-10 shrink-0 cursor-grab items-center justify-center rounded-lg border border-blue-100 bg-white text-slate-500 active:cursor-grabbing sm:inline-flex"
@@ -1014,7 +1016,7 @@ function ActiveWorkout({
                       aria-label={`Move ${exercise.exercise_name_snapshot} up`}
                       title="Move up"
                       className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-blue-100 bg-white px-2 text-sm font-medium text-deep-ocean hover:text-electric disabled:cursor-not-allowed disabled:opacity-40"
-                      disabled={pending || reordering || index === 0}
+                      disabled={workoutMutationPending || index === 0}
                       onClick={() => moveExercise(exercise.id, -1)}
                     >
                       <ArrowUp aria-hidden="true" size={16} />
@@ -1026,7 +1028,7 @@ function ActiveWorkout({
                       title="Move down"
                       className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-blue-100 bg-white px-2 text-sm font-medium text-deep-ocean hover:text-electric disabled:cursor-not-allowed disabled:opacity-40"
                       disabled={
-                        pending || reordering || index === orderedExercises.length - 1
+                        workoutMutationPending || index === orderedExercises.length - 1
                       }
                       onClick={() => moveExercise(exercise.id, 1)}
                     >
@@ -1037,7 +1039,7 @@ function ActiveWorkout({
                       type="button"
                       aria-label={`Remove ${exercise.exercise_name_snapshot}`}
                       className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-blue-100 bg-white text-slate-600 hover:border-red-200 hover:text-red-700 disabled:opacity-50"
-                      disabled={pending || reordering}
+                      disabled={workoutMutationPending}
                       onClick={() => {
                         if (window.confirm("Remove this exercise and its sets?")) {
                           runAction(
@@ -1070,11 +1072,16 @@ function ActiveWorkout({
                         key={`${set.id}:${set.updated_at}:${weightUnit}`}
                         set={set}
                         weightUnit={weightUnit}
-                        pending={pending || reordering}
+                        pending={workoutMutationPending}
                         onFeedback={onFeedback}
                         onRefresh={() => router.refresh()}
                         onNewlyCompleted={() => {
                           startWorkoutRest(workout.id, exercise.planned_rest_seconds ?? defaultRestSeconds.current, Date.now());
+                        }}
+                        onMutationPendingChange={(isMutationPending) => {
+                          setPendingSetMutations((current) =>
+                            Math.max(0, current + (isMutationPending ? 1 : -1)),
+                          );
                         }}
                       />
                     ))}
@@ -1087,7 +1094,7 @@ function ActiveWorkout({
                 <button
                   type="button"
                   className={`${subtleButtonClass} mt-3`}
-                  disabled={pending || reordering}
+                  disabled={workoutMutationPending}
                   onClick={() =>
                     runAction(
                       addWorkoutSet,
@@ -1148,6 +1155,7 @@ function SetEditor({
   onFeedback,
   onRefresh,
   onNewlyCompleted,
+  onMutationPendingChange,
   readOnly = false,
 }: {
   set: WorkoutSetRecord;
@@ -1156,6 +1164,7 @@ function SetEditor({
   onFeedback: WorkoutFeedbackHandler;
   onRefresh: () => void;
   onNewlyCompleted?: () => void;
+  onMutationPendingChange?: (pending: boolean) => void;
   readOnly?: boolean;
 }) {
   const [completed, setCompleted] = useState(set.completed);
@@ -1173,6 +1182,7 @@ function SetEditor({
   function mutate(operation: () => Promise<void>) {
     if (pending || inFlight.current) return;
     inFlight.current = true;
+    onMutationPendingChange?.(true);
     startTransition(async () => {
       try {
         await operation();
@@ -1180,6 +1190,7 @@ function SetEditor({
         report("The request could not be confirmed. Check your connection and try again.");
       } finally {
         inFlight.current = false;
+        onMutationPendingChange?.(false);
       }
     });
   }

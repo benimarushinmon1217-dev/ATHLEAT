@@ -2019,3 +2019,11 @@
 - **Focused tests** `npm run test -- src/features/nutrition/components/nutrition-layout.test.ts` passed 26/26. The source contract checks pending-state locks for serving fields, provider/custom selection, Cancel, custom-food form fields, and food-description matching.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 757 tests across 147 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
 - **Limits** This confirms the client controls and release gate, not persisted Auth/RLS behavior. No database, hosted service, provider, production data, or secret was accessed.
+
+## 2027-01-01 Block workout completion during set writes
+
+- **Checkout** Continued from clean `main` at `d02348e33c2f38817b5b6aa830949cbe22ea966c`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Each `SetEditor` tracked its own request with a local transition, but `ActiveWorkout` only saw parent actions and exercise reordering. Finish and Discard could therefore start while a set save, duplicate, or delete was still in flight. Set mutations now report pending state to `ActiveWorkout`; Finish, Discard, and structural exercise changes stay disabled until all set writes settle.
+- **Focused tests** `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 12/12. The added source contract checks parent pending aggregation, close-action locks, and set mutation pending notifications.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 758 tests across 147 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits** The UI now serializes these workout actions, but actual PostgreSQL lock/concurrency behavior remains unverified. No database, hosted service, provider, production data, or secret was accessed.
