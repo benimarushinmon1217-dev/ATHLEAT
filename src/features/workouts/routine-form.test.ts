@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  hasUnsavedRoutineChanges,
   getRoutineLoadInput,
   getRoutineLoadInputStep,
   routineLoadInputToPounds,
@@ -35,5 +36,32 @@ describe("routine load inputs", () => {
   it("uses an input step that matches the precision needed for each unit", () => {
     expect(getRoutineLoadInputStep("kg")).toBe(0.0001);
     expect(getRoutineLoadInputStep("lb")).toBe(0.001);
+  });
+});
+
+describe("routine draft change detection", () => {
+  const baseline = {
+    id: "routine-a",
+    name: "Upper body",
+    exercises: [{ exerciseId: "press", setCount: 3, repetitions: 8 }],
+  };
+
+  it("matches an unchanged loaded routine to its baseline", () => {
+    expect(hasUnsavedRoutineChanges(baseline, baseline)).toBe(false);
+  });
+
+  it.each([
+    { ...baseline, name: "Renamed routine" },
+    { ...baseline, exercises: [{ exerciseId: "press", setCount: 4, repetitions: 8 }] },
+    { ...baseline, id: undefined },
+  ])("detects unsaved name, exercise, or edit-mode changes", (current) => {
+    expect(hasUnsavedRoutineChanges(current, baseline)).toBe(true);
+  });
+
+  it("allows switching after the draft is restored to its loaded baseline", () => {
+    const edited = { ...baseline, name: "Changed" };
+    const restored = { ...edited, name: baseline.name };
+    expect(hasUnsavedRoutineChanges(edited, baseline)).toBe(true);
+    expect(hasUnsavedRoutineChanges(restored, baseline)).toBe(false);
   });
 });

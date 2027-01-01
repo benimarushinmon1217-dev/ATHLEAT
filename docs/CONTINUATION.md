@@ -1,3 +1,11 @@
+## 2027-01-01 Protect unsaved routine drafts when switching routines
+
+- **Checkout** Started clean on `main` at `d532a6df7a7a9921b575448702d5ab4781cbda92`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Switching the routine editor to another saved routine or duplicate silently discarded unsaved name, mode, or exercise edits. The editor now compares its current draft to the loaded baseline and asks before switching when values differ. Unchanged or reverted drafts switch without a prompt; declining preserves the current draft.
+- **Focused tests** `npm run test -- src/features/workouts/routine-form.test.ts src/features/workouts/components/training-layout.test.ts src/features/workouts/routine-actions.test.ts` passed 33/33 across 3 files. Coverage checks unchanged, edited, mode-changed, and restored drafts and the switch confirmation.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 750 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Limits and next gate** No database, hosted service, production data, or secrets were accessed. Supabase CLI and `psql` are unavailable and local port 54321 has no listener. Runtime verification of migration `20261230110000_protect_completed_workout_set_races.sql`, effective Auth/RLS, and saved-routine atomic version checks remains blocked on an already available disposable local Supabase/Auth stack.
+
 ## 2027-01-01 Show completed workout history read-only
 
 - **Checkout** Started clean on `main` at `2929e478709be4ed1c7fe245c7bfa5cdd7a15d44`, matching `origin/main`; `.serena/` was not accessed.

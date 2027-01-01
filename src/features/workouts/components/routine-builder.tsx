@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation";
 import { categoryOptions, equipmentOptions } from "@/domain/workouts/types";
 import type { CustomExerciseRecord, ExerciseLibraryRecord, WeightUnit } from "@/domain/workouts/types";
 import {
+  hasUnsavedRoutineChanges,
   getRoutineLoadInput,
   getRoutineLoadInputStep,
   routineLoadInputToPounds,
+  type RoutineDraftSnapshot,
 } from "@/features/workouts/routine-form";
 import { deleteWorkoutRoutine, saveWorkoutRoutine, startWorkoutRoutine } from "../routine-actions";
 import type { WorkoutRoutine } from "../routine-data";
@@ -47,6 +49,7 @@ export function RoutineBuilder({
   const [exercises, setExercises] = useState<RoutineDraftExercise[]>([]);
   const [feedback, setFeedback] = useState<RoutineFeedback | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string>();
+  const draftBaselineRef = useRef<RoutineDraftSnapshot<RoutineDraftExercise>>({ name: "", exercises: [] });
   const options = [
     ...library.map(({ id, name, category, equipment }) => ({ id, name, category, equipment, source: "library" as const })),
     ...custom.map(({ id, name, category, equipment }) => ({ id, name, category, equipment, source: "custom" as const })),
@@ -66,15 +69,19 @@ export function RoutineBuilder({
   }, []);
 
   function reset() {
+    draftBaselineRef.current = { name: "", exercises: [] };
     setEditingId(undefined);
     setName("");
     setExercises([]);
   }
 
   function openRoutine(routine: WorkoutRoutine, duplicate: boolean) {
-    setEditingId(duplicate ? undefined : routine.id);
-    setName(duplicate ? `${routine.name.slice(0, 115)} copy` : routine.name);
-    setExercises(routine.exercises.flatMap((exercise) => {
+    const currentDraft: RoutineDraftSnapshot<RoutineDraftExercise> = { id: editingId, name, exercises };
+    const hasUnsavedChanges = hasUnsavedRoutineChanges(currentDraft, draftBaselineRef.current);
+    if (hasUnsavedChanges && !window.confirm("Discard unsaved routine changes?")) return;
+    const nextId = duplicate ? undefined : routine.id;
+    const nextName = duplicate ? `${routine.name.slice(0, 115)} copy` : routine.name;
+    const nextExercises: RoutineDraftExercise[] = routine.exercises.flatMap((exercise) => {
       const exerciseId = exercise.exercise_library_id ?? exercise.custom_exercise_id;
       if (!exerciseId) return [];
       return [{
@@ -85,7 +92,11 @@ export function RoutineBuilder({
         loadLb: exercise.load_lb,
         restSeconds: exercise.rest_seconds,
       }];
-    }));
+    });
+    draftBaselineRef.current = { id: nextId, name: nextName, exercises: nextExercises };
+    setEditingId(nextId);
+    setName(nextName);
+    setExercises(nextExercises);
     setFeedback(null);
   }
 
