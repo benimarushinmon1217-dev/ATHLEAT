@@ -74,6 +74,27 @@ describe("estimated meal action", () => {
     setup();
   });
 
+  it("rejects impossible calendar dates before authentication and profile reads", async () => {
+    const result = await logEstimatedMeal({
+      localDate: "2026-02-30",
+      mealType: "lunch",
+      items: [{
+        kind: "manual",
+        name: "Soup",
+        quantity: 1,
+        quantityUnit: "serving",
+        calories: 100,
+        proteinG: 1,
+        carbohydratesG: 2,
+        fatG: 3,
+      }],
+    });
+
+    expect(result).toEqual({ ok: false, error: "Select a valid local calendar date." });
+    expect(mocks.getAuthenticatedUser).not.toHaveBeenCalled();
+    expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
+  });
+
   it("verifies server-signed facts and preserves the reviewed date and meal", async () => {
     const result = await logEstimatedMeal({
       localDate: "2026-11-05",

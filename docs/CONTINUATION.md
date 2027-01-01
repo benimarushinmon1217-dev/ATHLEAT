@@ -1,3 +1,11 @@
+## 2027-01-01 Validate estimated-meal dates before I/O
+
+- **Checkout** Started clean on `main` at `465b172e17aa638a4b563d9bdfcb213972fb8553`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** `estimatedMealSchema` accepted impossible dates such as `2026-02-30` based only on shape; `logEstimatedMeal` rejected them later, after auth and profile lookup. The schema now uses shared `isValidLocalDate`, so invalid calendar dates fail before auth/database work. The action retains its own date and future-date checks.
+- **Focused tests** `npm run test -- src/features/nutrition/estimated-actions.test.ts src/features/nutrition/schemas.test.ts` passed 11/11. Regression asserts the impossible date returns the validation message without calling auth or creating a Supabase client.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 726 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25.
+- **Limits** No database, provider, hosted service, or production data was accessed. Authenticated estimated-meal persistence and effective RLS remain unverified without an available disposable local Supabase/Auth stack.
+
 ## 2027-01-01 Cover unsupported aggregate nutrition fallback
 
 - **Checkout** Started clean on `main` at `f3b9b28190c836c98027fbee688bbcdaa126b387`, matching `origin/main`; `.serena/` was not accessed.

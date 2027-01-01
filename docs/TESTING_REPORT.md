@@ -1,3 +1,13 @@
+## 2027-01-01 Validate estimated-meal dates before I/O
+
+| Check | Result |
+| --- | --- |
+| Checkout | Started clean on `main` at `465b172e17aa638a4b563d9bdfcb213972fb8553`, matching `origin/main`; `.serena/` was not accessed. |
+| Finding and fix | Estimated-meal schema now rejects impossible dates through shared `isValidLocalDate` before authentication/profile reads; action-level date checks remain. |
+| Focused tests | Estimated-meal action and nutrition schema suites passed 11/11; the invalid-date test confirms no auth or Supabase client call. |
+| `npm run verify:release` | Passed with synthetic loopback URL/key: lint, typecheck, 726 tests across 145 files, Next.js 16.5.3 production build, runner guards 4/4, and production HTTP smoke 25/25. |
+| Runtime boundary | No database or provider request was made. Authenticated estimated-meal persistence and effective RLS remain unverified without disposable local Supabase/Auth. No hosted service or production data was accessed. |
+
 ## 2027-01-01 Cover unsupported aggregate nutrition fallback
 
 | Check | Result |

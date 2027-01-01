@@ -1,10 +1,11 @@
 import { z } from "zod";
+import { isValidLocalDate } from "@/lib/dates/local-date";
 
 const quantity = z.number().finite().min(0.001).max(10000);
 const nutrient = z.number().finite().min(0).max(10000);
 
 export const estimatedMealSchema = z.object({
-  localDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  localDate: z.string().refine(isValidLocalDate, "Select a valid local calendar date."),
   mealType: z.enum(["breakfast", "lunch", "dinner", "snack"]),
   items: z
     .array(
