@@ -81,7 +81,7 @@ async function EditProfileContent({ searchParams }: EditProfilePageProps) {
         <div className="app-panel rounded-xl border border-border bg-card p-4 sm:p-5">
           <h2 id="target-history-title" className="text-lg font-semibold">Nutrition target history</h2>
           {history.error ? (
-            <p role="status" className="mt-2 text-sm text-muted-foreground">Target history could not be loaded.</p>
+            <p role="alert" className="mt-2 text-sm text-muted-foreground">Target history could not be loaded.</p>
           ) : !history.data.length ? (
             <p className="mt-2 text-sm text-muted-foreground">
               {historyPage > 1 ? "No target versions were found on this page." : "No nutrition targets have been saved."}

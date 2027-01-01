@@ -1,3 +1,11 @@
+## 2027-01-01 Announce target-history load failures
+
+- **Checkout** Started clean on `main` at `e4f7856dabb5e9e0aefa454fb60be7693eada203`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** When saved nutrition target history failed to load in Profile settings, the error used `role="status"`, which may not promptly announce that requested history is unavailable. The failure now uses `role="alert"`; the empty-history state remains informational.
+- **Focused tests** `npm run test -- src/features/profile/target-history-feedback.test.ts src/features/profile/data.test.ts src/features/profile/target-display.test.ts` passed 16/16 across 3 files.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 752 tests across 146 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Limits** No database or hosted service was accessed. Persisted target history, Auth/RLS, and the workout race migration remain unverified because a disposable local Supabase/Auth stack is unavailable.
+
 ## 2027-01-01 Review user-local date boundaries
 
 - **Checkout** Read-only audit on clean `main` at `99fd7f3b8d1f65d579bd4795845da2f44c0cef78`, matching `origin/main`; `.serena/` was not accessed.
