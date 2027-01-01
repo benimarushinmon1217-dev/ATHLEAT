@@ -1,3 +1,10 @@
+## 2027-01-01 Review canonical workout load units
+
+- **Checkout** Read-only audit on clean `main` at `3238095ff814a3c4d53334d66939e8d4d295f80b`, matching `origin/main`; `.serena/` was not accessed.
+- **Review** Set and routine inputs validate the selected `kg`/`lb` unit and supported range. Workout set saves and routine plans convert to canonical pounds with three-decimal rounding; tracker display converts pounds back to the chosen unit. The routine migration contract also covers converting existing kilogram values to pounds. No deterministic conversion or validation defect was found in these paths.
+- **Focused tests** `npm run test -- src/domain/workouts/calculations.test.ts src/features/workouts/schemas.test.ts src/features/workouts/routine-actions.test.ts src/features/workouts/workout-set-form.test.ts` passed 26/26 across 4 files.
+- **Limits** No application source changed, so `npm run verify:release` was not rerun. Persisted load values, effective Auth/RLS, and workout concurrency remain unverified because no disposable local Supabase/Auth stack is available. No database or hosted service was accessed.
+
 ## 2027-01-01 Exclude uncompleted exercises from frequency ranking
 
 - **Checkout** Started clean on `main` at `4bedc9c55e90228e8b9369086e72829716f0c6fa`, matching `origin/main`; `.serena/` was not accessed.
