@@ -2600,5 +2600,5 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | Fix | Race test now retries an actual `select 1` over container loopback TCP before applying migrations or creating fixtures. |
 | Disposable test | `node --check scripts/verify-workout-set-races.mjs` and `npm run verify:workout-set-races` passed locally against a disposable synthetic PostgreSQL container. |
 | `npm run verify:release` | Passed lint, typecheck, 769/769 tests across 148 files, production build, runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider gates were skipped. |
-| Exact-SHA CI | Pending push of the readiness fix. |
+| Exact-SHA CI | GitHub Actions [run 53095694311](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53095694311) passed on `b54ebd634bb28d7ca432bb94cbe871a372445396`, including the race test and release verification. |
 | Limits | The PostgreSQL fixture does not validate the full Supabase migration ledger, Auth, RLS, PostgREST, or app integration. No hosted Supabase, production data, provider, or secret was accessed. |
