@@ -2483,3 +2483,10 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 - **Focused test** `npm run test -- src/features/workouts/completed-set-race-migration-contract.test.ts` passed 6/6; these are source-contract checks.
 - **Blocked runtime** The Supabase CLI and `psql` are unavailable, Docker has no running containers, and loopback port 54321 is closed. No migration was applied. Actual lock/concurrency behavior remains unverified; no code changed, so `npm run verify:release` was not rerun.
 - **Safety** No hosted database or production data was accessed; no tools were installed and no container was started.
+
+## 2027-01-01 Preserve Nutrition logging drafts while saves finish
+
+- **Checkout** Clean `main` at `92b5482aee2615e409f0bc4ec56b4c42aaa2c697`, matching `origin/main`.
+- **Focused test** `npm run test -- src/features/nutrition/components/nutrition-layout.test.ts` passed 26/26 after the final contract assertions.
+- **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 757/757 tests (147 files), production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits** These source-contract checks establish disabled controls during pending food-log and custom-food saves, not a browser event race or database persistence. No database, hosted service, provider, production data, or secret was accessed.

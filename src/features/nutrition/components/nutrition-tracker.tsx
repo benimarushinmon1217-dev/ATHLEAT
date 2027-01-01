@@ -830,6 +830,7 @@ export function NutritionTracker({
             <input
               id="food-search"
               value={query}
+              disabled={isPending}
               onChange={(event) => {
                 setQuery(event.target.value);
                 setDescribedFood(null);
@@ -849,7 +850,7 @@ export function NutritionTracker({
             />
             <button
               type="submit"
-              disabled={searchPending}
+              disabled={isPending || searchPending}
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-electric px-4 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-60"
             >
               <Search aria-hidden="true" size={16} />
@@ -862,6 +863,7 @@ export function NutritionTracker({
             <button
               key={food.id}
               type="button"
+              disabled={isPending}
               className="mt-2 min-h-11 rounded-lg border border-border px-3 text-sm"
               onClick={() => chooseCustomFood(food,
                 describedFood.unit === "serving" ? describedFood.quantity ?? 1 : 1
@@ -888,7 +890,7 @@ export function NutritionTracker({
                     <button
                       type="button"
                       onClick={() => selectDiscoveredFood(food)}
-                      disabled={detailPending || (food.provider === "custom" && !customFoods.some(({ id }) => id === food.id))}
+                      disabled={isPending || detailPending || (food.provider === "custom" && !customFoods.some(({ id }) => id === food.id))}
                       className="min-h-11 rounded-lg border border-border px-3 text-sm text-foreground disabled:opacity-60"
                     >
                       {food.name}
@@ -910,7 +912,7 @@ export function NutritionTracker({
             <summary className="min-h-11 cursor-pointer py-2 font-medium text-foreground">
               More ways to add food
             </summary>
-            <FoodDescriptionSearch onSearch={searchDescribedFood} />
+            <FoodDescriptionSearch onSearch={searchDescribedFood} disabled={isPending} />
             <form
               id="barcode-tools"
               onSubmit={(event) => {
@@ -926,20 +928,21 @@ export function NutritionTracker({
                 id="food-barcode"
                 inputMode="numeric"
                 value={barcode}
+                disabled={isPending}
                 onChange={(event) => setBarcode(event.target.value)}
                 className={`${fieldClass()} min-w-0 flex-1`}
                 placeholder="Enter a product barcode"
               />
               <button
                 type="submit"
-                disabled={searchPending}
+                disabled={isPending || searchPending}
                 className="min-h-11 rounded-xl border border-blue-100 px-4 text-sm font-semibold text-deep-ocean hover:border-electric disabled:opacity-60"
               >
                 Look up
               </button>
             </form>
             <BarcodeCamera
-              disabled={searchPending}
+              disabled={isPending || searchPending}
               onBarcode={(code) => {
                 setBarcode(code);
                 void lookupBarcode(code);
@@ -974,7 +977,7 @@ export function NutritionTracker({
             !packagedSearchAttempted && (
               <button
                 type="button"
-                disabled={searchPending}
+                disabled={isPending || searchPending}
                 onClick={() => {
                   setPackagedSearchAttempted(true);
                   void searchFoods(query.trim(), "open_food_facts", true);
@@ -1018,7 +1021,7 @@ export function NutritionTracker({
                       ? { quantity: describedFood.quantity, unit: describedFood.unit }
                       : undefined
                   )}
-                  disabled={detailPending}
+                  disabled={isPending || detailPending}
                   className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-blue-100 px-3 text-sm font-semibold text-electric hover:border-electric disabled:opacity-50"
                 >
                   {detailPending ? "Loading…" : "Select"}
@@ -1053,6 +1056,7 @@ export function NutritionTracker({
                     max="10000"
                     step="any"
                     value={quantity}
+                    disabled={isPending}
                     onChange={(event) => setQuantity(event.target.value)}
                     className={`${fieldClass()} mt-1`}
                     required
@@ -1062,6 +1066,7 @@ export function NutritionTracker({
                   Meal
                   <select
                     value={mealType}
+                    disabled={isPending}
                     onChange={(event) =>
                       setMealType(event.target.value as MealType)
                     }
@@ -1119,6 +1124,7 @@ export function NutritionTracker({
               )}
               <button
                 type="button"
+                disabled={isPending}
                 onClick={() => {
                   setSelectedFood(null);
                   setSelectedCustomFood(null);
@@ -1156,6 +1162,7 @@ export function NutritionTracker({
                     <button
                       type="button"
                       onClick={() => chooseCustomFood(food)}
+                      disabled={isPending}
                       className="min-h-10 rounded-lg border border-blue-100 px-3 text-sm font-semibold text-electric hover:border-electric"
                     >
                       Select
@@ -1198,6 +1205,7 @@ export function NutritionTracker({
                     max="10000"
                     step="any"
                     value={quantity}
+                    disabled={isPending}
                     onChange={(event) => setQuantity(event.target.value)}
                     className={`${fieldClass()} mt-1`}
                     required
@@ -1207,6 +1215,7 @@ export function NutritionTracker({
                   Meal
                   <select
                     value={mealType}
+                    disabled={isPending}
                     onChange={(event) =>
                       setMealType(event.target.value as MealType)
                     }
@@ -1238,6 +1247,7 @@ export function NutritionTracker({
                 )}
                 <button
                   type="button"
+                  disabled={isPending}
                   onClick={() => setSelectedCustomFood(null)}
                   className="ml-2 min-h-11 px-2 text-sm font-semibold text-slate-600"
                 >
@@ -1436,17 +1446,18 @@ function CustomFoodForm({
       <form onSubmit={onSubmit} className="mt-4 grid gap-3 sm:grid-cols-2">
         <label className="text-xs font-medium text-deep-ocean sm:col-span-2">
           Food name
-          <input name="name" defaultValue={food?.name} required maxLength={160} className={`${fieldClass()} mt-1`} />
+          <input name="name" defaultValue={food?.name} disabled={disabled} required maxLength={160} className={`${fieldClass()} mt-1`} />
         </label>
         <label className="text-xs font-medium text-deep-ocean">
           Brand (optional)
-          <input name="brand" defaultValue={food?.brand ?? ""} maxLength={120} className={`${fieldClass()} mt-1`} />
+          <input name="brand" defaultValue={food?.brand ?? ""} disabled={disabled} maxLength={120} className={`${fieldClass()} mt-1`} />
         </label>
         <label className="text-xs font-medium text-deep-ocean">
           Serving description
           <input
             name="servingDescription"
             defaultValue={food?.serving_description}
+            disabled={disabled}
             required
             maxLength={160}
             placeholder="1 cup"
@@ -1459,6 +1470,7 @@ function CustomFoodForm({
             name="servingSize"
             defaultValue={food?.serving_size}
             type="number"
+            disabled={disabled}
             min="0.001"
             step="any"
             required
@@ -1467,7 +1479,7 @@ function CustomFoodForm({
         </label>
         <label className="text-xs font-medium text-deep-ocean">
           Size unit
-          <select name="servingUnit" defaultValue={food?.serving_unit ?? "g"} className={`${fieldClass()} mt-1`}>
+          <select name="servingUnit" defaultValue={food?.serving_unit ?? "g"} disabled={disabled} className={`${fieldClass()} mt-1`}>
             <option value="g">g</option>
             <option value="ml">ml</option>
             <option value="piece">piece</option>
@@ -1487,6 +1499,7 @@ function CustomFoodForm({
               name={name}
               defaultValue={nutrition[name] ?? ""}
               type="number"
+              disabled={disabled}
               min="0"
               step="any"
               className={`${fieldClass()} mt-1`}
@@ -1501,7 +1514,7 @@ function CustomFoodForm({
           <Plus aria-hidden="true" size={16} />
           {food ? "Save changes" : "Save custom food"}
         </button>
-        {food && <button type="button" onClick={onCancel} className="min-h-11 text-sm sm:col-span-2">Cancel editing</button>}
+        {food && <button type="button" onClick={onCancel} disabled={disabled} className="min-h-11 text-sm disabled:opacity-60 sm:col-span-2">Cancel editing</button>}
       </form>
     </details>
   );

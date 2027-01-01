@@ -4,7 +4,13 @@ import { useState } from "react";
 
 import { getFoodDescriptionReview, type DescribedFood } from "@/features/nutrition/food-description";
 
-export function FoodDescriptionSearch({ onSearch }: { onSearch: (food: DescribedFood) => void }) {
+export function FoodDescriptionSearch({
+  onSearch,
+  disabled = false,
+}: {
+  onSearch: (food: DescribedFood) => void;
+  disabled?: boolean;
+}) {
   const [description, setDescription] = useState("");
   const [foods, setFoods] = useState<DescribedFood[]>([]);
   const [omittedCount, setOmittedCount] = useState(0);
@@ -27,6 +33,7 @@ export function FoodDescriptionSearch({ onSearch }: { onSearch: (food: Described
           Meal description
           <input
             value={description}
+            disabled={disabled}
             onChange={(event) => {
               setDescription(event.target.value);
               setFoods([]);
@@ -38,7 +45,7 @@ export function FoodDescriptionSearch({ onSearch }: { onSearch: (food: Described
             className="min-h-11 rounded-lg border border-input bg-background px-3 text-foreground"
           />
         </label>
-        <button type="submit" className="min-h-11 justify-self-start rounded-lg border border-border px-3 text-sm">Review ingredients</button>
+        <button type="submit" disabled={disabled} className="min-h-11 justify-self-start rounded-lg border border-border px-3 text-sm disabled:opacity-60">Review ingredients</button>
       </form>
       {omittedCount > 0 && (
         <p role="status" className="mt-2 text-sm text-muted-foreground">
@@ -53,6 +60,7 @@ export function FoodDescriptionSearch({ onSearch }: { onSearch: (food: Described
                 Food {index + 1}
                 <input
                   value={food.foodName}
+                  disabled={disabled}
                   onChange={(event) => {
                     const value = event.target.value;
                     setFoods(foods.map((item, position) => position === index ? { ...item, foodName: value } : item));
@@ -69,7 +77,7 @@ export function FoodDescriptionSearch({ onSearch }: { onSearch: (food: Described
               <button
                 type="button"
                 onClick={() => onSearch(food)}
-                disabled={food.foodName.trim().length < 2}
+                disabled={disabled || food.foodName.trim().length < 2}
                 className="min-h-11 self-center rounded-lg border border-border px-3 text-sm disabled:opacity-60"
               >
                 Find match

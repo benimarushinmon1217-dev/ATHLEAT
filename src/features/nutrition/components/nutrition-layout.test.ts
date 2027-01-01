@@ -24,6 +24,17 @@ const aiComposerSource = readFileSync(
   ),
   "utf8",
 );
+const foodDescriptionSource = readFileSync(
+  join(
+    process.cwd(),
+    "src",
+    "features",
+    "nutrition",
+    "components",
+    "food-description-search.tsx",
+  ),
+  "utf8",
+);
 
 describe("nutrition page section order", () => {
   it("renders the summary, AI composer, search/custom foods row, then meal history", () => {
@@ -188,6 +199,25 @@ describe("nutrition page section order", () => {
     expect(refresh).toBeGreaterThan(failure);
     expect(submitFoodLog.slice(failure, refresh)).toContain("return;");
     expect(submitFoodLog).toContain('setFeedback({ message: "Food added to your meal.", role: "status" });');
+  });
+
+  it("locks the food-log draft and selection controls while a save is pending", () => {
+    expect(source).toMatch(/value=\{quantity\}\s+disabled=\{isPending\}/);
+    expect(source).toMatch(/<select\s+value=\{mealType\}\s+disabled=\{isPending\}/);
+    expect(source).toMatch(/disabled=\{isPending \|\| detailPending\}[\s\S]{0,240}>\s*\{detailPending \? "Loading…" : "Select"\}/);
+    expect(source).toMatch(/disabled=\{isPending\}[\s\S]{0,180}Cancel/);
+    expect(source).toMatch(/onClick=\{\(\) => chooseCustomFood\(food\)\}\s+disabled=\{isPending\}/);
+    expect(source).toContain("FoodDescriptionSearch onSearch={searchDescribedFood} disabled={isPending}");
+    expect(foodDescriptionSource).toContain("disabled?: boolean;");
+    expect(foodDescriptionSource).toContain("disabled={disabled || food.foodName.trim().length < 2}");
+
+    const customFoodForm = source.slice(
+      source.indexOf("function CustomFoodForm("),
+      source.indexOf("function FoodLogRow(", source.indexOf("function CustomFoodForm(")),
+    );
+    expect(customFoodForm).toContain('name="name" defaultValue={food?.name} disabled={disabled}');
+    expect(customFoodForm).toContain('name="servingUnit" defaultValue={food?.serving_unit ?? "g"} disabled={disabled}');
+    expect(customFoodForm).toContain('onCancel} disabled={disabled}');
   });
 
   it("handles rejected meal, custom food, edit, and delete requests", () => {
