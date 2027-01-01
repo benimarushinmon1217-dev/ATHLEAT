@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 const source = readFileSync(
   join(process.cwd(), "src", "features", "profile", "components", "profile-wizard.tsx"),
   "utf8",
-);
+).replace(/\r\n/g, "\n");
 
 describe("profile wizard step navigation", () => {
   it("converts height and both weights through the shared precision-safe helper", () => {
@@ -32,6 +32,14 @@ describe("profile wizard step navigation", () => {
     expect(continueStep).toMatch(/finally\s*\{\s*continueLock\.current = false;/);
     expect(source).toMatch(/disabled=\{isContinuing \|\| isPending/);
     expect(source).toMatch(/aria-live="polite"[\s\S]*aria-atomic="true"/);
+  });
+
+  it("locks profile fields while step validation or profile saving is pending", () => {
+    expect(source).toContain(
+      "<fieldset\n            disabled={isContinuing || isPending || form.formState.isSubmitting}",
+    );
+    expect(source).toContain('aria-label="Profile and goals"');
+    expect(source).toContain("disabled={isContinuing || isPending || form.formState.isSubmitting}");
   });
 
   it("shows retry feedback for a rejected save inside the pending transition", () => {

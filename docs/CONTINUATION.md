@@ -2027,3 +2027,11 @@
 - **Focused tests** `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 12/12. The added source contract checks parent pending aggregation, close-action locks, and set mutation pending notifications.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 758 tests across 147 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
 - **Limits** The UI now serializes these workout actions, but actual PostgreSQL lock/concurrency behavior remains unverified. No database, hosted service, provider, production data, or secret was accessed.
+
+## 2027-01-01 Lock Profile fields during validation and save
+
+- **Checkout** Continued from clean `main` at `31935a871a9e381452b41c7db6d782df12fdc0c3`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Profile step validation and the save action snapshot form values, while the inputs remained editable during the asynchronous operation. A successful final save navigates away, which could discard changes typed after the snapshot; editing during step validation could also advance using a stale validated snapshot. Profile inputs now live in a disabled fieldset during step validation and profile saving.
+- **Focused tests** `npm run test -- src/features/profile/components/profile-wizard.test.ts` passed 4/4. The regression checks the fieldset’s validation/save pending guard.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 759 tests across 147 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits** This protects the client draft during pending work but does not verify persisted profile RPC/Auth/RLS behavior. No database, hosted service, provider, production data, or secret was accessed.

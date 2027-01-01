@@ -2497,3 +2497,10 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 - **Focused test** `npm run test -- src/features/workouts/components/training-layout.test.ts` passed 12/12.
 - **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 758/758 tests (147 files), production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
 - **Limits** The new contract covers client pending-state propagation; this does not prove PostgreSQL serialization, Auth/RLS, or persisted workout behavior. No database, hosted service, provider, production data, or secret was accessed.
+
+## 2027-01-01 Lock Profile fields during validation and save
+
+- **Checkout** Clean `main` at `31935a871a9e381452b41c7db6d782df12fdc0c3`, matching `origin/main`.
+- **Focused test** `npm run test -- src/features/profile/components/profile-wizard.test.ts` passed 4/4.
+- **Release gate** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 759/759 tests (147 files), production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits** Source-contract tests and the release gate do not prove persisted profile behavior or a browser event race. No database, hosted service, provider, production data, or secret was accessed.

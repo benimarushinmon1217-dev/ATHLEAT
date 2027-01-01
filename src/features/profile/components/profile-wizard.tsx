@@ -292,6 +292,10 @@ export function ProfileWizard({
             </div>
           )}
 
+          <fieldset
+            disabled={isContinuing || isPending || form.formState.isSubmitting}
+            className="m-0 min-w-0 border-0 p-0"
+          >
           {step === 0 && (
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2">
@@ -639,6 +643,7 @@ export function ProfileWizard({
               </div>
             </div>
           )}
+          </fieldset>
 
           <div className="mt-8 flex items-center justify-between gap-3 border-t border-blue-50 pt-5">
             <button
