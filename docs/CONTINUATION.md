@@ -2035,3 +2035,11 @@
 - **Focused tests** `npm run test -- src/features/profile/components/profile-wizard.test.ts` passed 4/4. The regression checks the fieldset’s validation/save pending guard.
 - **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 759 tests across 147 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
 - **Limits** This protects the client draft during pending work but does not verify persisted profile RPC/Auth/RLS behavior. No database, hosted service, provider, production data, or secret was accessed.
+
+## 2027-01-01 Preserve AI meal review while logging
+
+- **Checkout** Continued from clean `main` at `86f14818f71fd853f417a222da961c589b06175d`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** While the reviewed AI meal was being logged, its item fields, add/remove controls, verified-food search, and confirm action remained interactive. The action snapshots the reviewed items and clears the review on success, so edits during the pending save could disappear or appear to contradict the meal already submitted. The review area now uses a disabled fieldset while saving.
+- **Focused tests** `npm run test -- src/features/nutrition/components/nutrition-layout.test.ts` passed 27/27. The added regression checks that reviewed item editing, adding, and confirming are inside the pending-state fieldset.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 760 tests across 147 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase and authenticated browser/external-provider checks were skipped.
+- **Limits** This covers the client pending state, not persisted logging, Auth/RLS, provider behavior, or PostgreSQL migration races. No database, hosted service, provider, production data, or secret was accessed.

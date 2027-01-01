@@ -260,6 +260,18 @@ describe("nutrition page section order", () => {
     );
   });
 
+  it("locks estimated meal review controls while saving the reviewed meal", () => {
+    const normalized = aiComposerSource.replace(/\r\n/g, "\n");
+    const review = normalized.slice(
+      normalized.indexOf('<fieldset\n          disabled={saving}'),
+      normalized.indexOf("</fieldset>", normalized.indexOf('<fieldset\n          disabled={saving}')),
+    );
+    expect(review).toContain('disabled={saving}');
+    expect(review).toContain('onChange={(event) => updateItem(item.key, { name: event.target.value })}');
+    expect(review).toContain("Add to review");
+    expect(review).toContain("Confirm and Log Meal");
+  });
+
   it("prevents duplicate estimates and cancels an in-flight request when the composer unmounts", () => {
     const normalized = aiComposerSource.replace(/\r\n/g, "\n");
     const analyzeMeal = normalized.slice(

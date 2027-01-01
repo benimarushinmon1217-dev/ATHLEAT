@@ -432,7 +432,10 @@ export function AiMealComposer({
       )}
 
       {items.length > 0 && (
-        <div className="mt-5 rounded-2xl border border-blue-100 bg-cloud/70 p-4 sm:p-5">
+        <fieldset
+          disabled={saving}
+          className="m-0 mt-5 min-w-0 rounded-2xl border border-blue-100 bg-cloud/70 p-4 sm:p-5"
+        >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="font-semibold text-midnight">Review estimated meal</h3>
@@ -598,7 +601,7 @@ export function AiMealComposer({
               {saving ? "Saving…" : "Confirm and Log Meal"}
             </button>
           </div>
-        </div>
+        </fieldset>
       )}
     </section>
   );
