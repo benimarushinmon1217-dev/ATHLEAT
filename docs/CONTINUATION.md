@@ -1,3 +1,11 @@
+## 2027-01-01 Exclude uncompleted exercises from frequency ranking
+
+- **Checkout** Started clean on `main` at `4bedc9c55e90228e8b9369086e72829716f0c6fa`, matching `origin/main`; `.serena/` was not accessed.
+- **Finding and fix** Progress analytics added every exercise in a completed workout to “Most frequently trained exercises,” even when it had no completed valid sets, allowing zero-session entries into the ranking. The ranking now excludes exercises with no completed-set session.
+- **Focused tests** `npm run test -- src/domain/progress/analytics.test.ts src/features/progress/components/progress-dashboard.test.ts` passed 17/17 across 2 files. The analytics fixture includes a completed workout exercise with only an incomplete set and verifies it does not appear.
+- **Release verification** `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=athleat-ci-placeholder-key npm run verify:release` passed lint, typecheck, 751 tests across 145 files, Next.js 16.5.3 production build, disposable runner guards 4/4, and production HTTP smoke 25/25. Live Supabase, authenticated browser, and external-provider checks were skipped.
+- **Limits and next gate** No database or hosted service was accessed. Routine-save and check-in concurrency, active workout exercise-removal races, migration `20261230110000_protect_completed_workout_set_races.sql`, and effective Auth/RLS still require an already available disposable local Supabase/Auth stack; CLI and `psql` are unavailable and port 54321 has no listener.
+
 ## 2027-01-01 Review check-in edit and delete versions
 
 - **Checkout** Read-only source audit on clean `main` at `ba8dec2d48c4940ba4cac86810c87490fa7437cf`, matching `origin/main`; `.serena/` was not accessed.

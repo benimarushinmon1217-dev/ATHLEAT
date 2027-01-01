@@ -464,6 +464,15 @@ describe("progress analytics", () => {
             set("invalid", { load_lb: Number.NaN }),
           ],
         },
+        {
+          ...workout("temporary").exercises[0]!,
+          id: "exercise-unfinished",
+          workout_id: "workout-1",
+          exercise_library_id: "triceps-pushdown",
+          exercise_name_snapshot: "Triceps pushdown",
+          primary_muscle_snapshot: "triceps",
+          sets: [set("unfinished-only", { completed: false })],
+        },
       ],
     });
     const unfinished = workout("workout-2", {

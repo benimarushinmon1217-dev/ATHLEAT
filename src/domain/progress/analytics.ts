@@ -705,6 +705,7 @@ export function buildProgressAnalytics({
           name: value.name,
           sessions: value.workoutIds.size,
         }))
+        .filter((exercise) => exercise.sessions > 0)
         .sort(
           (left, right) =>
             right.sessions - left.sessions || left.name.localeCompare(right.name),
