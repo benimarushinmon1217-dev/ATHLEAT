@@ -2635,3 +2635,13 @@ The initial audit recorded 195 passing and 3 failing tests. The build initially 
 | `npm run verify:release` | Passed lint, typecheck, 776/776 tests across 148 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. |
 | Exact-SHA CI | GitHub Actions [run 53098740675](https://github.com/benimarushinmon1217-dev/ATHLEAT/actions/runs/53098740675) passed on `22619880b27b57a924c5e0ba49dbcc14e103181b`, including the PostgreSQL race check and release verification. |
 | Limits | Unit tests verify expected-state filtering; they do not establish effective RLS or authenticated schedule persistence. No database, hosted Supabase, production data, provider, or secret was accessed. |
+
+## 2027-01-01 Protect workout exercises from completion races
+
+| Check | Result |
+| --- | --- |
+| Checkout | Continued from clean `main` at `18f37bf4b86143020fdf896f3c3de21908902102`, matching `origin/main`; `.serena/` was not accessed. |
+| Focused tests | New migration-contract tests passed 2/2. |
+| PostgreSQL race test | `npm run verify:workout-set-races` passed in a network-disabled disposable PostgreSQL 17 container. The actual `20270101030000` migration rejected exercise deletion after a competing completion and preserved the exercise and both child sets. Existing set races, routine/favorite version checks, and synthetic account cascade passed. |
+| `npm run verify:release` | Passed lint, typecheck, 778/778 tests across 149 files, production build, disposable runner guards 4/4, and HTTP smoke 25/25. Live Supabase and authenticated browser/provider checks were skipped. |
+| Limits | This targeted synthetic schema test does not prove full-chain migration, effective RLS, Auth/GoTrue, or PostgREST. No hosted Supabase, production data, provider, or secret was accessed. |

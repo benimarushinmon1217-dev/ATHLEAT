@@ -92,7 +92,7 @@ async function waitForLock(applicationName) {
   throw new Error(`PostgreSQL session ${applicationName} did not reach the expected row-lock wait.`);
 }
 
-async function rejectMutationAfterCompletion({ label, workoutId, userId, mutationSql }) {
+async function rejectMutationAfterCompletion({ label, workoutId, userId, mutationSql, expectedError = "Sets can only be changed during an active workout" }) {
   const holderName = `race-holder-${label}`;
   const mutationName = `race-mutation-${label}`;
   const coordinator = openPsql(`race-coordinator-${label}`);
@@ -120,7 +120,7 @@ async function rejectMutationAfterCompletion({ label, workoutId, userId, mutatio
     if (holderResult.code !== 0) {
       throw new Error(`Workout completion failed during ${label}: ${holderResult.stderr}`);
     }
-    if (mutationResult.code === 0 || !`${mutationResult.stderr}${mutationResult.stdout}`.includes("Sets can only be changed during an active workout")) {
+    if (mutationResult.code === 0 || !`${mutationResult.stderr}${mutationResult.stdout}`.includes(expectedError)) {
       throw new Error(`The ${label} mutation did not fail after completion: ${mutationResult.stderr || mutationResult.stdout}`);
     }
   } finally {
@@ -234,8 +234,10 @@ try {
 
   const updateRaceMigration = await readFile("supabase/migrations/20261230110000_protect_completed_workout_set_races.sql", "utf8");
   const insertRaceMigration = await readFile("supabase/migrations/20261230120000_protect_workout_set_insert_races.sql", "utf8");
+  const exerciseRaceMigration = await readFile("supabase/migrations/20270101030000_protect_workout_exercise_completion_races.sql", "utf8");
   const routineVersionMigration = await readFile("supabase/migrations/20270101010000_guard_stale_workout_routine_saves.sql", "utf8");
   runPsql(updateRaceMigration);
+  runPsql(exerciseRaceMigration);
   runPsql(`create trigger keep_completed_workout_recorded_before_write before update or delete on public.workout_sets for each row execute function public.keep_completed_workout_recorded();`);
 
   runPsql(`update public.workout_sets set repetitions = 10 where id = '${sets[0]}'; delete from public.workout_sets where id = '${sets[1]}';`);
@@ -276,6 +278,18 @@ try {
   });
   if (runPsql(`select count(*) from public.workout_sets where id = '${sets[6]}';`) !== "0") {
     throw new Error("The rejected insert added a set to a completed workout.");
+  }
+
+  await rejectMutationAfterCompletion({
+    label: "exercise-delete",
+    workoutId: workouts[3],
+    userId: owner,
+    mutationSql: `delete from public.workout_exercises where id = '${exercises[3]}' and user_id = '${owner}';`,
+    expectedError: "Workout exercises can only be changed during an active workout",
+  });
+  if (runPsql(`select count(*) from public.workout_exercises where id = '${exercises[3]}';`) !== "1"
+      || runPsql(`select count(*) from public.workout_sets where workout_exercise_id = '${exercises[3]}';`) !== "2") {
+    throw new Error("The rejected stale exercise delete removed an exercise or its set.");
   }
 
   const routineId = "00000000-0000-4000-8000-000000000501";
@@ -396,7 +410,7 @@ try {
     throw new Error("Deleting a synthetic account did not cascade through workout sets.");
   }
 
-  console.log("PASS PostgreSQL workout set completion races (update, delete, insert), routine and favorite version guards, and synthetic account cascade");
+  console.log("PASS PostgreSQL workout exercise/set completion races, routine and favorite version guards, and synthetic account cascade");
 } finally {
   if (containerStarted) docker(["rm", "--force", containerName]);
 }
